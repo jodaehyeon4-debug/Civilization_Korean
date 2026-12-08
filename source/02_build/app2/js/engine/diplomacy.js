@@ -68,6 +68,24 @@ K.define("eng.diplomacy", function (K) {
 
   function scoreOf(st, f) { return L("eng.victory").score(st, f).total; }
 
+  /* [GRAND 2026-12-08] 크게 앞선 세력(문명 시리즈의 "선두 견제") — 판 모드에 AI 행동 표(RU.MODES[mode].ai.runaway)가 있을 때만.
+   *   고을 수가 runaway.min 이상이고, 살아 있는 다른 세력 평균의 runaway.ratio배 이상인 세력 하나(가장 큰 쪽, 같으면 번호 작은 쪽). 없으면 −1.
+   *   조회만(상태·난수 안 씀) — AI 판단과 제안 평가가 같이 쓴다. 다른 모드는 늘 −1. */
+  function runaway(st) {
+    var GA = (RU.MODES[st.mode] || {}).ai;
+    if (!GA || !GA.runaway) return -1;
+    var nf = st.factions.length, n = [], i;
+    for (i = 0; i < nf; i++) n.push(0);
+    for (i = 0; i < st.owner.length; i++) if (st.owner[i] >= 0) n[st.owner[i]]++;
+    var X = -1;
+    for (i = 0; i < nf; i++) if (st.factions[i].alive && (X < 0 || n[i] > n[X])) X = i;
+    if (X < 0 || n[X] < GA.runaway.min) return -1;
+    var sum = 0, k = 0;
+    for (i = 0; i < nf; i++) if (i !== X && st.factions[i].alive) { sum += n[i]; k++; }
+    if (!k) return -1;
+    return n[X] >= GA.runaway.ratio * (sum / k) ? X : -1;
+  }
+
   function favor(st, a, b) {
     var r = S().rel(st, a, b), items = [], v = 0;
     function add(x, src) { if (!x) return; v += x; items.push({ v: x, src: src }); }
@@ -236,7 +254,11 @@ K.define("eng.diplomacy", function (K) {
     }
     if (hasKind(all, "ally")) {
       var common = favor(st, ai, from).items.some(function (x) { return x.src === "공동의 적"; });
-      if (fv < D.allianceFavor) veto = "cold";
+      // [GRAND] 공동 방어: 크게 앞선 세력이 둘 다 아니면 "공동의 위협"으로 보고 덜 친해도 동맹을 받는다(큰 판만)
+      var GAc = ((RU.MODES[st.mode] || {}).ai || {}).coalition, rx = GAc ? runaway(st) : -1;
+      var threatAlly = rx >= 0 && rx !== ai && rx !== from;
+      if (threatAlly) common = true;
+      if (fv < (threatAlly ? GAc.allyFavor : D.allianceFavor)) veto = "cold";
       gain += common ? 30 : 6;
     }
     if (hasKind(all, "truce")) {
@@ -245,6 +267,13 @@ K.define("eng.diplomacy", function (K) {
       var losing = ratio < 0.8 || (A.lostTurns || []).filter(function (t) { return st.turn - t <= 6; }).length >= 2;
       if (A.persona === "war" && ratio >= 0.9) veto = "winning";        // 공격형은 밀리지 않는 한 휴전 안 받음
       else if (losing) gain += D.value.truceLosing; else if (ratio > 1.2) veto = "winning";
+      // [GRAND] 싸움에 지친 공격자: 두 곳 이상과 싸우거나(한 전선에 힘을 모음) 전쟁이 truce.long턴 넘게 이어졌으면 이기고 있어도 휴전을 받는다
+      var GAt = ((RU.MODES[st.mode] || {}).ai || {}).truce;
+      if (GAt) {
+        var nWar = 0;
+        for (var c2 = 0; c2 < st.factions.length; c2++) if (c2 !== ai && st.factions[c2].alive && S().rel(st, ai, c2).st === "war") nWar++;
+        if (nWar >= 2 || st.turn - r.warSince >= GAt.long) { if (veto === "winning") veto = null; if (!losing) gain += D.value.truceLosing; }
+      }
       if (st.turn - r.warSince < 3) veto = veto || "tooSoon";
     }
     var need = cost * (D.acceptBase - fv / D.acceptDiv);
@@ -278,5 +307,5 @@ K.define("eng.diplomacy", function (K) {
 
   return { peaceLocked: peaceLocked, updateContacts: updateContacts, favor: favor, status: status, noteHostility: noteHostility,
            canDeclareWar: canDeclareWar, declareWar: declareWar, roundTick: roundTick, checkProposal: checkProposal,
-           evaluate: evaluate, execute: execute, borderPairs: borderPairs, itemValue: itemValue };
+           evaluate: evaluate, execute: execute, borderPairs: borderPairs, itemValue: itemValue, runaway: runaway };
 });

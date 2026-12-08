@@ -47,7 +47,41 @@ K.define("eng.rules", function (K) {
       //   techs: 「장터와 보부상」 연구됨(3단계에서 장터를 바로 지을 수 있음) · merchant: 도읍에 보부상 1명(5단계)
       //   contact: 이웃 세력 하나와 이미 만남(6단계 통상 조약 — 청룡은 무역형이라 받아 줌)
       //   weakTown: 도읍 곁 주인 없는 고을 하나는 수비대가 약함(체력 3, 강도 7 → 보병 한 번 공격으로 차지, 7단계)
-      start: { techs: [4], merchant: "bobusang", contact: ["cheongryong"], weakTown: { hp: 3, str: 7 } } }
+      start: { techs: [4], merchant: "bobusang", contact: ["cheongryong"], weakTown: { hp: 3, str: 7 } } },
+    // [GRAND 2026-12-08] 큰 판(수업 시간과 상관없는 자유 대전, 90턴). 공사·부대·개척·정책 비용과 개척 한도는 표준(costMul 1·한도 1) 그대로,
+    //   기술 비용만 시대별 techMul배(이 모드만 읽음 — 다른 모드는 1). 표준 비용이면 현무가 50턴 안팎에 기술 24개를 다 배워 인공위성으로
+    //   51~56턴에 이겼다(승리 끈 기록). 한 배율(×2.0 → 2.6 → 3.0 → 3.2)로 맞추니 첫 기술이 6~10턴(표준 2~7턴)이라 초반이 지루해서
+    //   시대별로 바꿈: 1시대 ×1.5 · 2시대 ×2.5 · 3시대 ×3.4 · 4시대 ×3.8 → 첫 기술 3~9턴, 기술 6개 14~25턴, 현무 24개 68~75턴(×3.2와 비슷).
+    //   실제 판(68턴 안팎에 끝남) 판 끝 평균 기술: 현무 23 · 청룡 19 · 백호 18.5 · 주작 11.5(승리를 끈 기록에서는 청룡 80~83턴, 백호 86~90턴에 24개).
+    //   noLimitTurns: newGame({noLimit:true})("끝까지" — 턴 제한 없음)일 때의 안전장치 턴. 그때까지 아무도 즉시 승리를 못 하면 점수로 가림.
+    //   aiShow: 설정 화면이 읽는 AI 차례 연출 기본값(엔진 규칙 아님). 승리 기준은 VICTORY.grand, 근거는 sim_report.md 6.5절.
+    grand:    { turns: 90, costMul: 1.0, settlePerTurn: 1, victory: "grand", techMul: { 1: 1.5, 2: 2.5, 3: 3.4, 4: 3.8 }, noLimitTurns: 200, aiShow: "normal",
+      // [GRAND AI 2026-12-08] 큰 판 전용 AI 행동(ai.js·diplomacy.js가 RU.MODES[mode].ai가 있을 때만 읽음 — 다른 모드는 없어서 행동이 그대로).
+      //   문제: 긴 판에서 백호(공격형)가 11~13턴에 주작(가장 가까운 이웃)에게 선전포고하고 판 끝까지 휴전 없이 먹었다(80판 주작 0%, 시드 1~40 중 18판 탈락).
+      //   원인: ① 공격형은 밀리지 않는 한 휴전을 안 받음(evaluate "winning") ② 주작은 전쟁 중에도 축제·유산·장터를 먼저 짓고 부대는 보병뿐,
+      //   엽전 수천 냥을 쌓아 두고도 사들이지 않음 ③ 부대 한도가 고을 수에 비례(3 + 고을/4)라 잃을수록 약해짐 ④ 현무·청룡은 부대 2개로
+      //   구경만 하다가 주작이 약해지면 같이 침(약자 노리기) ⑤ 동맹은 "공동의 적"이 있어야만 맺어 한 판도 안 생김. 고친 행동(문명 시리즈식):
+      //   runaway  : "크게 앞선 세력" = 고을 min곳 이상 & 다른 세력 평균의 ratio배 이상(DI.runaway). 1.3 → 견제가 너무 일러 백호가 0~5%,
+      //              1.45 → 백호 5~12%, 1.6 → 15~30%(시드 1~120).
+      //   defend   : 전시 체제 — 전쟁 상대 힘이 내 힘의 ratio배를 넘거나 lostTurns턴 안에 고을을 잃으면: 「성곽 축조」(5) 연구 ×wallTech,
+      //              전선 고을(전쟁 상대 고을과 맞닿음) 성곽 가치 wallV×수비 성향, 부대 필요 ×unitMul, 엽전(reserve + 고을당 reservePer는 남김)으로
+      //              한 턴 buyMax개까지 전선 성곽·보병을 바로 삼(부대는 한도의 armyShare까지).
+      //   coalition: 견제 — 앞선 세력 X가 아닌 AI는 X와 통상 중인 상대에게 공동 방어 동맹을 청하고(받는 쪽도 우호 allyFavor 이상이면 받음),
+      //              X와 싸우는 세력이 있으면 군비(부대 필요 +prepNeed, 엽전으로 한도의 armyShare까지 기병·포병)를 갖춘 뒤
+      //              부대 minArmy 이상 & (나 + X와 싸우는 세력들) 힘 ≥ X 힘 × powRatio면 예고 뒤 참전. X에게 먹히는 약자는 노리지 않음.
+      //              함께 싸우는 중에는 고을을 잃거나 합친 힘이 X의 0.7배 아래일 때만 휴전을 청함.
+      //   truce    : 지친 공격자 — 두 곳 이상과 싸우거나 전쟁이 long턴 넘게 이어지면 이기고 있어도 휴전을 받음(주작이 숨 돌릴 틈).
+      //              전에 시험한 "8·12턴 뒤 저절로 휴전"과 달리 휴전을 청하는 쪽이 정하고, 다음 상대도 방어·동맹이 있어 백호가 끝없이 크지 않음.
+      //   deterAlly: 억지력 — 공격형이 원정 상대를 고를 때 상대 동맹의 힘도 ×deterAlly로 더해 봄(동맹 있는 세력을 덜 노림).
+      //   켜고 끈 시험(시드 1~20, 승리 기준 옛 값): 전시 체제만 → 주작 고을 8곳 · 견제만 → 현무 100% · 휴전만 → 백호 78곳(주작 32곳) · 모두 → 주작 34~35곳.
+      //   숫자 보너스는 없음(모든 세력이 같은 규칙으로 판단). 근거 sim_report.md 6.6절.
+      ai: {
+        runaway:   { ratio: 1.6, min: 30 },
+        defend:    { ratio: 0.9, lostTurns: 6, wallTech: 4, wallV: 8, unitMul: 2.5, reserve: 30, reservePer: 1, buyMax: 3, armyShare: 1.0 },
+        coalition: { allyFavor: 2, prepNeed: 2, minArmy: 6, powRatio: 1.0, reserve: 60, reservePer: 2, buyMax: 2, armyShare: 0.6 },
+        truce:     { long: 16 },
+        deterAlly: 1.0
+      } }
   };
 
   /* ---------- 난이도 (4.16) ---------- */
@@ -74,6 +108,19 @@ K.define("eng.rules", function (K) {
     //   goalMul 1.08 → 0/20, 1.18 → 0/20, 1.30 → 1/20, 1.35 → 7/40(18%), 1.40 → 9/40(23%), 1.50 → 8/20(40%). 판 끝 평균 23.2턴(보통 23.5턴).
     //   (쉬움 goalMul 1.3보다 큰 값이지만 쉬움은 산출 ×0.7·개척 제한이 함께라 AI가 기준에 닿는 턴은 어려움이 가장 빠르다.)
     hard:   { yieldMul: 1.15, sciMul: 1.02, quiz: 0.75, boostQuiz: 0.65, firstWar: 8, flank: true, goalMul: 1.4, conquestMul: 1.08 }
+  };
+  // 판 모드별 난이도 덮어쓰기(사람 좌석이 있는 판의 AI 승리 기준 배율만 — victory.thresholds가 읽음, AI끼리 판 영향 없음).
+  // [GRAND 2026-12-08] 큰 판 보통: 기본 goalMul 1.08·conquestMul 1.04면 꼼꼼 봇(human_sim_pro --mode grand, 사람 = 현무)이 17/20(85%) —
+  //   90턴 판에서는 퀴즈 부스트(80%)를 받는 사람 현무가 기술 24개·인공위성에 AI보다 몇 턴 먼저 닿는다. goalMul 0.85·0.92 → 5/20,
+  //   0.9·0.95 → 8/20 · 시드 21~40 (sim_report.md 6.5절). 쉬움은 그대로(40/40).
+  var DIFFICULTY_MODE = {
+    // [GRAND AI 2026-12-08] 큰 판 어려움: aiGoal = AI 좌석의 기준 배율로 사람이 없는 판(AI끼리)에도 쓰임(victory.thresholds, 사람 판에서는 goalMul 위에 곱함).
+    //   어려움 산출 ×1.15가 누적 엽전에 그대로 붙어 AI끼리 청룡이 20판 55% · 새 AI 행동 뒤에도 시드 41~80 52%.
+    //   경제 ×1.06 → 시드 1~40 38/22/28/12% · 41~80 20/38/25/18%(×1.10 → 40/18/28/15 · 22/28/28/22). 보통·쉬움·다른 모드는 없음.
+    // [GRAND AI 2026-12-08] 큰 판 AI 행동·기준값을 바꾼 뒤 0.9면 꼼꼼 봇 8/40(20%, AI 문화 19판) → goalMul 0.9 → 0.95:
+    //   시드 1~40 16/40(40%) · 41~80 15/40(38%). (0.93 → 12/40, 1.0 → 24/40, 1.05 → 30/40.) conquestMul 0.95 그대로.
+    grand: { normal: { goalMul: 0.95, conquestMul: 0.95 },
+             hard: { aiGoal: { econGold: 1.06 } } }
   };
 
   /* ---------- 출발 (4.1 도읍 공정성 + D7 배치 보정) ----------
@@ -323,6 +370,19 @@ K.define("eng.rules", function (K) {
     //   표준 시드 1~30: 0/37/37/27%, 즉시 승리 50%(경제 9·문화 6) / 31~60: 3/40/37/20%, 47% / 61~90: 0/33/40/27%, 33%.
     //   ±50·±100 민감도: 문화 1700 → 0/33/30/37%·57% 통과, 1800 → 청룡 47%; 경제 3800 → 0/37/37/27%·53% 통과, 4000 → 백호 43%.
     lesson:   { culture: 1750, cultureWonders: 2, econGold: 3900, econRoutes: 6, econMono: 2, expo: 160, satellite: 120, conquestShare: 0.36 },
+    // [GRAND 2026-12-08] 큰 판 90턴. 총괄 목표: AI 보통 40판 즉시 승리 70% 이상 · 어떤 세력도 40% 넘지 않음 · 평균 끝 턴 60~85.
+    //   긴 판에서는 백호(공격형)가 30~60턴에 주작을 먹고 고을 80~100곳으로 커서(승리 끈 40판 75턴 평균 87곳, 주작 3곳) 표준 기준값을
+    //   그대로 두면 45턴 안팎에 정복으로 끝났다. 네 길이 70턴 안팎에서 겨루게:
+    //   정복 55.09%(167곳의 55.09% = 92.0 → 올림 93곳 — 백호가 65~70턴) · 인공위성 생산 1350(+ 시대별 techMul — 현무 65~72턴) · 경제 누적 47500(청룡 60턴 3.1만 · 75턴 4.8만)
+    //   · 무역로 14 · 독점 4 · 박람회 800 · 문화 17000 → 16000(유산 3 — 큰 나라 백호·청룡이 가끔 닿음).
+    //   AI 보통(시드 1~40): 35/28/38/0%, 즉시 승리 100%, 평균 68.3턴(59~72) · 시드 41~80: 28/40/33/0%.
+    //   민감도(시드 1~40, 시대별 techMul): 정복 88곳(0.5269)·인공위성 1450 → 백호 43% · 문화 15000 → 백호 48% · 경제 46500 → 시드 41~80 청룡 45%.
+    //   (옛 문제) 주작은 긴 판에서 백호에게 먹혀 0%(40판 중 절반 넘게 탈락) → 아래 [GRAND AI] 값과 MODES.grand.ai로 고침(sim_report.md 6.6절).
+    // [GRAND AI 2026-12-08] 큰 판 AI 행동(MODES.grand.ai)을 넣고 다시 맞춤: 주작이 살아남고 백호가 80~100곳까지 크지 않아(판 끝 45~75곳)
+    //   옛 값(문화 16000 · 정복 93곳)으로는 현무 68% · 청룡 32% · 백호·주작 0%. 승리를 끈 기록(시드 1~80)으로 후보를 거른 뒤 실제 sim으로 정함:
+    //   문화 16000 → 12750 · 경제 47500 → 46500 · 인공위성 1350 → 1400 · 정복 93곳 → 72곳(0.431). 시드 1~40 35/25/18/22% · 41~80 25/18/20/38% · 81~120 38/15/30/18%.
+    //   민감도(시드 1~40 / 41~80): 문화 12500·경제 45500·인공위성 1500 → 18/35/12/35 · 10/28/18/45(주작 넘음), 문화 13000·인공위성 1400 → 35/42/12/10(청룡 넘음).
+    grand:    { culture: 12750, cultureWonders: 3, econGold: 46500, econRoutes: 14, econMono: 4, expo: 800, satellite: 1400, conquestShare: 0.431 },
     tutorial: { culture: 99999, cultureWonders: 99, econGold: 99999, econRoutes: 99, econMono: 99, expo: 99999, satellite: 99999 },
     // [조정] 정복: 01_plan "다른 세력 3곳의 첫 도읍 모두" →
     //        "다른 세력 첫 도읍 2곳을 차지" 또는 "전체 고을의 35.7%(60곳) 이상을 다스림" 또는 "혼자 남음".
@@ -409,7 +469,7 @@ K.define("eng.rules", function (K) {
 
   return {
     SAVE_VERSION: SAVE_VERSION, RES: RES, FACTIONS: FACTIONS, FACTION_ORDER: FACTION_ORDER, PRESETS: PRESETS,
-    RANDOM_MIN_DIST: RANDOM_MIN_DIST, MODES: MODES, DIFFICULTY: DIFFICULTY, START: START, HAPPY: HAPPY, ECON: ECON,
+    RANDOM_MIN_DIST: RANDOM_MIN_DIST, MODES: MODES, DIFFICULTY: DIFFICULTY, DIFFICULTY_MODE: DIFFICULTY_MODE, START: START, HAPPY: HAPPY, ECON: ECON,
     HEAVY: HEAVY, INDUSTRY_TAGS: INDUSTRY_TAGS, FAC: FAC, FAC_ORDER: FAC_ORDER, CITY_SLOTS: CITY_SLOTS,
     UNITS: UNITS, COMBAT: COMBAT, MERCHANTS: MERCHANTS, MERCHANT_ORDER: MERCHANT_ORDER, TRADE: TRADE,
     MERCHANT_GIFT: MERCHANT_GIFT, TECH_DISCOUNT: TECH_DISCOUNT,

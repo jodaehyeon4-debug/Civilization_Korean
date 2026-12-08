@@ -197,9 +197,9 @@ K.define("a2hud", function (K) {
     whenEl.append(el("span", { class: "a2-hud__season" }, I.node(C.season(st.turn), 20)),
       el("span", { class: "a2-hud__date", text: C.when() }),
       el("span", { class: "a2-hud__sep", "aria-hidden": "true", text: "·" }),
-      el("span", { class: "a2-hud__turn k-num" }, el("span", { class: "a2-hud__tw", text: "턴" }), el("span", { text: st.turn + "/" + st.limits.turns })));
+      el("span", { class: "a2-hud__turn k-num" }, el("span", { class: "a2-hud__tw", text: "턴" }), el("span", { text: C.turnText ? C.turnText(st) : st.turn + "/" + st.limits.turns })));
     if (leftN <= 3 && leftN > 0) whenEl.appendChild(el("span", { class: "a2-hud__left", text: T("W24.time.left", { n: leftN }) || "남은 계절 " + leftN }));
-    whenEl.setAttribute("aria-label", C.when() + ", 턴 " + st.turn + "/" + st.limits.turns + ", " + F.era + "시대");
+    whenEl.setAttribute("aria-label", C.when() + ", 턴 " + (C.turnText ? C.turnText(st) : st.turn + "/" + st.limits.turns) + ", " + F.era + "시대");
     // 자원: 보유 + "+N" 상시(DESIGN v0.5 7.3)
     var vals = { food: F.food, gold: F.gold, cult: F.cult };
     RES6.forEach(function (r) {

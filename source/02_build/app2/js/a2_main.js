@@ -289,7 +289,15 @@ K.define("a2main", function (K) {
   /** 그 판에서 쓸 AI 연출: 30분 수업 판은 설정이 "보통"이면 "결과만"(설정 값은 바꾸지 않음 — 다음 판에 남지 않게) */
   C.aiSpeed = function () {
     var sp = C.settings.speed || "normal";
-    return sp === "normal" && C.st && C.st.mode === "lesson" ? "result" : sp;
+    // 판 모드 기본 연출(rules MODES[모드].aiShow): 30분 수업 "result", 큰 판 "normal"
+    var M = C.st && C.E && C.E.rules && C.E.rules.MODES[C.st.mode];
+    return sp === "normal" && M && M.aiShow ? M.aiShow : sp;
+  };
+  /** 턴 표시 "12/90" — 턴 제한 없는 큰 판(st.noLimit)은 "12"만(안전장치 200턴은 보이지 않음) */
+  C.turnText = function (st) {
+    st = st || C.st;
+    if (!st) return "";
+    return st.noLimit && !st.endAt ? String(st.turn) : st.turn + "/" + st.limits.turns;
   };
 
   function saveKey() { return C.kind === "hotseat" ? KEY.hotseat : C.kind === "online" ? KEY.host : KEY.solo; }
@@ -343,6 +351,7 @@ K.define("a2main", function (K) {
     } else {
       g = { seed: seed, mode: opts.mode || "standard", preset: opts.preset || "sabang", difficulty: opts.difficulty || "normal" };
       if (opts.lessonGoal) g.lessonGoal = opts.lessonGoal;   // 수업 초점 목표(G3) — 엔진이 st.lessonGoal로
+      if (opts.noLimit) g.noLimit = true;                     // 큰 판 "끝까지"(턴 제한 없음, 엔진이 st.noLimit · 안전장치 200턴)
       g.seats = opts.seats || [
         { faction: "hyeonmu", kind: "human", name: "나" }, { faction: "cheongryong", kind: "ai" },
         { faction: "baekho", kind: "ai" }, { faction: "jujak", kind: "ai" }];
@@ -646,7 +655,7 @@ K.define("a2main", function (K) {
       el("div", { class: "a2-handoff__seal" }, C.ui.sealNode(fid, 96, C.fname(f))),
       el("h2", { class: "a2-handoff__t", text: C.fname(f) + " 차례예요" }),
       el("p", { class: "a2-handoff__p", text: (name ? name + " 님에게 " : "") + "기기를 넘겨 주세요. 지도는 [시작]을 누르면 보여요." }),
-      el("p", { class: "a2-handoff__when k-muted", text: C.when() + " · 턴 " + C.st.turn + "/" + C.st.limits.turns }),
+      el("p", { class: "a2-handoff__when k-muted", text: C.when() + " · 턴 " + C.turnText() }),
       start));
     setTimeout(function () { start.focus(); }, 30);
   }
@@ -828,7 +837,12 @@ K.define("a2main", function (K) {
           }
           break;
         case "goodsSet":
-          if (H(e.f)) P(e.f, T23("news.goods_set", { region: C.t("W26.regions." + e.region + ".name", e.region), need: (e.goods || []).length, cult: e.cult || 0 }, "특산물을 모았어요"), { kind: "ok", icon: "culture" });
+          // 권역 도장은 그 권역 고을에서 얻은 것만(사용자 결정 (다)) → 쪽지에 "쌀(여주시)"처럼 권역 안 출처를 붙임(e.src, 옛 기록이면 이름만)
+          if (H(e.f)) {
+            var gsL = (e.goods || []).map(function (g, i) { var c = e.src && e.src[i]; return C.goodName(g) + (typeof c === "number" ? "(" + C.cname(c) + ")" : ""); }).join("·");
+            var rgN = C.t("W26.regions." + e.region + ".name", e.region);
+            P(e.f, C.t("WD.codex.news_set", "", { region: rgN, need: (e.goods || []).length, goods: gsL }) || T23("news.goods_set", { region: rgN, need: (e.goods || []).length, cult: e.cult || 0 }, "특산물을 모았어요"), { kind: "ok", icon: "culture", city: e.src && typeof e.src[0] === "number" ? e.src[0] : undefined });
+          }
           break;
         case "endSet":
           C.st.factions.forEach(function (F, f) { if (H(f)) P(f, e.cancel ? T23("news.end_cancel", null, "마무리를 취소했어요. 원래 턴 수대로 해요.") : T23("news.end_set", null, "이번 계절이 끝나면 점수로 마무리해요"), { icon: "score", silent: f === me && ctx.human }); });

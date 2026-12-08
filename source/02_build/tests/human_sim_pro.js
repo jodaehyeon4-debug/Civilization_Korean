@@ -4,6 +4,7 @@ const H = require("./harness.js");
 const { E, K, data } = H();
 const args = process.argv.slice(2);
 function arg(k, d) { const i = args.indexOf("--" + k); return i >= 0 ? args[i + 1] : d; }
+const NOLIMIT = args.includes("--nolimit");   // --mode grand --nolimit : 턴 제한 없음
 const HS = +arg("seat", 0); const N = +arg("games", 10), MODE = arg("mode", "quick"), QP = +arg("quiz", 80);
 // --set 경로=값[,…] : 실험용으로 rules 수치를 잠깐 바꿈(파일은 안 바뀜) — sim.js와 같음
 (function applySet(R, spec) {
@@ -22,9 +23,9 @@ const S0 = +arg("from", 1);                               // --from S : 시드 S
 for (const diff of DIFFS) {
   const res = [];
   for (let seed = S0; seed < S0 + N; seed++) {
-    let st = E.newGame({ seed, mode: MODE, preset: "sabang", difficulty: diff, seats: ["hyeonmu","cheongryong","baekho","jujak"].map((id, i) => i === HS ? { faction: id, kind: "human", name: "아이" } : { faction: id, kind: "ai" }) });
+    let st = E.newGame({ seed, mode: MODE, preset: "sabang", difficulty: diff, noLimit: NOLIMIT || undefined, seats: ["hyeonmu","cheongryong","baekho","jujak"].map((id, i) => i === HS ? { faction: id, kind: "human", name: "아이" } : { faction: id, kind: "ai" }) });
     let guard = 0;
-    while (st.phase !== "over" && guard++ < 600) {
+    while (st.phase !== "over" && guard++ < Math.max(600, (st.limits.turns + 2) * st.factions.length + 40)) {
       const f = st.cur;
       if (f === HS && st.factions[HS].alive) {
         if (st.phase === "choice") E.applyMut(st, { type: "eventChoice", f, choice: 1 });

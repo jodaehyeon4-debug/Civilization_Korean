@@ -164,6 +164,7 @@ K.define("net.local", function (K) {
       var ng = { seed: seed, mode: gameMode, preset: opts.preset || "sabang", difficulty: opts.difficulty || "normal", seats: seats };
       if (gameMode === "tutorial") ng.name = B.cleanName(opts.name || (seats[0] && seats[0].name) || "");
       if (opts.lessonGoal) ng.lessonGoal = opts.lessonGoal;   // 07 UX G3 수업 초점 목표
+      if (opts.noLimit) ng.noLimit = true;                     // 큰 판 "끝까지"(턴 제한 없음)
       st = E.newGame(ng);
     }
 

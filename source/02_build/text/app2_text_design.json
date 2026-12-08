@@ -1,5 +1,5 @@
 {
-  "_format": "WD — 09 검수(AGI) 디자인·로직 고침에서 새로 생긴 화면 글(10_agy_fix_app2_design.md). 맨 위 키 WD만 이 파일에 둔다. res 자원 칸 · rail 지도 도구 짧은 이름 · seal 다음 행동 인장 이름 · setup 혼자 하기 요약 · queue 공사 사기 줄 · codex 특산물 도감 · diplo 외교 판 받은 제안",
+  "_format": "WD — 09 검수(AGI) 디자인·로직 고침에서 새로 생긴 화면 글(10_agy_fix_app2_design.md). 맨 위 키 WD만 이 파일에 둔다. res 자원 칸 · rail 지도 도구 짧은 이름 · seal 다음 행동 인장 이름 · setup 혼자 하기 요약 · queue 공사 사기 줄 · codex 특산물 도감(권역 도장은 그 권역 고을에서 얻은 것만 — 사용자 결정 (다) 2026-12-08) · diplo 외교 판 받은 제안",
   "WD": {
     "res": {
       "per": "매 턴"
@@ -21,9 +21,12 @@
       "buy_line": "바로 지으면 엽전 {gold} → {gold2}"
     },
     "codex": {
-      "from_region": "{city}({region})",
-      "anywhere": "도장은 그 특산물을 어느 권역 고을에서 얻었든 찍혀요. 이 권역에서도 나는 특산물이면 함께 세요.",
-      "how_got": "얻은 곳"
+      "how_got": "얻은 곳",
+      "rule_region": "그 권역 고을에서 얻은 특산물만 도장에 세요.",
+      "got": "얻은 곳: {city}",
+      "got_when": "{turn}턴 · {how}",
+      "other": "다른 권역에서 얻음 — 이 권역 고을에서 얻으면 세어져요",
+      "news_set": "{region} 고을에서 얻은 특산물 {need}종을 모아 도감에 도장을 찍었어요 · {goods}"
     },
     "diplo": {
       "get": "우리가 받는 것: {list}",

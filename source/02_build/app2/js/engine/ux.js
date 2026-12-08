@@ -377,14 +377,31 @@ K.define("eng.ux", function (K) {
     return L("eng.victory").lessonProgress(st, f, id);
   }
 
+  /* 특산물 도감(G5). 권역 세트는 "그 권역 고을에서 얻은 것만"(사용자 결정 (다) 2026-12-08, trade.js 권역 출처).
+   * goods[] = {g, have(어디서든 가짐), inRegion(지금 이 권역 고을에서 얻는 중), src?(이 권역 안 출처 고을),
+   *            got?(F.greg — 이 권역 고을에서 처음 얻은 [turn, how, from, to, src]), first?(F.gfirst — 어디서든 처음 [turn, how, from, to])}
+   * have(권역) = inRegion 수. */
   function codex(st, f) {
     var TR = L("eng.trade"), GS = RU.GOODS_SET, have = TR.goodsOf(st, f), F = st.factions[f], first = F.gfirst || {}, sets = F.gsets || {};
+    // 옛 저장(F.greg 없음, 다음 특산물 행동 때 trade.trackGoods가 채움): 같은 방법으로 되살린 기록을 읽기만 한다(상태는 안 바꿈)
+    var greg = F.greg || (F.gfirst ? TR.migrateRegions(st, f) : {}), sup = TR.supplyOf(st, f);
     var all = S().W().goodsIds;
     var regions = GS.order.map(function (rid) {
-      var gs = TR.regionGoods(rid).map(function (g) { var o = { g: g, have: !!have[g] }; if (first[g]) o.first = first[g].slice(); return o; });
-      var n = gs.filter(function (x) { return x.have; }).length, need = TR.regionNeed(rid);
-      var o = { id: rid, name: GS.regions[rid].name, goods: gs, have: n, need: need, done: sets[rid] != null || n >= need };
-      if (sets[rid] != null) o.turn = sets[rid];
+      var rs = TR.regionSupply(st, f, rid, sup), rg = greg[rid] || {};
+      var gs = TR.regionGoods(rid).map(function (g) {
+        var o = { g: g, have: !!have[g], inRegion: rs[g] != null };
+        if (rs[g] != null) {   // 지금 이 권역에서 대는 고을 — 처음 기록한 고을이 아직 대고 있으면 그 고을
+          var T0 = rg[g] && rg[g][4];
+          o.src = (sup[g] || []).some(function (x) { return x.c === T0; }) ? T0 : rs[g];
+        }
+        if (rg[g]) o.got = rg[g].slice();
+        if (first[g]) o.first = first[g].slice();
+        return o;
+      });
+      var n = gs.filter(function (x) { return x.inRegion; }).length, need = TR.regionNeed(rid);
+      var stamped = sets[rid] != null && (!!F.greg || Object.keys(rg).concat(Object.keys(rs)).filter(function (g, i, a) { return a.indexOf(g) === i; }).length >= need);
+      var o = { id: rid, name: GS.regions[rid].name, goods: gs, have: n, need: need, done: stamped || n >= need };
+      if (stamped) o.turn = sets[rid];
       return o;
     });
     return { regions: regions, total: { have: all.filter(function (g) { return have[g]; }).length, all: all.length }, cult: GS.cult };

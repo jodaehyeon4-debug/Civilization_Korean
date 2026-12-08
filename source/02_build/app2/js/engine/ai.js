@@ -90,6 +90,7 @@ K.define("eng.ai", function (K) {
     if (it.id === "festival_hall") v += 1.5;
     if (it.id === "barracks") v = (ctx.atWar ? 3 : 0.5) * w.military;
     if (it.id === "wall") v = (ctx.threat[it.city] != null ? 6 : ctx.border[it.city] ? 1.5 : 0.2) * w.defense + (it.city === F.capital ? 1 : 0);
+    if (it.id === "wall" && ctx.front && ctx.front[it.city]) v = Math.max(v, ctx.wallV * w.defense);   // [GRAND] 전시 체제: 전선 성곽
     if (it.id === "port" && lv === 1) v += 0.5 * w.military;
     return v;
   }
@@ -132,6 +133,7 @@ K.define("eng.ai", function (K) {
     var dCap = S().bfs(F.capital, nbOwn, 60);
     var mine = all.filter(function (c) { return dCap[c] >= 0; });
     var cand = wars.slice();
+    var GAd = ((RU.MODES[s.mode] || {}).ai || {}).deterAlly || 0;
     if (!cand.length) {
       if (w.goal !== "conquest") return null;
       s.factions.forEach(function (O, o) {
@@ -152,6 +154,8 @@ K.define("eng.ai", function (K) {
       var md = 1e9; mine.forEach(function (c) { if (D[c] >= 0 && D[c] < md) md = D[c]; });
       if (md > (wars.indexOf(o) >= 0 ? 40 : C.maxCapDist)) return;
       var pw = CB.power(s, o) + md * 2;
+      // [GRAND] 억지력: 상대의 동맹(나와 아직 싸우지 않는)도 함께 맞설 힘으로 센다 — 동맹이 있는 세력은 덜 노린다
+      if (GAd) s.factions.forEach(function (A2, a2) { if (a2 !== f && a2 !== o && A2.alive && S().rel(s, o, a2).ally && S().rel(s, f, a2).st !== "war") pw += CB.power(s, a2) * GAd; });
       if (!best || pw < best.pw || (pw === best.pw && o < best.o)) best = { o: o, T: T, D: D, md: md, pw: pw };
     });
     if (!best) return null;
@@ -179,6 +183,44 @@ K.define("eng.ai", function (K) {
     return best;
   }
 
+  /* [GRAND 2026-12-08] 판 모드별 AI 행동(RU.MODES[mode].ai — 지금은 큰 판만). 없으면 null → 아래 분기가 모두 꺼져 다른 모드는 그대로.
+   *   footing  : 전시 체제 — 나보다 센 상대와 싸우거나 최근 고을을 잃으면 성곽 기술·전선 성곽·수비대를 먼저, 모아 둔 엽전으로 사들임
+   *   X        : 크게 앞선 세력(DI.runaway) — 다른 AI는 견제(동맹·군비·함께 참전), 그 세력과 싸우는 약자는 노리지 않음
+   *   front    : 전쟁 상대 고을과 맞닿은 내 고을 */
+  function grandRead(s, f, wars, GA) {
+    var CB = L("eng.combat"), DI = L("eng.diplomacy"), W = S().W(), F = s.factions[f];
+    var g = { X: DI.runaway(s), myPow: CB.power(s, f), footing: false, front: {}, coal: false, enemies: [], xPow: 0, coalPow: 0 };
+    if (GA.defend && wars.length) {
+      var D = GA.defend, ep = 0;
+      wars.forEach(function (o) { ep = Math.max(ep, CB.power(s, o)); });
+      var lost = (F.lostTurns || []).filter(function (t) { return s.turn - t <= D.lostTurns; }).length;
+      g.footing = ep > g.myPow * D.ratio || lost > 0;
+      S().citiesOf(s, f).forEach(function (c) {
+        if (W.land[c].concat(W.strait[c]).some(function (x) { var o = s.owner[x]; return o >= 0 && wars.indexOf(o) >= 0; })) g.front[c] = 1;
+      });
+    }
+    if (GA.coalition && g.X >= 0 && g.X !== f) {
+      g.coal = true;
+      g.xPow = CB.power(s, g.X);
+      s.factions.forEach(function (O, o) { if (o !== f && o !== g.X && O.alive && S().rel(s, o, g.X).st === "war") g.enemies.push(o); });
+      g.coalPow = g.myPow;
+      g.enemies.forEach(function (o) { g.coalPow += CB.power(s, o); });
+    }
+    return g;
+  }
+
+  /* 전시·견제 동원: 대기열에 넣고 곧바로 사들임(엽전 reserve는 남김). 성공하면 true */
+  function buyNow(s, f, it, reserve, out) {
+    var CU = L("eng.culture"), F = s.factions[f];
+    var ch = CU.checkItem(s, f, it);
+    if (!ch.ok || F.gold < ch.cost * RU.ECON.buyGoldPerProd + reserve) return false;
+    if (!act(s, { type: "queueAdd", f: f, item: it }, out).ok) return false;
+    var idx = F.queue.length - 1;
+    if (act(s, { type: "buy", f: f, idx: idx }, out).ok) return true;
+    act(s, { type: "queueRemove", f: f, idx: idx }, out);   // 자리가 없어 못 샀으면 되돌림
+    return false;
+  }
+
   function planTurnInto(s, out, opts) {
     var f = s.cur, F = s.factions[f], W = S().W(), w = wOf(F), CB = L("eng.combat"), TR = L("eng.trade"),
         TE = L("eng.tech"), CU = L("eng.culture"), DI = L("eng.diplomacy"), AP = L("eng.apply"), M = RU.MODES[s.mode];
@@ -194,6 +236,8 @@ K.define("eng.ai", function (K) {
     S().citiesOf(s, f).forEach(function (c) { if (W.land[c].some(function (x) { return s.owner[x] !== f; })) border[c] = 1; });
     var camp = (w.goal === "conquest" && s.turn >= diff.firstWar - 4 && !M.aiPeaceUntil) || (w.goal === "conquest" && M.aiPeaceUntil && s.turn > M.aiPeaceUntil - 3)
       ? campaign(s, f, wars, w) : null;
+    var GA = M.ai || null;                          // [GRAND] 판 모드별 AI 행동(큰 판만)
+    var gx = GA ? grandRead(s, f, wars, GA) : null;
 
     // 2 연구
     if (!F.research) {
@@ -206,6 +250,7 @@ K.define("eng.ai", function (K) {
         if (w.goal === "science" && SCI_NEED[t]) v *= 3;
         if (w.goal === "conquest" && WAR_NEED[t]) v *= 1.5;
         v = v / TE.cost(s, f, t);
+        if (gx && gx.footing && t === 5) v *= GA.defend.wallTech;
         if (v > bv) { bv = v; bestT = t; }
       });
       if (bestT) act(s, { type: "research", f: f, tech: bestT }, out);
@@ -253,7 +298,8 @@ K.define("eng.ai", function (K) {
     var merchants = s.units.filter(function (u) { return u.f === f && u.t === "merchant"; }).length;
     var qMerch = F.queue.filter(function (q) { return q.id === "merchant"; }).length;
     var routeRoom = TR.capacity(s, f) - TR.activeRoutes(s, f).length - merchants - qMerch;
-    var ctx = { threat: threat, border: border, atWar: wars.length > 0, merchants: TR.merchantKinds(s, f).length > 0 };
+    var ctx = { threat: threat, border: border, atWar: wars.length > 0, merchants: TR.merchantKinds(s, f).length > 0,
+                front: gx && gx.footing ? gx.front : null, wallV: GA && GA.defend ? GA.defend.wallV : 0 };
     var combat = CU.combatCount(s, f);
     var inc = F.lastIncome || { prod: 3 };
     var expoCh = CU.checkItem(s, f, { kind: "project", id: "expo" });
@@ -295,6 +341,8 @@ K.define("eng.ai", function (K) {
       // 부대
       var milNeed = (wars.length ? 2.2 : 0.35) * w.military + (threatened.length ? 2 * w.defense : 0);
       if (w.goal === "conquest" && s.turn >= diff.firstWar - 3) milNeed += 1.2;
+      if (gx && gx.footing) milNeed = milNeed * GA.defend.unitMul;                       // [GRAND] 전시 체제
+      if (gx && gx.coal && gx.enemies.length) milNeed += GA.coalition.prepNeed;          // [GRAND] 견제 군비
       var ut = F.techs[2] && w.military > 1.2 ? "cav" : "inf";
       push({ kind: "unit", id: ut, city: unitCity }, milNeed * 10);
       if (wars.length && w.military >= 1) push({ kind: "unit", id: "art", city: unitCity }, milNeed * 8);
@@ -334,6 +382,24 @@ K.define("eng.ai", function (K) {
     } else if (F.queue.length && F.gold > 120 + 4 * cities.length) {
       var pr0 = CU.buyPrice(s, f, 0);
       if (pr0 != null && pr0 > 0 && F.gold - pr0 > 60) act(s, { type: "buy", f: f, idx: 0 }, out);
+    }
+    // [GRAND] 동원: 전시 체제면 전선 고을 성곽(위협 큰 순)과 수비대(보병)를, 견제 중이면 함께 싸울 군대를 모아 둔 엽전으로 바로 산다.
+    //   엽전은 reserve + 고을당 reservePer는 남긴다. 부대 수 한도(unitCap)는 규칙 그대로.
+    if (gx && (gx.footing || (gx.coal && gx.enemies.length))) {
+      var GD = GA.defend || {}, GC = GA.coalition || {};
+      var gm = gx.footing ? GD : GC, keep = gm.reserve + gm.reservePer * cities.length, buys = 0;
+      if (gx.footing) {
+        Object.keys(gx.front).map(Number).filter(function (c) { return !s.bld[c].wall && s.owner[c] === f; })
+          .sort(function (a, b) { return (threat[b] != null ? threat[b] : -1e9) - (threat[a] != null ? threat[a] : -1e9) || a - b; })
+          .forEach(function (c) { if (buys < gm.buyMax && buyNow(s, f, { kind: "bld", id: "wall", city: c }, keep, out)) buys++; });
+      }
+      var armyT = Math.ceil(CU.unitCap(s, f) * gm.armyShare);
+      for (var gb = 0; buys < gm.buyMax && CU.combatCount(s, f) < armyT && gb < gm.buyMax; gb++) {
+        var nArt = s.units.filter(function (u) { return u.f === f && u.t === "art"; }).length;
+        var uk = gx.footing ? "inf" : (nArt < Math.ceil(armyT * RU.AI.campaign.artShare) ? "art" : F.techs[2] ? "cav" : "inf");
+        if (!buyNow(s, f, { kind: "unit", id: uk, city: F.capital }, keep, out)) break;
+        buys++;
+      }
     }
 
     // 6 상인
@@ -498,6 +564,8 @@ K.define("eng.ai", function (K) {
         var ratio = myPow / Math.max(1, CB.power(s, o));
         var recentLost = (F.lostTurns || []).filter(function (t) { return s.turn - t <= 6; }).length;
         var wantTruce = w.goal === "conquest" ? ratio < RU.AI.truceRatio : (recentLost >= RU.AI.truceLost || ratio < RU.AI.truceRatio);
+        // [GRAND] 견제 전쟁(크게 앞선 세력과 싸움): 혼자 힘이 아니라 함께 싸우는 세력의 힘을 합쳐 보고, 고을을 잃을 때만 휴전을 청한다
+        if (gx && gx.coal && o === gx.X && gx.enemies.length) wantTruce = recentLost >= RU.AI.truceLost || gx.coalPow < gx.xPow * RU.AI.truceRatio;
         if (s.turn - r.warSince >= RU.AI.truceWarTurns && wantTruce && s.turn - last >= cool) {
           act(s, { type: "propose", f: f, to: o, give: [], get: [{ k: "truce" }] }, out);
         }
@@ -516,6 +584,11 @@ K.define("eng.ai", function (K) {
           var CP2 = RU.AI.campaign;
           go = !!camp && camp.o === o && CU.combatCount(s, f) >= CP2.minArmyToWar && ratio2 >= CP2.powerRatio;
         } else go = near && w.military * ratio2 >= RU.AI.warRatio && fv < 0;
+        if (gx && gx.X >= 0 && o !== gx.X && S().rel(s, o, gx.X).st === "war") go = false;   // [GRAND] 앞선 세력에게 먹히는 약자는 노리지 않음
+        if (gx && gx.coal && o === gx.X && gx.enemies.length) {                                // [GRAND] 견제: 앞선 세력과 싸우는 쪽에 함께 참전
+          var GC2 = GA.coalition;
+          go = go || (CU.combatCount(s, f) >= Math.min(GC2.minArmy, CU.unitCap(s, f)) && gx.coalPow >= GC2.powRatio * gx.xPow);
+        }
         if (canWar && go) {
           // 선전포고 1턴 전 예고(사람·AI 모두에게)
           var wn = r.warn;
@@ -530,7 +603,11 @@ K.define("eng.ai", function (K) {
         }
         if (r.trade && s.turn - r.tradeSince >= RU.DIPLO.allianceTradeTurns && fv >= RU.AI.allyFavor && s.turn - last >= cool) {
           var common = DI.favor(s, f, o).items.some(function (x) { return x.src === "공동의 적"; });
-          if (common) { act(s, { type: "propose", f: f, to: o, give: [], get: [{ k: "ally" }] }, out); }
+          if (common) { act(s, { type: "propose", f: f, to: o, give: [], get: [{ k: "ally" }] }, out); return; }
+        }
+        // [GRAND] 공동 방어 동맹: 크게 앞선 세력이 있으면 그 세력이 아닌 통상 상대에게 동맹을 청한다(받는 쪽도 diplomacy.evaluate에서 같은 기준)
+        if (gx && gx.coal && o !== gx.X && r.trade && s.turn - r.tradeSince >= RU.DIPLO.allianceTradeTurns && fv >= GA.coalition.allyFavor && s.turn - last >= cool) {
+          act(s, { type: "propose", f: f, to: o, give: [], get: [{ k: "ally" }] }, out);
         }
       }
     });
@@ -562,5 +639,5 @@ K.define("eng.ai", function (K) {
   }
   function planTurn(st, opts) { return runTurn(st, opts).actions; }
 
-  return { runTurn: runTurn, planTurn: planTurn, threatMap: threatMap, cityScore: cityScore, campaign: campaign };
+  return { runTurn: runTurn, planTurn: planTurn, threatMap: threatMap, cityScore: cityScore, campaign: campaign, grandRead: grandRead };
 });

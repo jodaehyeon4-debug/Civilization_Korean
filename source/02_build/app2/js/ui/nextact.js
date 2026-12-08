@@ -154,7 +154,9 @@ K.define("a2nextact", function (K) {
   }
   function endSub(na, short) {
     var e = na.end, st = C.st, sep = T("W22.sub.sep") || " · ";
-    var turn = T("W22.sub.end", { season: C.SEASON[e.season] || "", turn: e.turn, limit: st.limits.turns });
+    // 턴 제한 없는 큰 판(st.noLimit)은 "턴 12"만(W22.sub.end_free)
+    var turn = st.noLimit && !st.endAt ? (T("W22.sub.end_free", { turn: e.turn }) || "턴 " + e.turn)
+      : T("W22.sub.end", { season: C.SEASON[e.season] || "", turn: e.turn, limit: st.limits.turns });
     var parts = [];
     if (e.endAt != null) parts.push(T("W22.sub.end_at"));
     else na.soft.slice(0, 2).forEach(function (s) { parts.push(softText(s, short)); });

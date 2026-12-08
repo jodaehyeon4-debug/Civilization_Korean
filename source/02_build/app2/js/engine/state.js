@@ -94,7 +94,7 @@ K.define("eng.state", function (K) {
   function landNbr(a) { var w = getW(); return w.land[a].concat(w.strait[a]); }
 
   /* ---------- 새 판 ---------- */
-  /* opts = {seed, mode:"standard"|"quick"|"tutorial", preset:"sabang"|"inland"|"random",
+  /* opts = {seed, mode:"standard"|"quick"|"lesson"|"grand"|"tutorial", preset:"sabang"|"inland"|"random", noLimit(grand만: 턴 제한 없음),
    *         seats:[{faction, kind:"human"|"ai"|"remote", name, diff:"easy"|"normal"|"hard"}] (2~4, 기본 4 AI),
    *         difficulty: 기본 난이도(좌석에 diff 없을 때) } */
   function newGame(opts) {
@@ -158,6 +158,8 @@ K.define("eng.state", function (K) {
       st.rel[a + "-" + b] = { contact: false, st: "none", trade: false, tradeSince: 0, ally: false, truceUntil: 0, warSince: 0, lastWar: -99, gifts: [] };
     }
     st.limits = { turns: RU.MODES[mode].turns, costMul: RU.MODES[mode].costMul, settlePerTurn: RU.MODES[mode].settlePerTurn };
+    // 턴 제한 없음(큰 판 grand만 — MODES[mode].noLimitTurns가 있는 모드): 즉시 승리까지. 안전장치로 noLimitTurns(200)턴이 되면 점수 결산.
+    if (opts.noLimit && RU.MODES[mode].noLimitTurns) { st.noLimit = true; st.limits.turns = RU.MODES[mode].noLimitTurns; }
     if (mode === "tutorial") {
       st.tutorial = { step: 1, done: {} };
       // 배우기 판 시작 상태(rules MODES.tutorial.start): 연구된 기술·상인·이미 만난 세력·수비대 약한 고을
@@ -282,7 +284,9 @@ K.define("eng.state", function (K) {
     if (!H || !H.t.length) return true;
     var k = H.t.length;
     if (k >= 3) return false;
-    return st.turn >= Math.ceil(st.limits.turns * k / 3 - 1e-9);
+    // 턴 제한 없는 큰 판(st.noLimit)은 안전장치 턴(200)이 아니라 그 모드 기본 턴 수(90)로 나눠 찍음(30·60턴). 교사 마무리(endAt)로 더 짧아지면 그 턴으로.
+    var T = st.noLimit && !st.endAt ? RU.MODES[st.mode].turns : st.limits.turns;
+    return st.turn >= Math.ceil(T * k / 3 - 1e-9);
   }
 
   /* ---------- 기록(전황 일지 = UI events) ---------- */

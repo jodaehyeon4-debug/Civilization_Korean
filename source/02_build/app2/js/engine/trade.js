@@ -372,7 +372,8 @@ K.define("eng.trade", function (K) {
    * 권역 = 고을 key 앞 두 자리(시·도 코드) → RU.GOODS_SET.regions. 권역 특산물 목록 = 산지 고을이 그 권역에 있는 특산물.
    * F.gfirst = {goodId: [turn, how, from, to]}  처음 가진 순간. how: "start"(판 시작 도읍) | "settle"(개척·문화 개척·새 도시)
    *            | "capture"(점령) | "route"(무역로) | "deal"(거래 사용권). from·to = 고을 번호(사용권은 준 세력 도읍 → 내 도읍).
-   * F.gsets  = {regionId: turn}  세트를 채운 턴(권역마다 한 번, 문화 +GOODS_SET.cult). 한 번 채우면 특산물을 잃어도 그대로. */
+   * F.gsets  = {regionId: turn}  세트를 채운 턴(권역마다 한 번, 문화 +GOODS_SET.cult). 한 번 채우면 특산물을 잃어도 그대로.
+ *            세트에는 그 권역 고을에서 얻은(지금 대고 있는) 특산물만 센다 — 아래 '권역 출처'(F.greg). */
   var _reg = null;
   function regionTable() {
     if (_reg && _reg.W === S().W()) return _reg;
@@ -424,14 +425,85 @@ K.define("eng.trade", function (K) {
     var c0 = cs.length ? cs[0] : F.capital;
     return [silent ? "start" : "settle", nearOwn(st, f, c0), c0];
   }
-  /* 행동이 끝날 때(apply)와 새 판에서 부른다. 새로 가진 특산물 기록(이벤트 goodFirst) + 권역 세트(이벤트 goodsSet, 문화 +cult).
+  /* ---------- 권역 출처 (사용자 결정 (다) 2026-12-08: "그 권역 고을에서 얻은 것만 센다") ----------
+   * 권역 rid 세트에 특산물 g가 들어가려면 g를 "rid 권역 고을"에서 얻어야 한다.
+   *   own   = 우리 고을(rid 안)이 g 산지        → [how(start|settle|capture), 곁의 내 고을, 그 고을, 그 고을]
+   *   route = 우리 무역로 도착 고을(rid 안)이 g 산지 → ["route", 출발, 도착, 도착]
+   *   deal  = 사용권: 준 세력이 g를 대는 고을(그 세력 고을 또는 그 세력 무역로 도착, rid 안) → ["deal", 준 세력 도읍, 내 도읍, 그 고을]
+   * F.greg = {rid: {g: [turn, how, from, to, src]}}  그 권역 고을에서 처음 얻은 기록(src = 권역 안 출처 고을).
+   * 세트 판정은 "지금 그 권역 고을에서 대고 있는 것"(goodsOf의 권역판) — 한 번 채우면 gsets 그대로. */
+  function supplyOf(st, f) {
+    var W = S().W(), F = st.factions[f], out = {};
+    function add(g, x) { (out[g] || (out[g] = [])).push(x); }
+    for (var i = 0; i < W.n; i++) if (st.owner[i] === f) W.city[i].goods.forEach(function (g) { add(g, { k: "own", c: i }); });
+    st.routes.forEach(function (r) {
+      if (r.f === f && !r.off) W.city[r.to].goods.forEach(function (g) { add(g, { k: "route", c: r.to, from: r.from, id: r.id }); });
+    });
+    F.licenses.forEach(function (l) {
+      if (l.until < st.turn || !st.factions[l.from]) return;
+      var o = l.from, cs = [];
+      for (var j = 0; j < W.n; j++) if (st.owner[j] === o && W.city[j].goods.indexOf(l.g) >= 0) cs.push(j);
+      st.routes.forEach(function (r) { if (r.f === o && !r.off && W.city[r.to].goods.indexOf(l.g) >= 0 && cs.indexOf(r.to) < 0) cs.push(r.to); });
+      cs.forEach(function (c) { add(l.g, { k: "deal", c: c, from: st.factions[o].capital }); });
+    });
+    return out;
+  }
+  /** 지금 f가 rid 권역 고을에서 대고 있는 특산물 → {g: 출처 고을(가장 앞)}. 조회 전용 */
+  function regionSupply(st, f, rid, sup) {
+    sup = sup || supplyOf(st, f);
+    var T = regionTable(), out = {};
+    (T.goods[rid] || []).forEach(function (g) {
+      var x = (sup[g] || []).filter(function (s) { return T.city[s.c] === rid; })[0];
+      if (x) out[g] = x.c;
+    });
+    return out;
+  }
+  // 권역 rid에서 g를 처음 얻은 기록 [how, from, to, src] — 이번 행동 이벤트(새 무역로·점령·새 고을)를 먼저 본다
+  function regionRecord(st, f, list, ev, quiet) {
+    var F = st.factions[f];
+    var opened = (ev || []).filter(function (e) { return e.type === "routeOpened" && e.f === f; }).map(function (e) { return e.route; });
+    var pick = null;
+    list.forEach(function (x) {
+      if (pick) return;
+      if (x.k === "route" && opened.indexOf(x.id) >= 0) pick = x;
+      if (x.k === "own" && (ev || []).some(function (e) { return e.f === f && e.city === x.c && (e.type === "capture" || e.type === "cityGained"); })) pick = x;
+    });
+    pick = pick || list[0];
+    if (pick.k === "route") return ["route", pick.from, pick.c, pick.c];
+    if (pick.k === "deal") return ["deal", pick.from, F.capital, pick.c];
+    var how = quiet ? "start" : "settle";
+    (ev || []).forEach(function (e) { if (e.f === f && e.city === pick.c && (e.type === "capture" || e.type === "cityGained")) how = e.type === "capture" ? "capture" : "settle"; });
+    return [how, nearOwn(st, f, pick.c), pick.c, pick.c];
+  }
+  // 옛 저장(F.greg 없음): F.gfirst 기록으로 권역 출처를 되살린다. 출처 고을을 알면(to가 g 산지) 그 고을 권역,
+  // 모르면(거래 등) g 산지 권역 중 우리 고을이 있는 권역으로 추정. 지금 대고 있는 것은 trackGoods가 이어서 채운다.
+  function migrateRegions(st, f) {
+    var W = S().W(), F = st.factions[f], T = regionTable(), greg = {};
+    var mine = {};
+    for (var i = 0; i < W.n; i++) if (st.owner[i] === f && T.city[i]) mine[T.city[i]] = 1;
+    Object.keys(F.gfirst || {}).sort().forEach(function (g) {
+      var fr = F.gfirst[g], to = fr[3], rids = [];
+      if (typeof to === "number" && fr[1] !== "deal" && W.city[to] && W.city[to].goods.indexOf(g) >= 0 && T.city[to]) rids.push([T.city[to], to]);
+      else RU.GOODS_SET.order.forEach(function (rid) {
+        if (!mine[rid]) return;
+        var c = W.goods[g] ? W.goods[g].src.filter(function (x) { return T.city[x] === rid; })[0] : null;
+        if (c != null) rids.push([rid, c]);
+      });
+      rids.forEach(function (p) { (greg[p[0]] || (greg[p[0]] = {}))[g] = [fr[0], fr[1], fr[2], fr[3], p[1]]; });
+    });
+    return greg;
+  }
+
+  /* 행동이 끝날 때(apply)와 새 판에서 부른다. 새로 가진 특산물 기록(이벤트 goodFirst) + 권역 출처 기록(F.greg)
+   * + 권역 세트(이벤트 goodsSet, 문화 +cult — 그 권역 고을에서 대는 것만 셈).
    * silent: 새 판·옛 저장 첫 기록 — goodFirst 이벤트 없이 how "start"로 적음(세트 보너스·goodsSet 이벤트는 그대로). */
   function trackGoods(st, ev, silent) {
     if (!RU.GOODS_SET) return;
     var GS = RU.GOODS_SET, T = regionTable();
     st.factions.forEach(function (F, f) {
       if (!F.alive) return;
-      var quiet = silent || !F.gfirst;
+      var quiet = silent || !F.gfirst, mig = !F.greg;
+      if (!F.greg) F.greg = F.gfirst ? migrateRegions(st, f) : {};
       if (!F.gfirst) F.gfirst = {};
       if (!F.gsets) F.gsets = {};
       var have = goodsOf(st, f), fresh = [];
@@ -442,21 +514,36 @@ K.define("eng.trade", function (K) {
         fresh.push(g);
         if (!quiet && ev) ev.push({ type: "goodFirst", f: f, g: g, how: src[0], from: src[1], to: src[2] });
       });
+      var sup = supplyOf(st, f);
       GS.order.forEach(function (rid) {
+        var cur = {};
+        (T.goods[rid] || []).forEach(function (g) {
+          var list = (sup[g] || []).filter(function (x) { return T.city[x.c] === rid; });
+          if (!list.length) return;
+          cur[g] = list;
+          var R = F.greg[rid] || (F.greg[rid] = {});
+          if (!R[g]) R[g] = [st.turn].concat(regionRecord(st, f, list, ev, quiet));
+        });
         if (F.gsets[rid] != null) return;
-        var got = T.goods[rid].filter(function (g) { return have[g]; });
+        var got = (T.goods[rid] || []).filter(function (g) { return cur[g]; });
         if (got.length < regionNeed(rid)) return;
         F.gsets[rid] = st.turn;
         F.cult += GS.cult; F.tot.cult += GS.cult;
-        var e = { type: "goodsSet", f: f, region: rid, goods: got.slice(0, regionNeed(rid)), cult: GS.cult };
+        var goods = got.slice(0, regionNeed(rid)), srcs = goods.map(function (g) { return F.greg[rid][g][4]; });
+        var e = { type: "goodsSet", f: f, region: rid, goods: goods, src: srcs, cult: GS.cult };
         if (ev) ev.push(e);
         S().pushLog(st, Object.assign({ t: "goodsSet" }, e));
+      });
+      // 옛 저장(옛 규칙으로 찍힌 도장): 되살린 권역 출처로 need종이 안 되면 도장을 지운다(다시 모으면 찍힘). cult는 0이라 수치 영향 없음.
+      if (mig) Object.keys(F.gsets).sort().forEach(function (rid) {
+        if (Object.keys(F.greg[rid] || {}).length < regionNeed(rid)) delete F.gsets[rid];
       });
     });
   }
 
   return {
     regionOfCity: regionOfCity, regionGoods: regionGoods, regionNeed: regionNeed, importedGoods: importedGoods, trackGoods: trackGoods,
+    supplyOf: supplyOf, regionSupply: regionSupply, migrateRegions: migrateRegions,
     goodsOf: goodsOf, isPort: isPort, isTradePort: isTradePort, capacity: capacity, activeRoutes: activeRoutes,
     merchantKinds: merchantKinds, tradeAllowed: tradeAllowed, checkRoute: checkRoute, checkFromHome: checkFromHome,
     routeCandidates: routeCandidates, bestRoutes: bestRoutes, routeValue: routeValue, valueOf: valueOf,

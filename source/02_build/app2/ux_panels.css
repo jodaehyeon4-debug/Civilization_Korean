@@ -809,6 +809,9 @@
 .a2-cx-row__s, .a2-cx-top__r, .a2-cx-desc { font-size: max(1rem, var(--fs-cap)); color: var(--muted-hi); }
 .a2-cx-note { display: flex; align-items: flex-start; gap: var(--sp-1); margin: var(--sp-2) 0 0; font-size: max(1rem, var(--fs-cap)); line-height: 1.45; color: var(--fg); word-break: keep-all; }
 .a2-cx-note .k-ic { flex: none; color: var(--muted-hi); margin-top: 2px; }
+/* 권역 도장은 그 권역 고을에서 얻은 것만(사용자 결정 (다)) — 규칙 한 줄 · 다른 권역에서만 얻은 특산물 표시 */
+.a2-cx-top__rr { margin-top: var(--sp-1); }
+.a2-cx-row__o { font-size: max(1rem, var(--fs-cap)); line-height: 1.4; color: var(--fg); font-weight: 600; word-break: keep-all; }
 
 /* ---- #59 공사 순서: 사기 미리보기는 셋째 줄(엽전 아이콘) ------------------------------------------------- */
 .a2-qrow__buy { display: flex; align-items: center; gap: 4px; margin: 0; font-size: max(1rem, var(--fs-cap)); line-height: 1.35; color: var(--fg); }
@@ -836,3 +839,14 @@
 .a2--chalk .a2-hud .a2-res--happy { grid-template-areas: "ic v"; }
 /* 칠판 모드 최소 글자(cap 20px, C-9): 새로 붙인 이름 글도 칠판에서 같이 커지게 */
 .a2-opp__n, .a2-rail__lbl, .a2-hud .a2-res__l { font-size: max(1rem, var(--fs-cap)); }
+
+/* ================================================================ GRAND (2026-12-08) 판 길이: "수업 시간" 묶음 + "자유 대전" 묶음(큰 판·끝까지)
+ * 두 묶음은 한 라디오 무리(ui/setup.js timeChoice). 넓은 화면은 나란히(3:2), 좁으면 위아래. */
+.a2-timeg { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.a2-timeg > .a2-setup__hint { grid-column: 1 / -1; margin: 0; }
+@media (min-width: 900px) { .a2-pick--free .a2-pick__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .a2-timeg.has-free { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.a2-pick--free .a2-pick__t { flex-wrap: wrap; row-gap: 0; }
+.a2-pick--free .k-choice__legend { color: var(--fg); }
+.a2-lobby .a2-timeg.has-free { grid-template-columns: minmax(0, 1fr); }
+.a2-lobby__resume { margin-top: var(--sp-2); }

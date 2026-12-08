@@ -336,6 +336,7 @@ K.define("net.room", function (K) {
       var nSeats = resumeSt ? resumeSt.factions.length : plan.length;
       H.cfg = { gameMode: opts.gameMode || "standard", preset: opts.preset || "sabang", difficulty: opts.difficulty || "normal" };
       if (opts.lessonGoal) H.cfg.lessonGoal = opts.lessonGoal;   // 07 UX G3 수업 초점 목표
+      if (opts.noLimit) H.cfg.noLimit = true;                     // 큰 판 "끝까지"(턴 제한 없음)
       H.seatsInt = [];
       for (var i = 0; i < nSeats; i++) {
         var pl = plan[i] || "ai", fac = (opts.seats && opts.seats[i] && opts.seats[i].faction) || FO[i];
@@ -829,7 +830,7 @@ K.define("net.room", function (K) {
       if (ms !== ses.mySeat) { ses.mySeat = ms; ses.viewSeat = ms; }
       var out = ses.seats.map(function (s) { var o = Object.assign({}, s); delete o._c; return o; }), sig = JSON.stringify(out);
       if (sig !== G.seatSig) { G.seatSig = sig; bus.emit("seats", out); }
-      if (pr.cfg && typeof pr.cfg === "object") setStatus({ cfg: { gameMode: String(pr.cfg.gameMode || "").slice(0, 10), preset: String(pr.cfg.preset || "").slice(0, 10), difficulty: String(pr.cfg.difficulty || "").slice(0, 8), lessonGoal: String(pr.cfg.lessonGoal || "").slice(0, 10) || null } });
+      if (pr.cfg && typeof pr.cfg === "object") setStatus({ cfg: { gameMode: String(pr.cfg.gameMode || "").slice(0, 10), preset: String(pr.cfg.preset || "").slice(0, 10), difficulty: String(pr.cfg.difficulty || "").slice(0, 8), lessonGoal: String(pr.cfg.lessonGoal || "").slice(0, 10) || null, noLimit: pr.cfg.noLimit === true } });
       if (pr.ph === "lobby" && !ses.state) setStatus({ phase: "lobby" });
       setStatus({ emitOk: pr.eo !== 0 });
       // 처리 확인
@@ -1065,7 +1066,7 @@ K.define("net.room", function (K) {
           return o;
         });
         var seed = opts.seed != null ? opts.seed : (Math.floor(Math.random() * 1e9) + 1);
-        st = E.newGame({ seed: H.cfg.seed != null ? H.cfg.seed : seed, mode: H.cfg.gameMode, preset: H.cfg.preset, difficulty: H.cfg.difficulty, lessonGoal: H.cfg.lessonGoal || undefined, seats: seats });
+        st = E.newGame({ seed: H.cfg.seed != null ? H.cfg.seed : seed, mode: H.cfg.gameMode, preset: H.cfg.preset, difficulty: H.cfg.difficulty, lessonGoal: H.cfg.lessonGoal || undefined, noLimit: H.cfg.noLimit || undefined, seats: seats });
       }
       H.started = true;
       ses.ep = (ses.ep || 0) + 1; ses.ver = 0;
@@ -1111,6 +1112,7 @@ K.define("net.room", function (K) {
       if (ses.role !== "host" || H.started || !cfg) return;
       ["gameMode", "preset", "difficulty", "seed"].forEach(function (k) { if (cfg[k] != null) H.cfg[k] = cfg[k]; });
       if (cfg.lessonGoal !== undefined) { if (cfg.lessonGoal) H.cfg.lessonGoal = String(cfg.lessonGoal); else delete H.cfg.lessonGoal; }   // 07 UX G3(null·"" = 없음)
+      if (cfg.noLimit !== undefined) { if (cfg.noLimit) H.cfg.noLimit = true; else delete H.cfg.noLimit; }   // 큰 판 "끝까지"
       if (Array.isArray(cfg.seatPlan)) cfg.seatPlan.forEach(function (p, i) { if (H.seatsInt[i]) H.seatsInt[i].plan = p; });
       refreshSeatsOut();
     };

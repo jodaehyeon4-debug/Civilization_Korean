@@ -4,6 +4,7 @@
  *   --from S : 시드 S..S+N−1 (기본 1)
  *   --score-mode : VICTORY.scoreMode[모드]를 점수식으로(victory.js 연결 전 확인용)
  *   --set 경로=값[,경로=값…] : 실험용으로 rules 수치를 잠깐 바꿈(파일은 안 바뀜). 예) --set GOODS_SET.cult=2,VICTORY.lesson.culture=1800
+ *   --mode grand [--nolimit] : 큰 판(90턴) / 턴 제한 없음(즉시 승리까지, 200턴 안전장치)
  * 판마다: 시드 1..N, 사람 0 + AI 4. 기록: 승리 세력·종류·턴, AI 한 턴 계산 시간, 예외, 결정성(같은 시드 두 번·행동 재생 해시). */
 "use strict";
 const path = require("path"), fs = require("fs");
@@ -11,6 +12,7 @@ const H = require("./harness.js");
 const args = process.argv.slice(2);
 function arg(k, d) { const i = args.indexOf("--" + k); return i >= 0 ? args[i + 1] : d; }
 const N = +arg("games", 50), S0 = +arg("from", 1), MODE = arg("mode", "standard"), PRESET = arg("preset", "sabang"), DIFF = arg("diff", "normal");
+const NOLIMIT = args.includes("--nolimit");
 const { E } = H();
 const RU = E.rules;
 applySet(RU, arg("set", ""));
@@ -28,13 +30,13 @@ function applySet(R, spec) {
 }
 
 function playOne(seed, recordActions) {
-  let st = E.newGame({ seed, mode: MODE, preset: PRESET, difficulty: DIFF });
+  let st = E.newGame({ seed, mode: MODE, preset: PRESET, difficulty: DIFF, noLimit: NOLIMIT || undefined });
   const init = recordActions ? E.clone(st) : null;
   const actions = [];
   const times = [];
   let guard = 0;
   while (st.phase !== "over") {
-    if (++guard > 400) throw new Error("턴이 끝나지 않아요(무한 루프 의심) seed " + seed);
+    if (++guard > Math.max(400, (st.limits.turns + 2) * st.factions.length + 40)) throw new Error("턴이 끝나지 않아요(무한 루프 의심) seed " + seed);
     const r = E.ai.runTurn(st, { inPlace: true, force: true });
     times.push(r.ms);
     if (recordActions) for (const a of r.actions) actions.push(a);

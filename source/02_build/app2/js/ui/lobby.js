@@ -36,7 +36,13 @@ K.define("a2lobby", function (K) {
     var err = el("p", { class: "a2-setup__err", role: "alert", hidden: true });
     var preset = "sabang", diff = "easy", goal = "";   // 수업 판 AI 기본 쉬움(4.9 G1 — 혼자 하기 설정과 같게)
     var SU = K.require("a2setup");
-    var timeCh = SU.timeChoice({ onChange: function (v) { mode = v; err.hidden = true; } });   // 수업 시간 3칸(07 C3)
+    var timeCh = SU.timeChoice({ onChange: function (v) { mode = v; err.hidden = true; drawHint(); } });   // 수업 시간 3칸(07 C3) + 자유 대전(큰 판)
+    var timeHint = el("p", { class: "a2-setup__hint k-muted", hidden: true });
+    function drawHint() {   // 큰 판: 방장 기기에 저절로 저장 → 다음 시간에 [지난 방 이어 하기]
+      timeHint.textContent = mode === "grand" || mode === "grand_free" ? C.t("W24.time.grand_save_room", "큰 판은 방장 기기에 저절로 저장돼요. 다음 시간에 이 화면의 [지난 방 이어 하기]로 같은 방 코드로 다시 열어요.") : "";
+      timeHint.hidden = !timeHint.textContent;
+    }
+    timeCh.el.appendChild(timeHint);
     var mode = timeCh.value;
     var goalCh = SU.goalChoice({ onChange: function (v) { goal = v; } });   // 수업 초점 목표(G3)
     var diffCh = ui.choice({ legend: "AI 난이도", value: diff, options: [{ value: "easy", label: "쉬움" }, { value: "normal", label: "보통" }, { value: "hard", label: "어려움" }],
@@ -55,8 +61,10 @@ K.define("a2lobby", function (K) {
           err,
           ui.btn({ kind: "primary", icon: "next", label: "방 만들기", onClick: function () {
             if (mode === "lesson" && diff === "hard") { err.hidden = false; err.textContent = "30분 수업은 쉬움이나 보통으로 해요. 어려움은 45분 수업이나 긴 수업에서 골라요."; return; }
-            host(nameF.value() || "선생님", { gameMode: mode, preset: preset, difficulty: diff, lessonGoal: goal || null });
-          } })),
+            var tm = SU.timeMode(mode);   // 큰 판 "끝까지" = grand + noLimit
+            host(nameF.value() || "선생님", { gameMode: tm.mode, noLimit: tm.noLimit || undefined, preset: preset, difficulty: diff, lessonGoal: goal || null });
+          } }),
+          resumeBtn()),
         el("section", { class: "a2-col" }, el("h3", { class: "a2-h", text: "코드로 들어가기" }), codeF.el,
           ui.btn({ kind: "secondary", icon: "next", label: "들어가기", onClick: function () {
             var c = N.parseCode(codeF.value());
@@ -68,10 +76,34 @@ K.define("a2lobby", function (K) {
   function host(name, cfg) {
     var N = net();
     try {
-      ses = N.create("host", { name: name, gameMode: cfg.gameMode, preset: cfg.preset, difficulty: cfg.difficulty, lessonGoal: cfg.lessonGoal || undefined, seatPlan: ["host", "open", "open", "open"] });
+      ses = N.create("host", { name: name, gameMode: cfg.gameMode, noLimit: cfg.noLimit || undefined, preset: cfg.preset, difficulty: cfg.difficulty, lessonGoal: cfg.lessonGoal || undefined, seatPlan: ["host", "open", "open", "open"] });
     } catch (e) { C.note(msg("joinFailed"), { kind: "warn" }); return; }
     wire();
     lobbyView();
+  }
+  /* 지난 방 이어 하기(방장): 방장 기기에 저절로 저장된 온라인 판(net.room hostSave → ngf1.save.host)을 같은 방 코드로 다시 연다.
+   * 여러 시간에 걸쳐 하는 큰 판용. 저장이 없거나 끝난 판이면 단추를 안 보임. */
+  function hostSaved() {
+    var N = net();
+    var key = N && N.SAVE_KEYS ? N.SAVE_KEYS.host : "ngf1.save.host";
+    try {
+      var o = K.require("store").get(key, null);
+      return o && o.fmt === "ngf-save" && o.state && o.state.phase !== "over" ? o : null;
+    } catch (e) { return null; }
+  }
+  function resumeBtn() {
+    var sv = hostSaved();
+    if (!sv) return null;
+    var SU = K.require("a2setup"), mn = SU.modeName ? SU.modeName(sv.state) : "";
+    return C.ui.btn({ kind: "secondary", icon: "notebook", label: C.t("W24.time.room_resume", "지난 방 이어 하기") + (mn ? " · " + mn : "") + " · 턴 " + (sv.savedTurn || sv.state.turn),
+      class: "a2-lobby__resume", onClick: function () {
+        var N = net();
+        try { ses = N.create("host", { name: (sv.net && sv.net.seats && (sv.net.seats.filter(function (x) { return x.plan === "host"; })[0] || {}).name) || "선생님", resume: sv,
+          code: sv.net && sv.net.code && sv.net.code.code ? sv.net.code : undefined }); }   // 같은 방 코드로(학생은 전과 같은 코드로 들어옴)
+        catch (e) { C.note(msg("joinFailed"), { kind: "warn" }); return; }
+        wire();
+        lobbyView();
+      } });
   }
   function guest(name, code) {
     var N = net();

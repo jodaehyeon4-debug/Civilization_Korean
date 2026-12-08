@@ -1193,6 +1193,15 @@ async def run_one(name, w, h):
                 await shot(pg, run, "over_culture")
                 await close_over(pg)
                 await js(pg, "() => K.require('a2ctx').openOver('victory')")
+                # GRAND 2026-12-08: 쪽지가 승리 현황 판의 닫기(X)를 덮지 않는지 — 쪽지를 하나 띄운 채 닫기 단추 한가운데를 누를 수 있나
+                await js(pg, "() => K.require('a2news').push('시험 쪽지: 승리 현황 닫기 확인', {cat:'info', ms: 8000})")
+                await pg.wait_for_timeout(250)
+                cov = await js(pg, """() => { const b = document.querySelector('#a2-over .a2-over__close'); if (!b) return 'no-close';
+                    const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                    return e && (e === b || b.contains(e)) ? 'free' : (e ? (e.closest('#a2-notes') ? 'note' : (e.className || e.tagName) + '') : 'none'); }""")
+                run.did["victory_close"] = cov
+                if cov != "free":
+                    run.errors.append("승리 현황 닫기(X)가 가려짐: " + str(cov))
                 await shot(pg, run, "over_victory")
                 await close_over(pg)
                 await js(pg, "() => K.require('a2ctx').openOver('log')")   # 전황 일지 = 왼쪽 서랍(B2), openOver('log')는 열고 닫기

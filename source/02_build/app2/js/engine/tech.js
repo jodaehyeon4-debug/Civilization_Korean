@@ -14,7 +14,10 @@ K.define("eng.tech", function (K) {
   var IDS = Object.keys(RU.TECHS).map(Number).sort(function (a, b) { return a - b; });
 
   function cost(st, f, t) {
-    return Math.max(1, Math.round(RU.TECH_COST[RU.TECHS[t].era] * st.limits.costMul * ((RU.TECH_DISCOUNT || {})[t] || 1)));
+    // techMul: 판 모드별 기술 비용 배율(큰 판 grand만 씀, 없으면 1 — 다른 모드는 그대로). 배열이면 시대별 [_, 1시대, 2시대, 3시대, 4시대]
+    var era = RU.TECHS[t].era, tm = (RU.MODES[st.mode] && RU.MODES[st.mode].techMul) || 1;
+    if (typeof tm !== "number") tm = tm[era] || 1;
+    return Math.max(1, Math.round(RU.TECH_COST[era] * st.limits.costMul * tm * ((RU.TECH_DISCOUNT || {})[t] || 1)));
   }
   function canResearch(st, f, t) {
     var T = RU.TECHS[t], F = st.factions[f];

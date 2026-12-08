@@ -39,7 +39,7 @@
 - W23 소식(`bundle`, `btn.*`, `box.*`, `forecast.*`, `decide.*`, `danger.*`, `victory.*`, `news.*`, `how.*`)
 - W24 수업 시간·목표: 목표 id `exchange|terrain|industry`, 단계 code exchange=`goods2`,`region_route` / terrain=`land3`,`terrain_fac` / industry=`transport_tech`,`industry_route`; 교통 기술 [2,6,8,11,13,17,20,21].
 - W25 보고서: 문장 틀 `나는 {reason} {city}{tail}` (reason id plain|port|goods|mountain|road|wonder).
-- W26 도감: 권역 id capital|gangwon|chungcheong|honam|yeongnam|jeju — `RU.GOODS_SET.regions` 키를 이 id로. **총괄 결정: 제주 권역은 특산물이 2종(녹차·감귤)뿐이라 need 2, 다른 권역은 need 3.**
+- W26 도감: 권역 id capital|gangwon|chungcheong|honam|yeongnam|jeju — `RU.GOODS_SET.regions` 키를 이 id로. **총괄 결정: 제주 권역은 특산물이 2종(녹차·감귤)뿐이라 need 2, 다른 권역은 need 3.** **사용자 결정 (다) 2026-12-08: 권역 도장에는 그 권역 고을에서 얻은 특산물만 센다** — 글 `WD.codex.rule_region`·`got {city}`·`got_when {turn} {how}`·`other`·`news_set {region} {need} {goods}`(app2_text_design.json). 옛 `WD.codex.anywhere`·`from_region`은 지움.
 - W27 근거·렌즈·핀·수입 묶음·칠판·단축키: 렌즈 id(data-lens) faction|settle|trade|terrain|off|event.
 - 조사 계산을 피하는 문장 구조로 씀(괄호 조사 금지 C-12).
 
@@ -49,3 +49,9 @@
 - W23.log.title / tab / mine / all / sub — 일지 서랍.
 - W26.ui.head0 / rule0 — 권역 세트 문화 보너스 0일 때 도감 문구.
 - W27.lens.opt.off.menu, lens.preview_bar/info/bad/none — 렌즈 끄기·공사 미리보기(F2).
+
+## 큰 판(grand, 2026-12-08) 글 키
+- W24.time(app2_text_opus.json): `group_free`(자유 대전 묶음 이름) · `grand`·`grand_name`·`grand_desc` · `grand_free`·`grand_free_name`·`grand_free_sub`·`grand_free_desc`(끝까지 = 턴 제한 없음 — 화면 값 `grand_free` = 엔진 `{mode:"grand", noLimit:true}`) · `grand_free_rule {n}`(승리 현황 줄, n = 안전장치 턴) · `grand_save`(혼자·한 기기 저장 안내) · `grand_save_room`(온라인 방장 저장 안내) · `grand_over_title`·`grand_over {turn}`·`grand_over_ok`·`grand_over_no`(저장된 큰 판 덮어쓰기 확인) · `room_resume`(대기실 [지난 방 이어 하기]).
+- W22.sub.end_free `{turn}`(app2_text_sonnet.json) — 턴 제한 없는 판의 인장 판 턴 줄("턴 12").
+- W20.length(app2_text_sonnet.json) — 도움말 "판 길이" 절(title·lines 6줄). 큰 판 기준 숫자(93곳·47,500·16,000)는 rules VICTORY.grand와 맞출 것.
+

@@ -93,7 +93,9 @@ K.define("a2result", function (K) {
   function renderOver(name, head, body) {
     var st = C.st;
     var tut = st.mode === "tutorial";
-    head.append(el("h2", { text: "승리 현황" }), el("p", { class: "a2-over__sub", text: tut ? "배우기 판은 20턴이 끝났을 때 점수로 승부를 가려요. 다른 네 가지 길도 미리 살펴봐요." : (st.mode === "lesson" ? "네 가지 길 중 하나를 먼저 이루면 이겨요. " : "다섯 가지 길 중 하나를 먼저 이루면 이겨요. ") + st.limits.turns + "턴이 끝나면 점수로 가려요. (남은 턴 " + Math.max(0, st.limits.turns - st.turn + 1) + ")" }));
+    head.append(el("h2", { text: "승리 현황" }), el("p", { class: "a2-over__sub", text: tut ? "배우기 판은 20턴이 끝났을 때 점수로 승부를 가려요. 다른 네 가지 길도 미리 살펴봐요." : (st.mode === "lesson" ? "네 가지 길 중 하나를 먼저 이루면 이겨요. " : "다섯 가지 길 중 하나를 먼저 이루면 이겨요. ") +
+      (st.noLimit && !st.endAt ? T("W24.time.grand_free_rule", "턴 제한이 없어요. {n}턴이 되도록 아무도 못 이루면 점수로 가려요.", { n: st.limits.turns })   // 큰 판 "끝까지"(안전장치 턴)
+        : st.limits.turns + "턴이 끝나면 점수로 가려요. (남은 턴 " + Math.max(0, st.limits.turns - st.turn + 1) + ")") }));
     body.appendChild(topBlocks(st, tut));
     var fs = st.factions.map(function (F, f) { return f; }).filter(function (f) { return st.factions[f].alive || f === C.viewer; });
     var prog = {};

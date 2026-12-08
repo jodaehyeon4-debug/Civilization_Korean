@@ -4,6 +4,8 @@
  *   - 가진 것 = 세력 문장 도장 + (처음 얻은 기록), 없는 것 = 점선 도장 칸 + 산지 고을 이름 + [지도에서 보기]
  *   - 글은 W26(`C.t("W26.ui.*")`, `W26.regions.<id>`). 한 권역에서 서로 다른 need종이면 문화 +cult 한 번(엔진 E.codex가 done 판정).
  *   - 제주처럼 특산물이 need보다 적은 권역은 need를 그 수로 낮춰 보여 준다(총괄 결정: 제주 need 2).
+ *   - 사용자 결정 (다) 2026-12-08: 권역 도장에는 그 권역 고을에서 얻은 특산물만 센다(E.codex goods[].inRegion·src·got).
+ *     다른 권역 고을에서만 얻은 것은 "다른 권역에서 얻음" + 이 권역 산지 + [지도에서 보기].
  */
 K.define("a2codex", function (K) {
   "use strict";
@@ -29,21 +31,14 @@ K.define("a2codex", function (K) {
   function sources(g) {
     return C.D.cities.filter(function (c) { return (c.goods || []).indexOf(g) >= 0; }).map(function (c) { return c.id; });
   }
-  function regName(rid) { var R = ((C.E.rules && C.E.rules.GOODS_SET) || {}).regions || {}; return C.t("W26.regions." + rid + ".name", (R[rid] && R[rid].name) || rid); }
   function regOf(c) { try { return C.E.regionOfCity(c); } catch (e) { return null; } }
-  /** 특산물이 실제로 나는 고을: 무역로·개척·차지·처음부터는 to(trade.js goodSource). 거래(사용권)는 준 세력 도읍이라 산지가 아님 → 없음 */
-  function srcOf(fr) { var c = fr && fr[1] !== "deal" ? fr[3] : null; return typeof c === "number" ? c : null; }
-  /** 처음 얻은 기록. rid(보고 있는 권역)와 다른 권역 고을이면 "여주시(수도권)"처럼 권역을 붙여, 왜 이 권역 도장에 들어갔는지 보이게(09 검수 #24) */
-  function firstText(fr, rid) {
-    if (!fr) return "";
-    var how = C.t("W26.ui.how." + fr[1], fr[1] || "");
-    var srcC = srcOf(fr);
-    function nm(x) {
-      if (typeof x !== "number") return x == null ? "" : String(x);
-      var r = x === srcC ? regOf(x) : null;
-      return rid && r && r !== rid ? C.t("WD.codex.from_region", "", { city: C.cname(x), region: regName(r) }) : C.cname(x);
-    }
-    return C.t("W26.ui.first", "", { turn: fr[0], how: how, from: nm(fr[2]), to: nm(fr[3]) });
+  /** 이 권역 안에서 얻은 기록: "얻은 곳: 여주시 · 7턴 · 무역로". src = 지금 대고 있는 이 권역 고을, got = 처음 기록(F.greg) */
+  function gotText(gd) {
+    var c = gd.src != null ? gd.src : (gd.got ? gd.got[4] : null);
+    if (c == null) return "";
+    var t = C.t("WD.codex.got", "얻은 곳: {city}", { city: C.cname(c) });
+    if (gd.got && gd.got[4] === c) t += " · " + C.t("WD.codex.got_when", "{turn}턴 · {how}", { turn: gd.got[0], how: C.t("W26.ui.how." + gd.got[1], gd.got[1] || "") });
+    return t;
   }
 
   function render(root, o) {
@@ -52,7 +47,8 @@ K.define("a2codex", function (K) {
     var set = setOf();
     root.appendChild(el("div", { class: "a2-cx-top" },
       el("p", { class: "a2-cx-top__n k-num", text: C.t("W26.ui.total", "가진 특산물 {have}/{all}", { have: cx.total.have, all: cx.total.all }) }),
-      el("p", { class: "a2-cx-top__r k-muted", text: C.t(set.cult ? "W26.ui.rule" : "W26.ui.rule0", "", { need: set.need, cult: set.cult }) })));
+      el("p", { class: "a2-cx-top__r k-muted", text: C.t(set.cult ? "W26.ui.rule" : "W26.ui.rule0", "", { need: set.need, cult: set.cult }) }),
+      el("p", { class: "a2-cx-note a2-cx-top__rr" }, I.node("help", 20), el("span", { text: C.t("WD.codex.rule_region", "그 권역 고을에서 얻은 특산물만 도장에 세요") }))));
 
     // 처음 열 때: 모으기 가장 가까운(끝나지 않은) 권역
     if (!S.region || !cx.regions.some(function (r) { return r.id === S.region; })) {
@@ -83,16 +79,14 @@ K.define("a2codex", function (K) {
 
     var R = cx.regions.find(function (r) { return r.id === S.region; });
     if (!R) return;
-    var have = R.goods.filter(function (g) { return g.have; });
-    var miss = R.goods.filter(function (g) { return !g.have; });
+    var have = R.goods.filter(function (g) { return g.inRegion; });
+    var other = R.goods.filter(function (g) { return !g.inRegion && g.have; });
+    var miss = R.goods.filter(function (g) { return !g.inRegion && !g.have; });
     var sec = el("section", { class: "a2-pn-sec a2-cx-list", "aria-label": C.t("W26.regions." + R.id + ".name", R.name) },
       el("h3", { class: "a2-pn-h", text: C.t("W26.regions." + R.id + ".name", R.name) + " 특산물 " + R.goods.length }),
       el("p", { class: "a2-cx-desc k-muted", text: C.t("W26.regions." + R.id + ".desc", "") }));
     var ul = el("ul", { class: "a2-cx-rows" });
-    have.concat(miss).forEach(function (gd) { ul.appendChild(goodRow(gd, o, R.id)); });
-    // 다른 권역 고을에서 얻은 특산물이 이 권역 칸에 들어 있을 때: 규칙 한 줄을 목록 위에(엔진 규칙 그대로 — 특산물은 나는 권역마다 셈)
-    var outside = have.some(function (gd) { var c = srcOf(gd.first), r = c != null ? regOf(c) : null; return !!r && r !== R.id; });
-    if (outside) sec.appendChild(el("p", { class: "a2-cx-note" }, I.node("help", 20), el("span", { text: C.t("WD.codex.anywhere", "") })));
+    have.concat(other, miss).forEach(function (gd) { ul.appendChild(goodRow(gd, o, R.id)); });
     sec.appendChild(ul);
     root.appendChild(sec);
   }
@@ -100,15 +94,17 @@ K.define("a2codex", function (K) {
   function goodRow(gd, o, rid) {
     var st = C.st, f = C.viewer;
     var data = C.D.goodsById[gd.g] || { name: gd.g, grade: "" };
-    var li = el("li", { class: "a2-cx-row" + (gd.have ? " is-have" : "") });
-    if (gd.have) {
+    var li = el("li", { class: "a2-cx-row" + (gd.inRegion ? " is-have" : gd.have ? " is-other" : "") });
+    if (gd.inRegion) {
       li.append(el("span", { class: "a2-cx-row__ic" }, C.seal(f, 24)),
         el("span", { class: "a2-cx-row__m" },
           el("span", { class: "a2-cx-row__n", text: data.name + (data.grade ? " · " + ({ "사치": "귀한 물건(문화)", "전략": "전략 물자(부대)" }[data.grade] || data.grade) : "") }),
-          gd.first ? el("span", { class: "a2-cx-row__s k-muted", text: firstText(gd.first, rid) }) : null));
+          el("span", { class: "a2-cx-row__s k-muted", text: gotText(gd) })));
       return li;
     }
-    var src = sources(gd.g);
+    // 이 권역 산지만(다른 권역 산지는 이 권역 도장에 안 세므로 — 사용자 결정 (다)). 없으면 전체
+    var src = sources(gd.g), inR = src.filter(function (c) { return !rid || regOf(c) === rid; });
+    if (inR.length) src = inR;
     // 우리 땅이 아닌 곳, 본 적 있는 곳을 먼저
     var fog = C.fogArr || [];
     // 보고 있는 권역의 산지를 맨 앞에(09 검수 #24: 수도권 쌀 "김포시·당진시", 제주 녹차 "보성군·하동군"처럼 다른 권역이 먼저 보이던 것)
@@ -121,6 +117,7 @@ K.define("a2codex", function (K) {
       el("span", { class: "a2-cx-row__ic" }, emptyStamp(24)),
       el("span", { class: "a2-cx-row__m" },
         el("span", { class: "a2-cx-row__n", text: data.name + (data.grade ? " · " + ({ "사치": "귀한 물건(문화)", "전략": "전략 물자(부대)" }[data.grade] || data.grade) : "") }),
+        gd.have ? el("span", { class: "a2-cx-row__o", text: C.t("WD.codex.other", "다른 권역에서 얻음 — 이 권역 고을에서 얻으면 세어져요") }) : null,
         el("span", { class: "a2-cx-row__s k-muted", text: C.t("W26.ui.empty", "산지: {cities}", { cities: names }) })),
       el("span", { class: "a2-cx-row__go" }, I.node("locate", 20), el("span", { text: C.t("W26.ui.map", "지도에서 보기") })));
     b.addEventListener("click", function () {

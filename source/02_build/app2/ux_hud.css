@@ -671,3 +671,17 @@
 .a2-res__ic { position: relative; }
 .a2-res__warn { position: absolute; right: -5px; bottom: -4px; display: inline-flex; background: var(--surface); color: var(--res-neg, var(--danger)); line-height: 0; }
 .a2-res__warn .k-ic { width: calc(12px * var(--k-big, 1)) !important; height: calc(12px * var(--k-big, 1)) !important; }
+
+/* ================================================================ GRAND 2026-12-08 — 쪽지가 승리 현황 판의 닫기(X)를 덮던 것(390 화면)
+ * 승리 현황(.a2-over.is-victory)은 .a2-panel 꼴이 아니라 위 (5)의 숨김·비킴 규칙에 걸리지 않았다.
+ * N · M 세로: 어떤 덮개·판(#a2-over)이든 열려 있는 동안 쪽지를 감춘다(소식함·턴 묶음에는 그대로 남음).
+ * M 가로 · W: 승리 현황 판(오른쪽 판)이 열리면 다른 판처럼 그 왼쪽으로 비켜 선다(판 폭은 ux_panels.css 승리 현황 구역과 같은 식). */
+@media (max-width: 599px), (max-width: 1099px) and (orientation: portrait) {
+  .a2:has(.a2-over:not([hidden])) .a2-notes { display: none; }
+}
+@media (min-width: 600px) and (orientation: landscape) {
+  .a2.is-game:has(.a2-over.is-victory:not([hidden])) .a2-notes { right: min(calc(680px * var(--k-big, 1)), 60vw); max-width: calc(100% - min(calc(680px * var(--k-big, 1)), 60vw)); }
+}
+@media (min-width: 1100px) {
+  .a2.is-game:has(.a2-over.is-victory:not([hidden])) .a2-notes { right: min(calc(680px * var(--k-big, 1)), 52vw); max-width: calc(100% - min(calc(680px * var(--k-big, 1)), 52vw)); }
+}

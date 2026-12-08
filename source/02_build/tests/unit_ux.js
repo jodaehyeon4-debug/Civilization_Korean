@@ -354,6 +354,68 @@ let sst = E.newGame({ seed: 1, seats: HUMAN, preset: "sabang" });
 const cg = W.city[sst.factions[1].capital].goods[0];
 if (cg) eq(sst.factions[1].gfirst[cg][1], "start", "도읍 특산물 how = start");
 
+/* ---------- 10b. 권역 세트 = 그 권역 고을에서 얻은 것만(사용자 결정 (다) 2026-12-08) ---------- */
+{
+  const YJ = W.city.findIndex(c => c.name === "여주시");
+  ok(YJ >= 0 && E.regionOfCity(YJ) === "capital" && W.city[YJ].goods.indexOf("rice") >= 0, "여주시 = 수도권 · 쌀 산지");
+  const yjG = W.city[YJ].goods.slice();
+  ok(yjG.every(g => E.regionGoods("honam").indexOf(g) >= 0), "여주시 특산물 " + yjG.join("·") + "은 호남 목록에도 있음(옛 규칙이면 여주 하나로 호남 도장)");
+  let sy = E.clone(sg5);
+  const F0 = sy.factions[0], cap = F0.capital;
+  ok(E.regionOfCity(cap) !== "honam", "현무 도읍은 호남 밖");
+  sy.routes.push({ id: 960, f: 0, from: cap, to: YJ, kind: "land", dist: 3, newN: 3, goods: yjG.slice(), foreign: false, since: sy.turn, off: false, offUntil: 0 });
+  const ry = A(sy, { type: "endTurn" });
+  ok(ry.ok, "여주 무역로 뒤 턴 넘김");
+  const Fy = ry.state.factions[0];
+  ok(Fy.greg && Fy.greg.capital && Fy.greg.capital.rice && Fy.greg.capital.rice[1] === "route" && Fy.greg.capital.rice[4] === YJ, "greg.capital.rice = [turn,'route',도읍,여주,여주]");
+  ok(!(Fy.greg.honam && Fy.greg.honam.rice), "호남 권역 기록에는 쌀 없음(여주는 수도권)");
+  ok(Fy.gsets.capital != null && ry.events.some(e => e.type === "goodsSet" && e.f === 0 && e.region === "capital" && e.src.every(c => c === YJ || E.regionOfCity(c) === "capital")), "수도권 세트: 여주에서 얻은 3종으로 도장(goodsSet.src = 수도권 고을)");
+  ok(Fy.gsets.honam == null && !ry.events.some(e => e.type === "goodsSet" && e.f === 0 && e.region === "honam"), "호남 세트는 안 찍힘(여주 무역로만으로는 셈 안 함)");
+  const cxy = E.codex(ry.state, 0);
+  const hcap = cxy.regions.find(r => r.id === "capital"), hho = cxy.regions.find(r => r.id === "honam");
+  const rCap = hcap.goods.find(g => g.g === "rice"), rHo = hho.goods.find(g => g.g === "rice");
+  ok(rCap.have && rCap.inRegion && rCap.src === YJ && rCap.got[4] === YJ, "도감 수도권 쌀: inRegion·src 여주");
+  ok(rHo.have && !rHo.inRegion && rHo.src == null && !rHo.got, "도감 호남 쌀: 가졌지만 다른 권역에서 얻음(inRegion false)");
+  ok(hho.have === hho.goods.filter(g => g.inRegion).length && !hho.done, "호남 have = 호남 고을 출처 수, done 아님");
+  // 호남 고을(쌀 산지)을 차지하면 호남에도 셈
+  const HN = W.goods.rice.src.find(c => E.regionOfCity(c) === "honam" && ry.state.owner[c] < 0);
+  if (HN != null) {
+    let sh = E.clone(ry.state); sh.owner[HN] = 0;
+    const rh = A(aiOn(sh), { type: "endTurn" });
+    const ns = rh.ok ? rh.state : sh;
+    ok(rh.ok && ns.factions[0].greg.honam && ns.factions[0].greg.honam.rice && ns.factions[0].greg.honam.rice[4] === HN, "호남 쌀 산지(" + W.city[HN].name + ")를 가지면 greg.honam.rice 기록");
+    ok(E.codex(ns, 0).regions.find(r => r.id === "honam").goods.find(g => g.g === "rice").inRegion, "도감 호남 쌀 inRegion");
+  }
+  // 거래(사용권): 준 세력이 그 특산물을 대는 고을의 권역으로 셈
+  let sd = E.clone(sg5);
+  const giver = 1, gcap = sd.factions[giver].capital, gg = W.city[gcap].goods.find(g => !E.goodsOf(sd, 0)[g]);
+  if (gg) {
+    sd.factions[0].licenses.push({ g: gg, from: giver, until: sd.turn + 5 });
+    const rd = A(sd, { type: "endTurn" });
+    const rr = E.regionOfCity(gcap), rec = rd.state.factions[0].greg[rr] && rd.state.factions[0].greg[rr][gg];
+    ok(rd.ok && rec && rec[1] === "deal" && rec[4] === gcap, "거래로 얻은 " + gg + " → 준 세력 고을(" + W.city[gcap].name + ") 권역 " + rr + "에 기록");
+    const other = E.regionGoods("capital").concat(E.regionGoods("honam"), E.regionGoods("yeongnam")).indexOf(gg) >= 0 &&
+      RU.GOODS_SET.order.filter(x => x !== rr && E.regionGoods(x).indexOf(gg) >= 0);
+    if (other && other.length) ok(!E.codex(rd.state, 0).regions.find(r => r.id === other[0]).goods.find(g => g.g === gg).inRegion, "거래 특산물은 다른 산지 권역(" + other[0] + ")에는 안 셈");
+  }
+  // 결정성: 같은 상태 → 같은 기록·해시
+  const ry2 = A(sy, { type: "endTurn" });
+  ok(E.hash(ry2.state) === E.hash(ry.state), "권역 출처 기록 결정적(같은 해시)");
+  const ldy = E.load(JSON.stringify(E.save(ry.state)));
+  ok(ldy.ok && E.hash(ldy.state) === E.hash(ry.state) && ldy.state.factions[0].greg.capital.rice, "저장 → 불러오기: greg 그대로");
+  // 옛 저장(gfirst만 있고 greg 없음): 오류 없이 출처를 되살림(알면 그 고을 권역, 모르면 우리 고을이 있는 산지 권역)
+  let og = E.clone(ry.state); og.factions.forEach(F => { delete F.greg; });
+  let ogr;
+  try { E.codex(og, 0); ogr = A(og, { type: "endTurn" }); } catch (e) { console.log(e.stack); }
+  ok(ogr && ogr.ok && ogr.state.factions[0].greg && ogr.state.factions[0].greg.capital && ogr.state.factions[0].greg.capital.rice && !(ogr.state.factions[0].greg.honam || {}).rice,
+     "옛 저장(greg 없음): 오류 없이 gfirst로 권역 출처 복원(여주 쌀 → 수도권만)");
+  // 옛 규칙으로 찍힌 도장(여주만으로 호남): 불러온 뒤 도감은 호남 도장 없음, 첫 특산물 행동 때 gsets.honam 지움 · 수도권 도장은 그대로
+  let og2 = E.clone(ry.state); og2.factions.forEach(F => { delete F.greg; }); og2.factions[0].gsets.honam = og2.turn;
+  ok(!E.codex(og2, 0).regions.find(r => r.id === "honam").done && E.codex(og2, 0).regions.find(r => r.id === "capital").done, "옛 저장 도감: 옛 규칙 호남 도장은 안 보임, 수도권은 그대로");
+  const og2r = A(og2, { type: "endTurn" });
+  ok(og2r.ok && og2r.state.factions[0].gsets.honam == null && og2r.state.factions[0].gsets.capital != null, "옛 저장: 근거 없는 호남 도장 지움, 수도권 도장 유지");
+}
+
 /* ---------- 11. eventArea ---------- */
 const harv = E.eventArea(sg5, "ev_good_harvest");
 ok(harv.length > 0 && harv.every(c => W.city[c].ind["곡창"]) && harv.every((c, i) => i === 0 || c > harv[i - 1]), "풍년: 곡창 고을, 오름차순");
@@ -392,7 +454,7 @@ ok(ld.ok && E.hash(ld.state) === E.hash(r1.s), "저장 → 불러오기 같은 �
 // 옛 저장(새 필드 없음): 열고 계속 진행
 let old = E.clone(play(E.newGame({ seed: 4, seats: HUMAN, mode: "quick" }), 3));
 delete old.hist; delete old.lessonGoal; delete old.endAt;
-old.factions.forEach(F => { delete F.gfirst; delete F.gsets; delete F.rplan; delete F.lgoal; });
+old.factions.forEach(F => { delete F.gfirst; delete F.gsets; delete F.greg; delete F.rplan; delete F.lgoal; });
 old.units.forEach(u => delete u.hold);
 const lo = E.load(JSON.stringify({ fmt: "ngf-save", v: 1, dataSig: W.dataSig, savedTurn: old.turn, state: old }));
 ok(lo.ok, "옛 저장(SAVE v1, 새 필드 없음) 열기");
@@ -402,7 +464,7 @@ try {
   cont = play(cont, 6);
 } catch (e) { okRun = false; console.log(e.stack); }
 ok(okRun && cont.turn > old.turn, "옛 저장으로 몇 턴 더 진행(오류 없음)");
-ok(cont.factions.every(F => !F.alive || F.gfirst) && cont.hist && cont.hist.t.length >= 1, "옛 저장: 진행하면서 gfirst·hist가 생김");
+ok(cont.factions.every(F => !F.alive || (F.gfirst && F.greg)) && cont.hist && cont.hist.t.length >= 1, "옛 저장: 진행하면서 gfirst·hist가 생김");
 const goodFirstSpam = cont.log.filter(l => l.t === "goodsSet").length;
 ok(goodFirstSpam <= 24, "옛 저장 첫 기록에서 goodsSet 과다 없음(" + goodFirstSpam + ")");
 

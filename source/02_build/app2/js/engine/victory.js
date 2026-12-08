@@ -22,8 +22,13 @@ K.define("eng.victory", function (K) {
     if (t.conquestShare == null) t.conquestShare = RU.VICTORY.conquestShare;
     if (pm) for (var k2 in pm) if (typeof t[k2] === "number") t[k2] = k2 === "conquestShare" ? t[k2] * pm[k2] : Math.round(t[k2] * pm[k2]);
     var F = f != null ? st.factions[f] : null;
+    // [GRAND 2026-12-08] 판 모드·난이도별 AI 좌석 기준 배율(aiGoal) — 사람이 없는 판(AI끼리)에도 쓰임. 지금은 큰 판 어려움 경제만.
+    var DA = F && F.kind === "ai" && RU.DIFFICULTY_MODE && RU.DIFFICULTY_MODE[st.mode] && RU.DIFFICULTY_MODE[st.mode][F.diff];
+    if (DA && DA.aiGoal) for (var k4 in DA.aiGoal) if (typeof t[k4] === "number") t[k4] = Math.round(t[k4] * DA.aiGoal[k4]);
     if (F && F.kind === "ai" && hasHuman(st)) {
       var D = RU.DIFFICULTY[F.diff] || {};
+      var DM = RU.DIFFICULTY_MODE && RU.DIFFICULTY_MODE[st.mode] && RU.DIFFICULTY_MODE[st.mode][F.diff];   // 판 모드별 덮어쓰기(큰 판 보통)
+      if (DM) D = Object.assign({}, D, DM);
       if (D.goalMul) ["culture", "econGold", "satellite"].forEach(function (k3) { t[k3] = Math.round(t[k3] * D.goalMul); });
       if (D.conquestMul) t.conquestShare = t.conquestShare * D.conquestMul;
     }

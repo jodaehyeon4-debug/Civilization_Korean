@@ -24,7 +24,8 @@ var r  = E.apply(st, {type:"settle", f:0, city:12});   // → {state, events, ok
 ```js
 E.newGame({
   seed: 1234,                    // 숫자 또는 문자열(해시). 기본 1
-  mode: "standard",              // "standard"(45턴) | "quick"(30턴) | "lesson"(18턴 수업 판, 13.9) | "tutorial"(20턴)
+  mode: "standard",              // "standard"(45턴) | "quick"(30턴) | "lesson"(18턴 수업 판, 13.9) | "grand"(90턴 큰 판, 14장) | "tutorial"(20턴)
+  noLimit: true,                 // 선택: grand만 — "끝까지"(턴 제한 없음, 200턴 안전장치, 14장). 다른 모드는 무시
   lessonGoal: "exchange",        // 선택: 수업 초점 목표 "exchange"|"terrain"|"industry"(13.5)
   preset: "sabang",              // "sabang"(서울·강릉·광주·부산) | "inland"(원주·안동·전주·진주) | "random"(서로 거리 ≥ 6인 시)
   difficulty: "normal",          // 좌석에 diff가 없을 때 AI 난이도 "easy"|"normal"|"hard"
@@ -372,7 +373,8 @@ id = `"exchange"` | `"terrain"` | `"industry"`. 생략하면 `st.lessonGoal`, �
   total:{have, all:45}, cult: RU.GOODS_SET.cult }
 ```
 - 권역 id `capital gangwon chungcheong honam yeongnam jeju`(순서 고정) = 산지 고을 시·도 코드(수도권 11·23·31 / 강원 32 / 충청 25·29·33·34 / 호남 24·35·36 / 영남 21·22·26·37·38 / 제주 39). 한 특산물이 여러 권역에 든다. **need: 제주 2(녹차·감귤뿐), 나머지 3.** `E.regionOfCity(c)`, `E.regionGoods(rid)`.
-- 세트: 한 권역 목록에서 need종을 "가진 것"(`goodsOf`: 내 고을·무역로·사용권)으로 만들면 **문화 +`RU.GOODS_SET.cult` 한 번**(창고·누적 문화 모두, 권역마다 1번, AI도 같음). `F.gsets{region: turn}` — 한 번 채우면 특산물을 잃어도 그대로(`done` 유지). **cult = 0(D2 확정) — 세트는 도감 도장·쪽지·일지만(학습용 수집 보상, 게임 수치 영향 0).** 표준 50판(개편 전 22/30/30/18%) 대비 +3 → 24/34/34/8(주작 −10%p), +2 → 16/38/32/14(청룡 +8), +1은 표준 시드 1~50은 통과했지만 빠른 30판 27/37/13/23 → 30/33/30/7(백호 +17·주작 −16) → 총괄 기준대로 0. 그래도 `F.gsets`·이벤트 `goodsSet{…, cult:0}`·`E.codex().cult`(= 0)는 그대로 나온다 — **UI는 cult가 0이면 "→ 문화 +N" 글을 빼고 도장만**(ui/codex.js는 지금 `s.cult || 5`라 0을 5로 보여 줌 → C2 수정 필요, 글 W26 `ui.head`·`ui.rule`에 문화 없는 문장 필요).
+- **[바뀜 2026-12-08 사용자 결정 (다)] 세트에는 그 권역 고을에서 얻은 특산물만 센다.** 권역 목록(후보)은 그대로 "그 권역에 산지가 있는 특산물"이지만, rid 세트에 g가 들려면 지금 g를 rid 권역 고을에서 대고 있어야 한다: 우리 고을(rid 안, g 산지) / 우리 무역로 도착 고을(rid 안) / 사용권(준 세력이 g를 대는 고을 — 그 세력 고을 또는 그 세력 무역로 도착 — 이 rid 안). 경기 여주시 무역로 하나(쌀·고구마·도자기)는 수도권에만 세고 호남·충청에는 안 센다. `TR.supplyOf(st,f)` → `{g:[{k:own|route|deal, c, from?, id?}]}`, `TR.regionSupply(st,f,rid)` → `{g: 출처 고을}`(조회 전용). 기록 `F.greg = {rid: {g: [turn, how, from, to, src]}}`(그 권역 고을에서 처음 얻은 순간, src = 권역 안 출처 고을, how는 gfirst와 같은 말). 이벤트 `goodsSet`에 `src:[고을…]`(goods와 같은 순서) 추가. `E.codex` goods 항목에 `inRegion`(지금 이 권역 고을에서 얻는 중)·`src`·`got`(= F.greg 기록) 추가, 권역 `have` = inRegion 수. **옛 저장(F.greg 없음)**: 다음 특산물 행동 때 `TR.migrateRegions`가 F.gfirst로 되살림(to 고을이 g 산지면 그 고을 권역, 모르면(거래 등) g 산지 권역 중 우리 고을이 있는 권역으로 추정) → 되살린 기록으로 need종이 안 되는 옛 도장(gsets)은 지움(다시 모으면 찍힘, cult 0이라 수치 영향 없음). 그 전에 `E.codex`는 같은 방법으로 읽기만 함. AI 행동·균형 영향 없음(AI는 gsets·greg를 안 읽음), 해시에는 greg가 들어감(결정적, 시험됨).
+- (옛 설명) 세트: 한 권역 목록에서 need종을 "가진 것"(`goodsOf`: 내 고을·무역로·사용권)으로 만들면 **문화 +`RU.GOODS_SET.cult` 한 번**(창고·누적 문화 모두, 권역마다 1번, AI도 같음). `F.gsets{region: turn}` — 한 번 채우면 특산물을 잃어도 그대로(`done` 유지). **cult = 0(D2 확정) — 세트는 도감 도장·쪽지·일지만(학습용 수집 보상, 게임 수치 영향 0).** 표준 50판(개편 전 22/30/30/18%) 대비 +3 → 24/34/34/8(주작 −10%p), +2 → 16/38/32/14(청룡 +8), +1은 표준 시드 1~50은 통과했지만 빠른 30판 27/37/13/23 → 30/33/30/7(백호 +17·주작 −16) → 총괄 기준대로 0. 그래도 `F.gsets`·이벤트 `goodsSet{…, cult:0}`·`E.codex().cult`(= 0)는 그대로 나온다 — **UI는 cult가 0이면 "→ 문화 +N" 글을 빼고 도장만**(ui/codex.js는 지금 `s.cult || 5`라 0을 5로 보여 줌 → C2 수정 필요, 글 W26 `ui.head`·`ui.rule`에 문화 없는 문장 필요).
 - `first` = `F.gfirst[g]` = `[turn, how, from, to]`, how: `"start"`(판 시작 도읍) · `"settle"`(개척·문화 개척·새 도시) · `"capture"`(점령) · `"route"`(무역로, from = 출발 고을, to = 도착) · `"deal"`(거래 사용권, from = 준 세력 도읍, to = 내 도읍). from·to는 고을 번호(settle·capture는 from = 곁의 내 고을). **W26 `ui.how`에는 settle·route·deal만 있음 — start("처음부터")·capture("차지") 추가 요청.**
 - 기록 시점: 특산물이 늘 수 있는 행동(고을 얻음·점령·무역로·거래·턴 시작) 뒤 apply가 `trade.trackGoods`를 부름. 이벤트 `goodFirst {f, g, how, from, to}`(쪽지 "새 특산물: 철강(당진시에서 무역로로)"), `goodsSet {f, region, goods[], cult}`(+ 일지 t:"goodsSet").
 
@@ -402,3 +404,31 @@ id = `"exchange"` | `"terrain"` | `"industry"`. 생략하면 `st.lessonGoal`, �
   - 점수식 `RU.VICTORY.scoreMode.lesson = {city:2, tech:6, wonder:30, cultDiv:20, goldDiv:40, mono:1, quiz:4}`(기본 `VICTORY.score` = 3·4·10·10·20·8·1). `parts` 키는 같고 값만 다름(결과 화면 점수 내역은 그대로 씀). **엔진 연결 한 줄 필요(미적용, D2 보고)**: `victory.js` `score()`의 `var P = RU.VICTORY.score` → `var P = (RU.VICTORY.scoreMode && RU.VICTORY.scoreMode[st.mode]) || RU.VICTORY.score`. 연결 전에는 수업 판도 기본 점수식(시험 도구는 `--score-mode`로 연결 뒤 결과를 미리 잼).
   - 결과(연결 뒤, AI 보통 4좌석 30판 시드 1~30): 현무/청룡/백호/주작 0/37/37/27%, 즉시 승리 50%(경제 9·문화 6), 나머지 18턴 점수. 사람 봇: 초보 쉬움 6/20 승·2위 이상 20/20, 꼼꼼 쉬움 40/40, 꼼꼼 보통 13/40(33%). 기준값에 민감 — 문화 ±50·경제 ±100 표는 sim_report.md 6장.
 - `E.todo`는 그대로(하위 호환). 새 UI는 `nextActions`만.
+
+---
+
+## 14. 큰 판 `grand` (2026-12-08 — "수업 관련없이 볼륨 크게 갈 수 있는" 판)
+API·행동·이벤트 형식은 그대로. 더해진 것만. 수치 근거 `tests/sim_report.md` 6.5절.
+- **모드 `grand`**: `RU.MODES.grand = {turns:90, costMul:1.0, settlePerTurn:1, victory:"grand", techMul:{1:1.5, 2:2.5, 3:3.4, 4:3.8}, noLimitTurns:200, aiShow:"normal"}`.
+  공사·부대·개척·정책·문화 개척 비용과 개척 한도는 표준과 같고, **기술 비용만 시대별 `techMul`배**(`tech.js cost()`가 `RU.MODES[st.mode].techMul`을 읽음 — 숫자 또는 시대별 객체, 없으면 1이라 다른 모드는 그대로). `E.techTree`의 cost에 반영되어 UI 변경 없음.
+- **승리 기준 `RU.VICTORY.grand`**(14.1의 AI 행동을 넣고 다시 맞춤): 문화 **12750**·유산 3 / 경제 누적 **46500**·무역로 14·독점 4·박람회 800 / 인공위성 생산 **1400** / 정복 첫 도읍 2곳 또는 고을 43.1%(**72곳**). (전: 문화 16000 · 경제 47500 · 인공위성 1350 · 93곳) 점수 결산은 마지막 턴에만(기본 점수식 `VICTORY.score`). 화면은 늘 `E.victoryProgress()`의 need 값으로(내륙 배치는 `presetMul.inland`가 그대로 곱해짐).
+- **사람 좌석 판 배율**: 새 표 `RU.DIFFICULTY_MODE = {grand:{normal:{goalMul:0.95, conquestMul:0.95}, hard:{aiGoal:{econGold:1.06}}}}` — `goalMul`·`conquestMul`은 `victory.thresholds()`가 `DIFFICULTY[diff]` 위에 덮어씀(사람이 있는 판의 AI 좌석만, AI끼리 판 영향 없음). 쉬움은 `DIFFICULTY` 그대로. (보통 goalMul 0.9 → 0.95, 2026-12-08 AI 행동 뒤)
+  - **`aiGoal`(새, 2026-12-08)**: AI 좌석의 기준 배율로 **사람이 없는 판(AI끼리)에도** 쓰임(사람 판에서는 그 위에 `goalMul`을 곱함). 지금은 큰 판 어려움 경제 ×1.06뿐(어려움 AI끼리 청룡 52~55% → 38% 이하). 다른 모드·난이도는 없음. 화면은 그대로 `E.victoryProgress(st, f)`의 need 값으로(세력마다 다를 수 있음).
+- **끝까지(턴 제한 없음)**: `E.newGame({mode:"grand", noLimit:true})` → `st.noLimit = true`, `st.limits.turns = 200`(안전장치 — 그때까지 아무도 즉시 승리를 못 하면 점수 결산. AI끼리 판은 모두 54~73턴(14.1 뒤 63~78턴)에 즉시 승리로 끝남, 승리를 막은 시험 판은 200턴 점수로 끝남). `noLimit`은 `MODES[mode].noLimitTurns`가 있는 모드(grand)에서만 받고, 다른 모드에서는 무시(필드도 안 생김). 새 필드는 이 판에만 생겨 기존 저장·해시 그대로(SAVE v1).
+  - UI: 턴 표시는 `st.noLimit && !st.endAt`이면 "턴 12"(분모 없음, `C.turnText()`·글 `W22.sub.end_free`). 교사 [마무리](`endAt`)는 그대로 됨(orig = 200, 취소도 200).
+  - 국토 보고서 영토 4컷(`histDue`)은 noLimit 판이면 200이 아니라 `MODES.grand.turns`(90) 기준 ⌈T/3⌉·⌈2T/3⌉ = 30·60턴(마무리를 걸면 그 턴 기준).
+- 온라인: 호스트 `N.create("host", {gameMode:"grand", noLimit:true, …})`, `ses.configure({noLimit})`(presence cfg에 `noLimit` 실림), 혼자·핫시트 `net.local.create(mode, {gameMode, noLimit})`. 손님 행동 목록은 바뀌지 않음.
+- 시험: `tests/unit_victory.js`(큰 판 비용·기준값·사람 판 배율·noLimit·저장·영토 기록·마무리 19개), `node tests/sim.js --mode grand [--nolimit]`, `node tests/human_sim_pro.js --mode grand [--nolimit]`(두 도구 모두 무한 루프 방지 상한을 판 턴 수에 맞춤).
+
+### 14.1 큰 판 AI 행동 `RU.MODES.grand.ai` (2026-12-08 — "주작이 80판 모두 0%" 대응, 근거 `tests/sim_report.md` 6.6절)
+API·행동·이벤트·상태 형식은 그대로(새 상태 필드 없음 — 저장·해시·SAVE v1 그대로). AI가 고르는 행동만 바뀐다. **`ai.js`·`diplomacy.js`는 `RU.MODES[st.mode].ai`가 있을 때만 이 분기를 탄다 → 다른 모드(lesson·quick·standard·tutorial, 내륙·어려움 포함)는 한 판도 바뀌지 않음**(sim 표·행동 수·`net_sim` 출력 글자 그대로 확인).
+| 키 | 하는 일 |
+|---|---|
+| `runaway {ratio, min}` | "크게 앞선 세력" X = 고을 min곳 이상 & 살아 있는 다른 세력 평균의 ratio배 이상. 조회 **`DI.runaway(st)`** → 세력 번호 또는 −1(다른 모드는 늘 −1, 상태·난수 안 씀) |
+| `defend {…}` | 전시 체제: 전쟁 상대 힘(`CB.power`)이 내 힘의 ratio배를 넘거나 최근 고을을 잃으면 「성곽 축조」 연구 우선, 전선 고을(전쟁 상대 고을과 맞닿음) 성곽·보병을 대기열에 넣고 **모아 둔 엽전으로 바로 사들임**(`queueAdd` + `buy`, 한 턴 buyMax개, 엽전 reserve는 남김) |
+| `coalition {…}` | 견제: X가 아닌 AI는 X가 아닌 통상 상대(5턴 이상)에게 **동맹 제안**(받는 쪽 `evaluate`도 X가 있으면 우호 allyFavor 이상이면 받음 — "공동의 위협"), X와 싸우는 세력이 있으면 군비(엽전으로 기병·포병)를 갖춘 뒤 **예고(`warnWar`) → 참전**. X에게 먹히는 약자(X와 전쟁 중인 세력)는 다른 AI가 노리지 않음 |
+| `truce {long}` | 지친 공격자: 두 곳 이상과 싸우거나 전쟁이 long턴 넘게 이어지면, 이기고 있어도 휴전 제안을 받음(`evaluate`의 "winning" 거절을 풂) |
+| `deterAlly` | 억지력: 공격형이 원정 상대를 고를 때 상대 동맹의 힘도 더해 봄 |
+- UI·사람 좌석 영향: 사람이 X(크게 앞선 세력)가 되면 보통·어려움 AI가 서로 동맹을 맺고 함께 선전포고할 수 있다(언제나 **예고 뒤**, 쉬움은 `firstWar 99`·`spareHuman`이라 그대로 안 함). AI가 사람에게 **동맹 제안**(`deal:"ally"`)을 보내는 일이 늘 수 있다 — 기존 제안 쪽지·대화상자 그대로 쓰면 됨. 새 이벤트·글 없음.
+- 시험: `tests/unit_victory.js` 끝 묶음(앞선 세력 판단·공동 방어 동맹·두 전선 휴전·전시 체제·어려움 aiGoal·결정성 14개, unit_victory 45 → 60), `ai.grandRead(st, f, wars, GA)`는 시험용으로 내보냄.
+

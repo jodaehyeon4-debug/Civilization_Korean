@@ -1,7 +1,8 @@
 /* ui/setup.js — 타이틀 · 판 설정(혼자 / 한 기기 여럿) · 설정 · 도움말(W20)
  *   모드 고르기는 게임 안이 아니라 타이틀에서(DESIGN 7장 원칙 3). 온라인 방은 room이 있을 때만 보인다.
  *   07 UX 개편(C3): 수업 시간 3칸(30분 수업 18턴·45분 수업 30턴·길게 45턴) · 수업 초점 목표 3종 · 칠판 모드 토글·권함 · 단축키 표
- *   timeChoice({value,onChange}) — 수업 시간 고르기(lobby.js도 씀)
+ *   GRAND(2026-12-08): 판 길이에 "자유 대전" 묶음(큰 판 90턴 · 끝까지 = 턴 제한 없음) — 수업 시간과 상관없이 오래 하는 판
+ *   timeChoice({value,onChange}) — 판 길이 고르기(lobby.js도 씀), timeMode(값) → {mode, noLimit}
  */
 K.define("a2setup", function (K) {
   "use strict";
@@ -35,13 +36,29 @@ K.define("a2setup", function (K) {
   var TIME_DEF = {
     lesson: { title: "30분 수업", turns: 18, desc: "한 수업 시간에 끝나요. 승부가 빨리 나요." },
     quick: { title: "45분 수업", turns: 30, desc: "수업 한 시간을 넉넉히 써요. 지금까지의 빠른 판이에요." },
-    standard: { title: "긴 수업", turns: 45, desc: "여러 시간에 걸쳐 이어서 해요." }
+    standard: { title: "긴 수업", turns: 45, desc: "여러 시간에 걸쳐 이어서 해요." },
+    // 자유 대전(GRAND 2026-12-08): 수업 시간과 상관없이 오래. grand_free = 큰 판 + 턴 제한 없음(엔진 newGame noLimit)
+    grand: { title: "큰 판", turns: 90, desc: "네 가지 승리를 끝까지 겨뤄요." },
+    grand_free: { title: "끝까지", turns: 0, desc: "누군가 네 가지 승리 중 하나를 이룰 때까지 해요." }
   };
+  var LESSON_TIMES = ["lesson", "quick", "standard"], FREE_TIMES = ["grand", "grand_free"];
+  /** 판 길이 고르기 값 → 엔진 newGame 인자 {mode, noLimit} (grand_free는 화면에서만 쓰는 값) */
+  function timeMode(v) { return v === "grand_free" ? { mode: "grand", noLimit: true } : { mode: v, noLimit: false }; }
+  function engMode(m) { return m === "grand_free" ? "grand" : m; }
   function modeTurns(m) {
-    var M = C.E && C.E.rules && C.E.rules.MODES && C.E.rules.MODES[m];
+    var M = C.E && C.E.rules && C.E.rules.MODES && C.E.rules.MODES[engMode(m)];
     return M && M.turns || TIME_DEF[m].turns;
   }
-  function hasMode(m) { return !!(C.E && C.E.rules && C.E.rules.MODES && C.E.rules.MODES[m]); }
+  function hasMode(m) {
+    var M = C.E && C.E.rules && C.E.rules.MODES && C.E.rules.MODES[engMode(m)];
+    return !!M && (m !== "grand_free" || !!M.noLimitTurns);
+  }
+  /** 판 길이 이름(이어 하기 단추·도움말용): 상태 st → "큰 판" 등 */
+  function modeName(st) {
+    if (!st || !st.mode) return "";
+    var k = st.mode === "grand" && st.noLimit ? "grand_free" : st.mode;
+    return TIME_DEF[k] ? T("W24.time." + k + "_name", TIME_DEF[k].title) : "";
+  }
   /** 카드형 라디오: options [{value, title, sub, desc, disabled, reason, label}] */
   function pickCards(o) {
     var name = o.name || K.uid("pk");
@@ -64,18 +81,25 @@ K.define("a2setup", function (K) {
     return { el: fs, get: function () { var c = fs.querySelector("input:checked"); return c ? c.value : null; },
       set: function (v) { inputs.forEach(function (i) { i.checked = i.value === String(v); }); } };
   }
-  /** 수업 시간 3칸. 값 = 엔진 모드 이름(lesson|quick|standard) */
+  /** 판 길이 고르기: "수업 시간" 묶음 3칸(lesson|quick|standard) + "자유 대전" 묶음 2칸(grand · grand_free).
+   *  두 묶음은 한 라디오 무리(같은 name). 값 = 엔진 모드 이름, grand_free만 화면 값(timeMode()로 {mode:"grand", noLimit:true}). */
   function timeChoice(o) {
     o = o || {};
-    var opts = ["lesson", "quick", "standard"].map(function (m) {
+    var name = o.name || K.uid("tm");
+    function opt(m) {
       var d = TIME_DEF[m], n = modeTurns(m), off = !hasMode(m);
-      return { value: m, title: T("W24.time." + m + "_name", d.title), sub: n + "턴", desc: off ? "" : T("W24.time." + m + "_desc", d.desc),
-        disabled: off, reason: "이 버전에서는 아직 쓸 수 없어요." };
-    });
+      return { value: m, title: T("W24.time." + m + "_name", d.title),
+        sub: m === "grand_free" ? T("W24.time.grand_free_sub", "제한 없음") : n + "턴",
+        desc: off ? "" : T("W24.time." + m + "_desc", d.desc), disabled: off, reason: "이 버전에서는 아직 쓸 수 없어요." };
+    }
     var value = o.value && hasMode(o.value) ? o.value : (hasMode("lesson") ? "lesson" : "quick");
-    var ch = pickCards({ legend: T("W24.time.label", "수업 시간"), name: o.name, value: value, options: opts, cls: "a2-pick--time", onChange: o.onChange });
-    ch.value = value;
-    return ch;
+    var a = pickCards({ legend: T("W24.time.label", "수업 시간"), name: name, value: value, options: LESSON_TIMES.map(opt), cls: "a2-pick--time", onChange: o.onChange });
+    var free = FREE_TIMES.filter(hasMode);
+    var b = free.length ? pickCards({ legend: T("W24.time.group_free", "자유 대전"), name: name, value: value, options: free.map(opt), cls: "a2-pick--time a2-pick--free", onChange: o.onChange }) : null;
+    var wrap = el("div", { class: "a2-timeg" + (b ? " has-free" : "") }, a.el, b ? b.el : null);
+    return { el: wrap, value: value,
+      get: function () { return a.get() || (b && b.get()); },
+      set: function (v) { a.set(v); if (b) b.set(v); } };
   }
   /** 수업 초점 목표: 없음 + 3종, 고른 것의 단계·교사용 설명을 아래에 */
   function goalChoice(o) {
@@ -151,7 +175,8 @@ K.define("a2setup", function (K) {
     menu.appendChild(onlineSlot);
     menu.appendChild(ui.btn({ kind: "secondary", icon: "help", label: "처음 배우기", class: "a2-title__b", onClick: function () { C.startGame({ kind: "tutorial" }); } }));
     saves.forEach(function (sv) {
-      menu.appendChild(ui.btn({ kind: "secondary", icon: "notebook", label: "이어 하기 · " + (sv.kind === "hotseat" ? "한 기기" : sv.obj.state && sv.obj.state.mode === "tutorial" ? "배우기 판" : "혼자") + " · 턴 " + sv.turn,
+      var mn = sv.obj.state && sv.obj.state.mode !== "tutorial" ? modeName(sv.obj.state) : "";   // 판 길이(큰 판은 여러 시간에 걸쳐 이어 함)
+      menu.appendChild(ui.btn({ kind: "secondary", icon: "notebook", label: "이어 하기 · " + (sv.kind === "hotseat" ? "한 기기" : sv.obj.state && sv.obj.state.mode === "tutorial" ? "배우기 판" : "혼자") + (mn ? " · " + mn : "") + " · 턴 " + sv.turn,
         class: "a2-title__b", onClick: function () { C.continueGame(sv.kind); } }));
     });
     var tools = el("div", { class: "a2-title__tools" },
@@ -236,7 +261,8 @@ K.define("a2setup", function (K) {
     var time = timeChoice({ value: cfg.mode, onChange: function (v) { cfg.mode = v; drawTimeHint(); } });
     var timeHint = el("p", { class: "a2-setup__hint k-muted" });
     function drawTimeHint() {
-      timeHint.textContent = cfg.mode === "lesson" ? "30분 수업에서는 AI 차례의 결과만 보여 줘요. 움직이는 모습을 보려면 판에서 [설정] → [AI 차례 보여 주기]를 [빠르게]로 바꿔요." : "";
+      timeHint.textContent = cfg.mode === "lesson" ? "30분 수업에서는 AI 차례의 결과만 보여 줘요. 움직이는 모습을 보려면 판에서 [설정] → [AI 차례 보여 주기]를 [빠르게]로 바꿔요."
+        : cfg.mode === "grand" || cfg.mode === "grand_free" ? T("W24.time.grand_save", "큰 판은 턴이 끝날 때마다 저절로 저장돼요. 다음 시간에 첫 화면의 [이어 하기]로 계속해요.") : "";
       timeHint.hidden = !timeHint.textContent;
     }
     drawTimeHint();
@@ -264,11 +290,20 @@ K.define("a2setup", function (K) {
       var humans = cfg.seats.filter(function (x) { return x.kind === "human"; }).length;
       if (kind === "hotseat" && humans < 2) { err.hidden = false; err.textContent = "한 기기로 함께 하려면 사람 자리가 둘 이상이어야 해요."; return; }
       if (cfg.mode === "lesson" && cfg.difficulty === "hard") { err.hidden = false; err.textContent = "30분 수업은 쉬움이나 보통으로 해요. 어려움은 45분 수업이나 긴 수업에서 골라요."; return; }
-      // 30분 수업: AI 연출 기본 "결과만"은 C.aiSpeed()가 그 판에서만 적용(설정을 바꿔 저장하지 않음)
-      C.startGame({ kind: kind, mode: cfg.mode, difficulty: cfg.difficulty, preset: cfg.preset, lessonGoal: cfg.goal || null,
-        seats: cfg.seats.map(function (x) { return x.kind === "human" ? { faction: x.faction, kind: "human", name: x.name } : { faction: x.faction, kind: "ai" }; }) });
-      // 판 만들기(a2_main startGame)가 lessonGoal을 아직 안 넘기면 여기서 상태에 직접 적음(없는 게 정상이면 건드리지 않음)
-      if (cfg.goal && C.st && !C.st.lessonGoal) { C.st.lessonGoal = cfg.goal; Rep().updateGoalBar(); }
+      function go() {
+        var tm = timeMode(cfg.mode);
+        // 30분 수업: AI 연출 기본 "결과만"은 C.aiSpeed()가 그 판에서만 적용(설정을 바꿔 저장하지 않음). 큰 판은 "보통"(MODES.grand.aiShow)
+        C.startGame({ kind: kind, mode: tm.mode, noLimit: tm.noLimit || undefined, difficulty: cfg.difficulty, preset: cfg.preset, lessonGoal: cfg.goal || null,
+          seats: cfg.seats.map(function (x) { return x.kind === "human" ? { faction: x.faction, kind: "human", name: x.name } : { faction: x.faction, kind: "ai" }; }) });
+        // 판 만들기(a2_main startGame)가 lessonGoal을 아직 안 넘기면 여기서 상태에 직접 적음(없는 게 정상이면 건드리지 않음)
+        if (cfg.goal && C.st && !C.st.lessonGoal) { C.st.lessonGoal = cfg.goal; Rep().updateGoalBar(); }
+      }
+      // 저장 칸은 혼자·한 기기마다 하나 → 이어 하던 큰 판이 있으면 새 판이 그 기록을 덮어씀을 먼저 알림
+      var old = C.savedGames().filter(function (sv) { return sv.kind === kind && sv.obj.state && sv.obj.state.mode === "grand" && sv.obj.state.phase !== "over"; })[0];
+      if (!old) { go(); return; }
+      ui.confirm({ title: T("W24.time.grand_over_title", "이어 하던 큰 판이 있어요"),
+        message: T("W24.time.grand_over", "새 판을 시작하면 저장된 큰 판(턴 {turn}) 기록이 지워져요.", { turn: old.turn }),
+        ok: T("W24.time.grand_over_ok", "새 판 시작"), cancel: T("W24.time.grand_over_no", "그대로 두기") }).then(function (yes) { if (yes) go(); });
     } });
     s.append(
       el("div", { class: "a2-setup__in" },
@@ -315,7 +350,7 @@ K.define("a2setup", function (K) {
   function helpDialog(section) {
     var W = C.t("W20", {});
     var box = el("div", { class: "a2-help" });
-    ["resource", "combat", "trade", "diplomacy", "victory"].forEach(function (k, i) {
+    ["resource", "combat", "trade", "diplomacy", "victory", "length"].forEach(function (k, i) {   // length = 판 길이(수업 시간·자유 대전)
       var x = W[k];
       if (!x) return;
       var d = el("details", { class: "a2-help__d" }, el("summary", { text: x.title }), el("ul", {}, (x.lines || []).map(function (l) { return el("li", { text: l }); })));
@@ -323,7 +358,7 @@ K.define("a2setup", function (K) {
       box.appendChild(d);
     });
     var turnLines = ["턴이 시작되면 위쪽 자원 옆에 한 턴 수입이 +N으로 보여요. 자원을 눌러 내역을 봐요.", "고을을 눌러 개척하거나 공사를 넣고, 부대를 골라 옮기거나 공격해요.",
-      "개척은 한 턴에 30분·45분 수업은 2번, 긴 수업은 1번 할 수 있어요. 「역참」과 「경부고속도로」를 연구하면 한 번씩 늘어요. 한 번에 식량 10과 엽전이 들어요.",
+      "개척은 한 턴에 30분·45분 수업은 2번, 긴 수업과 큰 판은 1번 할 수 있어요. 「역참」과 「경부고속도로」를 연구하면 한 번씩 늘어요. 한 번에 식량 10과 엽전이 들어요.",
       "문화가 모이면 개척과 따로 [문화 개척]을 턴마다 한 번 할 수 있어요.",
       "오른쪽 아래 다음 행동 버튼이 지금 할 일을 글로 알려 줘요. 누르면 그 일로 가요. 할 일이 없으면 다음 계절로 넘어가요. [남은 일]을 누르면 이번 턴 할 일 목록이 열려요.",
       "왼쪽 아래 [기술]에서 연구를 고르고, [무역]에서 상인과 무역로를, [외교]에서 다른 세력과의 사이를, [공사]에서 지을 것을, [문화]에서 정책과 세계유산을 살펴요.",
@@ -341,6 +376,6 @@ K.define("a2setup", function (K) {
     C.ui.dialog({ title: "도움말", body: box, actions: [{ label: "닫기", kind: "primary", value: true, primary: true }] });
   }
 
-  return { showTitle: showTitle, showSetup: showSetup, settingsDialog: settingsDialog, helpDialog: helpDialog, timeChoice: timeChoice, goalChoice: goalChoice, pickCards: pickCards,
+  return { showTitle: showTitle, showSetup: showSetup, settingsDialog: settingsDialog, helpDialog: helpDialog, timeChoice: timeChoice, timeMode: timeMode, modeName: modeName, goalChoice: goalChoice, pickCards: pickCards,
     chalkSet: chalkSet, chalkRestore: chalkRestore };
 });

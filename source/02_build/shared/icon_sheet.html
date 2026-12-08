@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>icon sheet</title>
+<style>
+body{margin:0;background:#f9f7ef;color:#251e18;font:13px "Noto Sans CJK KR",sans-serif}
+.g{display:grid;grid-template-columns:repeat(10,1fr);gap:0;border-top:1px solid #beb6a9;border-left:1px solid #beb6a9}
+.c{border-right:1px solid #beb6a9;border-bottom:1px solid #beb6a9;padding:6px;text-align:center}
+.big{position:relative;width:120px;height:120px;margin:0 auto;
+ background:
+  linear-gradient(#e2b9ad 0 0) 10px 0/1px 100% no-repeat,
+  linear-gradient(#e2b9ad 0 0) 110px 0/1px 100% no-repeat,
+  linear-gradient(#e2b9ad 0 0) 0 10px/100% 1px no-repeat,
+  linear-gradient(#e2b9ad 0 0) 0 110px/100% 1px no-repeat,
+  linear-gradient(#ececec 0 0) 60px 0/1px 100% no-repeat,
+  linear-gradient(#ececec 0 0) 0 60px/100% 1px no-repeat;}
+.big svg{width:120px;height:120px}
+.small{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:4px;height:34px}
+.n{font-size:11px;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:14px;padding:14px;align-items:center}
+</style></head><body>
+<div id="out"></div>
+<script src="js/core.js"></script><script src="js/icons.js"></script>
+<script>
+const I=K.require("icons");const out=document.getElementById("out");
+const q=new URLSearchParams(location.search);const only=q.get("only");const from=+q.get("from")||0, to=+q.get("to")||999;
+let names=I.names().slice(from,to);if(only)names=only.split(",");
+let h='<div class="g">';
+for(const n of names){h+=`<div class="c"><div class="big">${I.icon(n,32).replace('width="32" height="32"','width="120" height="120"')}</div><div class="small">${I.icon(n,20)}${I.icon(n,24)}${I.icon(n,32)}</div><div class="n">${n}</div></div>`}
+h+='</div>';out.innerHTML=h;
+</script></body></html>

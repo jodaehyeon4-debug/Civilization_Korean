@@ -1,0 +1,3 @@
+SIDO={"24":"광주광역시","35":"전북특별자치도","36":"전라남도"}
+def R(key,name,full,kind,nick,pop,land,rivers,sea,cz,rain,snow,ind,goods,gx,sights,her,fest,sci,tr,story,whyHere,quiz,check=False,note=""):
+    return dict(key=key,name=name,full=full,sido=SIDO[key[:2]],kind=kind,nickname=nick,popClass=pop,landform=land,rivers=rivers,sea=sea,climateZone=cz,rainClass=rain,snowy=snow,industry=ind,goods=goods,goodsExtra=gx,sights=[{"name":a,"kind":b} for a,b in sights],heritage=[{"name":a,"unesco":b} for a,b in her],festival=fest,science=sci,transport=tr,story=story,whyHere=whyHere,quiz=quiz,adjust=None,check=check,checkNote=note)

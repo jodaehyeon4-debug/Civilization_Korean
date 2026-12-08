@@ -1,0 +1,24 @@
+/* 글 파일(W11·W13·W15·W16·W17·W12)과 엔진 id·수치가 맞는지 */
+"use strict";
+const fs = require("fs"), path = require("path");
+const { E } = require("./harness.js")();
+const { ok, eq, done } = require("./t.js");
+const RU = E.rules;
+const son = JSON.parse(fs.readFileSync(path.join(__dirname, "../text/app2_text_sonnet.json"), "utf8"));
+const opus = JSON.parse(fs.readFileSync(path.join(__dirname, "../text/app2_text_opus.json"), "utf8"));
+eq(Object.keys(son.W12).sort(), RU.FACTION_ORDER.slice().sort(), "세력 id");
+eq(Object.keys(son.W15).sort(), RU.POLICY.order.slice().sort(), "정책 id");
+eq(Object.keys(son.W17.merchant), RU.MERCHANT_ORDER, "상인 id");
+eq(Object.keys(son.W17.facility), RU.FAC_ORDER, "시설 id");
+eq(Object.keys(opus.W16).sort(), RU.WONDER_ORDER.slice().sort(), "유산 id");
+for (const w of RU.WONDER_ORDER) eq(RU.WONDERS[w].keys, opus.W16[w].keys, "유산 " + w + " 고을 = W16 keys");
+const W = E.W();
+for (const w of RU.WONDER_ORDER) eq(W.wonderCities[w].length, RU.WONDERS[w].keys.length, "유산 " + w + " 고을 key가 지도에 있음");
+for (let t = 1; t <= 24; t++) eq(opus.W13[t].era, RU.TECHS[t].era, "기술 " + t + " 시대");
+ok(/6/.test(son.W17.merchant.bobusang.text) || /여섯/.test(son.W17.merchant.bobusang.text), "보부상 6고을 글");
+eq(RU.MERCHANTS.bobusang.maxDist, 6, "보부상 거리 6");
+ok(/열 고을|10/.test(son.W17.merchant.gaekju.text), "객주 10고을 글"); eq(RU.MERCHANTS.gaekju.maxDist, 10, "객주 거리 10");
+ok(/반/.test(son.W11["2"]), "튜토리얼 2: 퀴즈 반값 글"); eq(RU.ECON.settleQuizDiscount, 0.5, "개척 퀴즈 50%");
+ok(/40%/.test(son.W11["4"]), "튜토리얼 4: 40% 글"); eq(RU.BOOST.share, 0.4, "부스트 40%");
+eq(Object.keys(son.W19).filter(k => k !== "defeat").sort(), ["conquest", "culture", "economy", "science", "score"], "승리 id");
+done("unit_text");

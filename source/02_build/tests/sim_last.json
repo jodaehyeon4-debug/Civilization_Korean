@@ -1,0 +1,83 @@
+{
+ "args": {
+  "N": 50,
+  "MODE": "standard",
+  "PRESET": "sabang",
+  "DIFF": "normal"
+ },
+ "out": {
+  "games": 50,
+  "errors": 0,
+  "wins": {
+   "hyeonmu": 11,
+   "cheongryong": 15,
+   "baekho": 15,
+   "jujak": 9
+  },
+  "types": {
+   "conquest": 15,
+   "culture": 9,
+   "science": 11,
+   "economy": 15
+  },
+  "avgTurn": 34.6,
+  "minTurn": 30,
+  "maxTurn": 38,
+  "aiMsAvg": 8.13,
+  "aiMsP95": 30.39,
+  "aiMsMax": 114.1,
+  "warsPerGame": 1,
+  "factionCapturesPerGame": 23.9,
+  "capitalCapturesTotal": 3,
+  "wall": 63.6,
+  "det": {
+   "sameSeed": true,
+   "replay": true,
+   "actions": 1443,
+   "saveLoad": true,
+   "saveKB": 38
+  }
+ },
+ "byFaction": {
+  "hyeonmu": {
+   "cities": 1923,
+   "score": 38015,
+   "routes": 100,
+   "techs": 1148,
+   "cult": 103532,
+   "gold": 255891,
+   "wonders": 0,
+   "eliminated": 0
+  },
+  "cheongryong": {
+   "cities": 2343,
+   "score": 61957,
+   "routes": 1830,
+   "techs": 828,
+   "cult": 178288,
+   "gold": 561020,
+   "wonders": 12,
+   "eliminated": 0
+  },
+  "baekho": {
+   "cities": 2786,
+   "score": 54460,
+   "routes": 68,
+   "techs": 828,
+   "cult": 224020,
+   "gold": 278618,
+   "wonders": 44,
+   "eliminated": 0
+  },
+  "jujak": {
+   "cities": 1293,
+   "score": 39114,
+   "routes": 380,
+   "techs": 598,
+   "cult": 175995,
+   "gold": 226534,
+   "wonders": 110,
+   "eliminated": 0
+  }
+ }
+}

@@ -1,0 +1,2573 @@
+[
+  {
+    "key": "25-대전",
+    "name": "대전",
+    "full": "대전광역시",
+    "sido": "대전광역시",
+    "kind": "광역시",
+    "nickname": "과학 연구 도시",
+    "popClass": 5,
+    "landform": [
+      "분지",
+      "하천",
+      "산지"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "연구",
+      "대학",
+      "행정",
+      "교통결절"
+    ],
+    "goods": [],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "국립중앙과학관",
+        "kind": "박물관·과학관"
+      },
+      {
+        "name": "계족산",
+        "kind": "산"
+      },
+      {
+        "name": "엑스포과학공원",
+        "kind": "공원·숲"
+      }
+    ],
+    "heritage": [],
+    "festival": "유성온천문화축제",
+    "science": [
+      "대덕연구개발특구",
+      "과학기술원"
+    ],
+    "transport": [
+      "ktx",
+      "hub"
+    ],
+    "story": "산으로 둘러싸인 넓은 분지에 갑천과 대전천이 흘러요. 경부선과 호남선 철도가 갈라지는 길목이라 사람이 모였고, 오래전부터 연구 기관이 모인 대덕연구개발특구가 자리 잡았어요.",
+    "whyHere": "경부선과 호남선이 갈라지는 길목이라 사람과 물자가 모였어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "대전에 연구 기관이 모여 있는 곳은?",
+        "choices": [
+          "오송 생명과학단지",
+          "대덕연구개발특구",
+          "송도 국제도시"
+        ],
+        "answer": 1,
+        "explain": "대덕연구개발특구는 대전에 있는 우리나라 대표 연구단지예요."
+      },
+      {
+        "type": "place",
+        "q": "대전에 있는 국립 과학 박물관은?",
+        "choices": [
+          "국립해양박물관",
+          "국립중앙박물관",
+          "국립중앙과학관"
+        ],
+        "answer": 2,
+        "explain": "국립중앙과학관은 대전 유성구에 있는 과학관이에요."
+      },
+      {
+        "type": "geo",
+        "q": "대전과 맞닿은 고을은?",
+        "choices": [
+          "옥천군",
+          "서천군",
+          "단양군"
+        ],
+        "answer": 0,
+        "explain": "옥천군은 대전의 동쪽에 붙어 있어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 인구 약 144만(5등급), 대덕연구개발특구, 유성온천문화축제 확인"
+  },
+  {
+    "key": "29-세종",
+    "name": "세종",
+    "full": "세종특별자치시",
+    "sido": "세종특별자치시",
+    "kind": "특별자치시",
+    "nickname": "행정 기능이 모인 새 도시",
+    "popClass": 4,
+    "landform": [
+      "평야",
+      "하천",
+      "산지"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "행정",
+      "신도시",
+      "밭농사·과수"
+    ],
+    "goods": [
+      "peach"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "세종호수공원",
+        "kind": "강·호수"
+      },
+      {
+        "name": "국립세종수목원",
+        "kind": "공원·숲"
+      },
+      {
+        "name": "금강보행교",
+        "kind": "다리·전망"
+      }
+    ],
+    "heritage": [],
+    "festival": "세종축제",
+    "science": [],
+    "transport": [],
+    "story": "금강이 감싸 흐르고 낮은 산이 둘러싼 넓은 땅이에요. 서울에 몰린 나랏일을 나누려고 계획해서 만든 행정 도시라서 정부 기관과 아파트 단지가 모여 있어요.",
+    "whyHere": "나라의 행정 기능을 나누려고 계획해 만든 도시예요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "세종시 조치원에서 유명한 과일은?",
+        "choices": [
+          "감귤",
+          "복숭아",
+          "대게"
+        ],
+        "answer": 1,
+        "explain": "조치원 일대는 복숭아 재배로 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "세종시에 있는 큰 호수 공원은?",
+        "choices": [
+          "경포호",
+          "세종호수공원",
+          "의림지"
+        ],
+        "answer": 1,
+        "explain": "세종호수공원은 세종 신도시 안에 만든 큰 인공 호수 공원이에요."
+      },
+      {
+        "type": "geo",
+        "q": "세종시를 가로질러 흐르는 강은?",
+        "choices": [
+          "금강",
+          "낙동강",
+          "섬진강"
+        ],
+        "answer": 0,
+        "explain": "금강이 세종시를 지나 서해로 흘러가요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 조치원 복숭아, 세종호수공원·국립세종수목원·금강보행교, 세종축제 확인"
+  },
+  {
+    "key": "33-괴산군",
+    "name": "괴산군",
+    "full": "괴산군",
+    "sido": "충청북도",
+    "kind": "군",
+    "nickname": "계곡 맑은 고추 고장",
+    "popClass": 2,
+    "landform": [
+      "산지",
+      "하천",
+      "호수·댐"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "관광"
+    ],
+    "goods": [
+      "pepper"
+    ],
+    "goodsExtra": [
+      "대학찰옥수수"
+    ],
+    "sights": [
+      {
+        "name": "산막이옛길",
+        "kind": "공원·숲"
+      },
+      {
+        "name": "화양구곡",
+        "kind": "강·호수"
+      },
+      {
+        "name": "괴산호",
+        "kind": "강·호수"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "괴산 화양구곡",
+        "unesco": false
+      }
+    ],
+    "festival": "괴산 고추축제",
+    "science": [],
+    "transport": [],
+    "story": "높은 산 사이로 맑은 계곡이 흐르는 산골 고을이에요. 산이 많고 낮과 밤의 기온 차가 커서 논보다 밭농사가 발달했고, 고추와 옥수수가 이름났어요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "괴산군에서 많이 기르는 매운 양념 작물은?",
+        "choices": [
+          "감귤",
+          "고추",
+          "녹차"
+        ],
+        "answer": 1,
+        "explain": "괴산은 밭에서 기르는 고추로 이름난 고을이에요."
+      },
+      {
+        "type": "place",
+        "q": "괴산호를 따라 걷는 옛길은?",
+        "choices": [
+          "제주 올레길",
+          "산막이옛길",
+          "해파랑길"
+        ],
+        "answer": 1,
+        "explain": "산막이옛길은 괴산호 물가를 따라 이어진 길이에요."
+      },
+      {
+        "type": "geo",
+        "q": "괴산군은 바다에 닿아 있을까요?",
+        "choices": [
+          "서해에 닿아요",
+          "남해에 닿아요",
+          "닿지 않는 내륙"
+        ],
+        "answer": 2,
+        "explain": "괴산군은 충청북도 안쪽의 내륙 고을이에요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 화양구곡 명승, 괴산고추축제 매년 개최, 산막이옛길 확인"
+  },
+  {
+    "key": "33-단양군",
+    "name": "단양군",
+    "full": "단양군",
+    "sido": "충청북도",
+    "kind": "군",
+    "nickname": "동굴과 호수가 어우러진 고장",
+    "popClass": 1,
+    "landform": [
+      "산지",
+      "석회 동굴",
+      "호수·댐"
+    ],
+    "rivers": [
+      "남한강"
+    ],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "광업",
+      "관광",
+      "밭농사·과수"
+    ],
+    "goods": [
+      "limestone",
+      "garlic"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "도담삼봉",
+        "kind": "강·호수"
+      },
+      {
+        "name": "고수동굴",
+        "kind": "동굴"
+      },
+      {
+        "name": "소백산",
+        "kind": "산"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "단양 고수동굴",
+        "unesco": false
+      },
+      {
+        "name": "도담삼봉",
+        "unesco": false
+      }
+    ],
+    "festival": "소백산 철쭉제",
+    "science": [],
+    "transport": [],
+    "story": "남한강이 산 사이를 굽이쳐 흐르고, 땅속에는 석회암이 많아서 동굴이 곳곳에 생겼어요. 이 석회암으로 시멘트를 만들고, 멋진 경치를 보러 오는 사람도 많아요.",
+    "whyHere": "땅속에 석회암이 많아 동굴과 시멘트 산업이 함께 생겼어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "단양군에서 시멘트의 원료로 캐는 돌은?",
+        "choices": [
+          "석회석",
+          "석탄",
+          "철광석"
+        ],
+        "answer": 0,
+        "explain": "단양은 땅속에 석회암이 많아 시멘트 원료를 캐요."
+      },
+      {
+        "type": "place",
+        "q": "단양군에 있는 석회 동굴은?",
+        "choices": [
+          "환선굴",
+          "만장굴",
+          "고수동굴"
+        ],
+        "answer": 2,
+        "explain": "고수동굴은 단양에 있는 석회 동굴이에요."
+      },
+      {
+        "type": "geo",
+        "q": "단양군을 지나는 강은?",
+        "choices": [
+          "금강",
+          "섬진강",
+          "남한강"
+        ],
+        "answer": 2,
+        "explain": "남한강이 단양의 산 사이를 흘러요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 고수동굴 천연기념물, 도담삼봉 명승, 소백산 철쭉제(2026 제42회) 확인"
+  },
+  {
+    "key": "33-보은군",
+    "name": "보은군",
+    "full": "보은군",
+    "sido": "충청북도",
+    "kind": "군",
+    "nickname": "대추와 속리산의 고장",
+    "popClass": 2,
+    "landform": [
+      "산지",
+      "높은 산"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "관광"
+    ],
+    "goods": [],
+    "goodsExtra": [
+      "대추"
+    ],
+    "sights": [
+      {
+        "name": "속리산",
+        "kind": "산"
+      },
+      {
+        "name": "법주사",
+        "kind": "절·사찰"
+      },
+      {
+        "name": "삼년산성",
+        "kind": "궁궐·성곽"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "산사, 한국의 산지승원",
+        "unesco": true
+      },
+      {
+        "name": "보은 삼년산성",
+        "unesco": false
+      }
+    ],
+    "festival": "보은 대추축제",
+    "science": [],
+    "transport": [],
+    "story": "속리산 아래 산이 많은 고을이에요. 햇빛이 잘 드는 비탈 밭에서 대추가 잘 자라고, 속리산 경치와 오래된 절 법주사를 보러 오는 사람이 많아요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "보은군에서 유명한 열매는?",
+        "choices": [
+          "유자",
+          "대추",
+          "감귤"
+        ],
+        "answer": 1,
+        "explain": "보은은 대추 산지로 널리 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "보은군 속리산에 있는 세계유산 절은?",
+        "choices": [
+          "불국사",
+          "통도사",
+          "법주사"
+        ],
+        "answer": 2,
+        "explain": "법주사는 산사, 한국의 산지승원에 들어 있는 절이에요."
+      },
+      {
+        "type": "geo",
+        "q": "보은군에 있는 높은 산은?",
+        "choices": [
+          "속리산",
+          "설악산",
+          "한라산"
+        ],
+        "answer": 0,
+        "explain": "속리산은 충북 보은에 걸쳐 있는 산이에요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 인구 약 3.1만(2026)이라 popClass 2로 고침. 법주사 세계유산, 삼년산성 사적, 보은대추축제 확인"
+  },
+  {
+    "key": "33-영동군",
+    "name": "영동군",
+    "full": "영동군",
+    "sido": "충청북도",
+    "kind": "군",
+    "nickname": "포도와 곶감의 고장",
+    "popClass": 2,
+    "landform": [
+      "산지",
+      "높은 산",
+      "하천"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "관광"
+    ],
+    "goods": [
+      "grape",
+      "gotgam"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "월류봉",
+        "kind": "산"
+      },
+      {
+        "name": "영동 와인터널",
+        "kind": "산업 시설"
+      },
+      {
+        "name": "천태산",
+        "kind": "산"
+      }
+    ],
+    "heritage": [],
+    "festival": "영동 포도축제",
+    "science": [],
+    "transport": [],
+    "story": "소백산맥 줄기의 산이 많고 낮과 밤의 기온 차가 커서 과일이 달게 익는 고을이에요. 포도를 많이 기르고, 늦가을에는 감을 처마에 걸어 말려 곶감도 만들어요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "영동군에서 많이 나는 과일은?",
+        "choices": [
+          "감귤",
+          "녹차",
+          "포도"
+        ],
+        "answer": 2,
+        "explain": "영동은 포도 산지로 널리 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "영동군에서 포도주를 주제로 꾸민 터널은?",
+        "choices": [
+          "환선굴",
+          "와인터널",
+          "의림지"
+        ],
+        "answer": 1,
+        "explain": "영동 와인터널에서는 영동 포도로 만든 포도주를 볼 수 있어요."
+      },
+      {
+        "type": "geo",
+        "q": "영동군이 속한 도는?",
+        "choices": [
+          "충청북도",
+          "충청남도",
+          "경상북도"
+        ],
+        "answer": 0,
+        "explain": "영동군은 충청북도 남동쪽에 있어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 영동포도축제 확인. 와인터널이 옛 터널을 고친 것인지 확인되지 않아 퀴즈를 '포도주 주제 터널'로 다시 씀"
+  },
+  {
+    "key": "33-옥천군",
+    "name": "옥천군",
+    "full": "옥천군",
+    "sido": "충청북도",
+    "kind": "군",
+    "nickname": "대청호를 낀 포도 고장",
+    "popClass": 2,
+    "landform": [
+      "산지",
+      "호수·댐",
+      "하천"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "관광"
+    ],
+    "goods": [
+      "grape"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "대청호",
+        "kind": "강·호수"
+      },
+      {
+        "name": "부소담악",
+        "kind": "강·호수"
+      }
+    ],
+    "heritage": [],
+    "festival": null,
+    "science": [],
+    "transport": [],
+    "story": "금강이 흐르고 대청호가 넓게 펼쳐진 고을이에요. 햇빛이 잘 드는 산비탈 밭에서는 달콤한 포도가 잘 자라고, 호숫가 경치가 아름다워 나들이하는 사람이 많아요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "옥천군에서 많이 기르는 과일은?",
+        "choices": [
+          "포도",
+          "감귤",
+          "한라봉"
+        ],
+        "answer": 0,
+        "explain": "옥천은 포도 재배로 알려진 고을이에요."
+      },
+      {
+        "type": "place",
+        "q": "옥천군 대청호에 병풍처럼 선 절벽은?",
+        "choices": [
+          "도담삼봉",
+          "주상절리",
+          "부소담악"
+        ],
+        "answer": 2,
+        "explain": "부소담악은 대청호 물가에 솟은 바위 절벽이에요."
+      },
+      {
+        "type": "geo",
+        "q": "옥천군과 이웃한 큰 도시는?",
+        "choices": [
+          "대구",
+          "광주",
+          "대전"
+        ],
+        "answer": 2,
+        "explain": "옥천군은 대전광역시와 맞닿아 있어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 부소담악(대청호), 옥천 포도 확인"
+  },
+  {
+    "key": "33-음성군",
+    "name": "음성군",
+    "full": "음성군",
+    "sido": "충청북도",
+    "kind": "군",
+    "nickname": "공장과 들판이 함께 있는 곳",
+    "popClass": 2,
+    "landform": [
+      "평야",
+      "산지",
+      "하천"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "기계",
+      "신도시"
+    ],
+    "goods": [
+      "pepper",
+      "peach"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "품바공원",
+        "kind": "공원·숲"
+      },
+      {
+        "name": "가섭산",
+        "kind": "산"
+      },
+      {
+        "name": "감곡성당",
+        "kind": "유적"
+      }
+    ],
+    "heritage": [],
+    "festival": "음성 품바축제",
+    "science": [],
+    "transport": [],
+    "story": "평평한 땅이 넓어 밭농사와 과수 농사가 잘되는 고을이에요. 서울과 남쪽 지방 사이 길목이라 도로가 잘 닦여 있어서 공장도 많이 들어섰고, 사람도 늘고 있어요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "음성군 감곡에서 유명한 과일은?",
+        "choices": [
+          "복숭아",
+          "감귤",
+          "포도"
+        ],
+        "answer": 0,
+        "explain": "감곡은 복숭아 산지로 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "음성군에서 열리는 축제는?",
+        "choices": [
+          "머드축제",
+          "산천어축제",
+          "품바축제"
+        ],
+        "answer": 2,
+        "explain": "음성에서는 해마다 품바축제가 열려요."
+      },
+      {
+        "type": "geo",
+        "q": "음성군과 맞닿은 경기도 고을은?",
+        "choices": [
+          "수원시",
+          "가평군",
+          "안성시"
+        ],
+        "answer": 2,
+        "explain": "음성군은 경기도 안성시와 이웃해요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 인구 약 9.6만(2등급), 품바축제 확인. 고추·복숭아는 대표 산지 밖 추가(근거: 음성 청결고추, 감곡 햇사레 복숭아)"
+  },
+  {
+    "key": "33-제천시",
+    "name": "제천시",
+    "full": "제천시",
+    "sido": "충청북도",
+    "kind": "시",
+    "nickname": "호수와 약초의 고장",
+    "popClass": 3,
+    "landform": [
+      "산지",
+      "호수·댐",
+      "분지"
+    ],
+    "rivers": [
+      "남한강"
+    ],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "광업",
+      "관광",
+      "교통결절"
+    ],
+    "goods": [
+      "limestone"
+    ],
+    "goodsExtra": [
+      "약초"
+    ],
+    "sights": [
+      {
+        "name": "의림지",
+        "kind": "강·호수"
+      },
+      {
+        "name": "청풍호",
+        "kind": "강·호수"
+      },
+      {
+        "name": "월악산",
+        "kind": "산"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "제천 의림지와 제림",
+        "unesco": false
+      }
+    ],
+    "festival": "제천 국제음악영화제",
+    "science": [],
+    "transport": [
+      "hub"
+    ],
+    "story": "산으로 둘러싸인 분지에 청풍호라는 큰 호수가 있고, 땅속에서는 시멘트의 원료인 석회석이 나와요. 중앙선과 충북선, 태백선이 만나는 철도 교통의 중심이기도 해요.",
+    "whyHere": "여러 철도가 만나는 길목이라 사람과 물자가 모였어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "제천시 땅속에서 나는 시멘트 원료는?",
+        "choices": [
+          "석회석",
+          "석탄",
+          "소금"
+        ],
+        "answer": 0,
+        "explain": "제천은 석회암이 많아 시멘트 원료를 캐요."
+      },
+      {
+        "type": "place",
+        "q": "제천시에 있는 오래된 저수지는?",
+        "choices": [
+          "의림지",
+          "경포호",
+          "삽교호"
+        ],
+        "answer": 0,
+        "explain": "의림지는 제천에 있는 오래된 저수지로 유명해요."
+      },
+      {
+        "type": "geo",
+        "q": "제천시의 청풍호를 만든 댐은?",
+        "choices": [
+          "소양강댐",
+          "안동댐",
+          "충주댐"
+        ],
+        "answer": 2,
+        "explain": "충주댐이 남한강을 막아 청풍호(충주호)가 생겼어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 제천 의림지와 제림 명승, 제천국제음악영화제 확인"
+  },
+  {
+    "key": "33-증평군",
+    "name": "증평군",
+    "full": "증평군",
+    "sido": "충청북도",
+    "kind": "군",
+    "nickname": "인삼골이라 불리는 작은 고을",
+    "popClass": 2,
+    "landform": [
+      "평야",
+      "산지",
+      "하천"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "관광"
+    ],
+    "goods": [
+      "ginseng"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "좌구산",
+        "kind": "산"
+      },
+      {
+        "name": "보강천",
+        "kind": "강·호수"
+      },
+      {
+        "name": "좌구산천문대",
+        "kind": "박물관·과학관"
+      }
+    ],
+    "heritage": [],
+    "festival": "증평 인삼골축제",
+    "science": [],
+    "transport": [],
+    "story": "우리나라에서 가장 작은 군 가운데 하나예요. 낮은 산과 평평한 땅이 어우러지고 흙이 좋아 인삼을 많이 길러서, 인삼골이라고도 불러요. 크기는 작아도 알찬 고을이에요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "증평군에서 유명한 약용 뿌리 작물은?",
+        "choices": [
+          "인삼",
+          "마늘",
+          "고구마"
+        ],
+        "answer": 0,
+        "explain": "증평은 인삼골로 불리는 인삼 고장이에요."
+      },
+      {
+        "type": "place",
+        "q": "증평군에 있는 별을 보는 시설은?",
+        "choices": [
+          "국립과천과학관",
+          "좌구산천문대",
+          "소백산천문대"
+        ],
+        "answer": 1,
+        "explain": "좌구산천문대는 증평 좌구산에 있어요."
+      },
+      {
+        "type": "geo",
+        "q": "증평군과 맞닿은 시는?",
+        "choices": [
+          "수원시",
+          "청주시",
+          "공주시"
+        ],
+        "answer": 1,
+        "explain": "증평군은 청주시와 이웃해요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 증평 인삼, 인삼골축제, 좌구산천문대 확인"
+  },
+  {
+    "key": "33-진천군",
+    "name": "진천군",
+    "full": "진천군",
+    "sido": "충청북도",
+    "kind": "군",
+    "nickname": "쌀과 선수촌의 고장",
+    "popClass": 2,
+    "landform": [
+      "평야",
+      "산지",
+      "하천"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "곡창",
+      "기계",
+      "신도시"
+    ],
+    "goods": [],
+    "goodsExtra": [
+      "생거진천 쌀"
+    ],
+    "sights": [
+      {
+        "name": "농다리",
+        "kind": "다리·전망"
+      },
+      {
+        "name": "보탑사",
+        "kind": "절·사찰"
+      },
+      {
+        "name": "초평호",
+        "kind": "강·호수"
+      }
+    ],
+    "heritage": [],
+    "festival": null,
+    "science": [],
+    "transport": [],
+    "story": "너른 들판과 낮은 산이 어우러져 쌀농사가 잘되는 고을이에요. 살기 좋은 곳이라는 뜻의 생거진천이라는 말이 전해지고, 지금은 공장과 국가대표 선수촌도 있어요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "진천군에서 널리 알려진 곡식은?",
+        "choices": [
+          "쌀",
+          "굴",
+          "녹차"
+        ],
+        "answer": 0,
+        "explain": "진천은 넓은 들에서 기른 쌀로 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "진천군 세금천에 놓인 오래된 돌다리는?",
+        "choices": [
+          "오작교",
+          "농다리",
+          "예당호 출렁다리"
+        ],
+        "answer": 1,
+        "explain": "농다리는 진천 세금천에 돌을 쌓아 놓은 오래된 다리예요."
+      },
+      {
+        "type": "geo",
+        "q": "진천군과 맞닿은 충북 고을은?",
+        "choices": [
+          "옥천군",
+          "영동군",
+          "증평군"
+        ],
+        "answer": 2,
+        "explain": "증평군이 진천군과 이웃해요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 농다리는 초평천이 아닌 세금천에 있어 퀴즈 고침. 쌀 산지가 8곳을 넘어 rice는 goodsExtra로 옮김. 인구 약 8.6만"
+  },
+  {
+    "key": "33-청주시",
+    "name": "청주시",
+    "full": "청주시",
+    "sido": "충청북도",
+    "kind": "시",
+    "nickname": "고인쇄와 바이오의 도시",
+    "popClass": 5,
+    "landform": [
+      "평야",
+      "하천",
+      "호수·댐"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "전자·반도체",
+      "바이오",
+      "행정",
+      "대학",
+      "교통결절"
+    ],
+    "goods": [
+      "semi",
+      "bio"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "청주고인쇄박물관",
+        "kind": "박물관·과학관"
+      },
+      {
+        "name": "상당산성",
+        "kind": "궁궐·성곽"
+      },
+      {
+        "name": "청남대",
+        "kind": "공원·숲"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "청주 흥덕사지",
+        "unesco": false
+      },
+      {
+        "name": "청주 상당산성",
+        "unesco": false
+      }
+    ],
+    "festival": "직지문화축제",
+    "science": [
+      "오송 생명과학단지"
+    ],
+    "transport": [
+      "ktx",
+      "airport",
+      "hub"
+    ],
+    "story": "넓은 미호강 평야 가까이에 대청호와 산이 어우러진 충청북도의 중심 도시예요. 오래된 금속 활자 인쇄의 역사를 이어 왔고, 지금은 반도체 공장과 오송의 바이오 연구 기관이 모여 있어요.",
+    "whyHere": "미호강 평야와 철도·도로가 만나는 자리라 충북의 중심이 되었어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "청주시 오송에 모여 있는 첨단 산업은?",
+        "choices": [
+          "조선",
+          "섬유",
+          "바이오·의약"
+        ],
+        "answer": 2,
+        "explain": "오송에는 바이오와 의약 연구 기관이 모여 있어요."
+      },
+      {
+        "type": "place",
+        "q": "청주시에서 옛 금속 활자 인쇄를 알려 주는 곳은?",
+        "choices": [
+          "국립부여박물관",
+          "청주고인쇄박물관",
+          "국립나주박물관"
+        ],
+        "answer": 1,
+        "explain": "청주고인쇄박물관은 금속 활자 인쇄 역사를 보여 줘요."
+      },
+      {
+        "type": "geo",
+        "q": "청주시를 지나 금강으로 흐르는 하천은?",
+        "choices": [
+          "섬진강",
+          "미호강",
+          "형산강"
+        ],
+        "answer": 1,
+        "explain": "미호강은 청주를 지나 금강으로 합쳐져요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 미호천은 2022년 '미호강'으로 이름이 바뀌어 고침. 축제는 현재 이름 '직지문화축제'로 고침. 흥덕사지·상당산성 사적, 오송생명과학단지 확인"
+  },
+  {
+    "key": "33-충주시",
+    "name": "충주시",
+    "full": "충주시",
+    "sido": "충청북도",
+    "kind": "시",
+    "nickname": "남한강이 흐르는 호수 도시",
+    "popClass": 3,
+    "landform": [
+      "산지",
+      "호수·댐",
+      "하천"
+    ],
+    "rivers": [
+      "남한강"
+    ],
+    "sea": null,
+    "climateZone": "중부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "관광",
+      "기계",
+      "역사문화"
+    ],
+    "goods": [
+      "apple"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "충주호",
+        "kind": "강·호수"
+      },
+      {
+        "name": "탄금대",
+        "kind": "유적"
+      },
+      {
+        "name": "충주 중앙탑",
+        "kind": "유적"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "충주 탑평리 칠층석탑",
+        "unesco": false
+      }
+    ],
+    "festival": null,
+    "science": [],
+    "transport": [],
+    "story": "남한강이 흐르고 충주호가 있어 물이 풍부한 고을이에요. 나라 한가운데에 있어 옛날부터 강길과 육로가 모였고, 지금도 사과 농사와 공장이 함께 이어져요.",
+    "whyHere": "남한강 물길과 육로가 만나는 나라 한가운데라 오래전부터 중요했어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "충주시에서 많이 나는 과일은?",
+        "choices": [
+          "감귤",
+          "녹차",
+          "사과"
+        ],
+        "answer": 2,
+        "explain": "충주는 사과 산지로 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "충주시에 있는 국보 칠층석탑은?",
+        "choices": [
+          "중앙탑",
+          "다보탑",
+          "석가탑"
+        ],
+        "answer": 0,
+        "explain": "중앙탑(탑평리 칠층석탑)은 충주 남한강가에 있어요."
+      },
+      {
+        "type": "geo",
+        "q": "충주호는 어느 강을 막아 생겼을까요?",
+        "choices": [
+          "남한강",
+          "금강",
+          "낙동강"
+        ],
+        "answer": 0,
+        "explain": "충주댐이 남한강을 막아 충주호가 생겼어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 충주세계무술축제는 2023년부터 열지 않아 festival을 null로 바꿈. 탑평리 칠층석탑 국보 확인"
+  },
+  {
+    "key": "34-계룡시",
+    "name": "계룡시",
+    "full": "계룡시",
+    "sido": "충청남도",
+    "kind": "시",
+    "nickname": "계룡산 자락의 군 도시",
+    "popClass": 2,
+    "landform": [
+      "산지",
+      "분지"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "행정",
+      "관광"
+    ],
+    "goods": [],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "계룡산",
+        "kind": "산"
+      },
+      {
+        "name": "향적산",
+        "kind": "산"
+      }
+    ],
+    "heritage": [],
+    "festival": null,
+    "science": [],
+    "transport": [],
+    "story": "계룡산 자락에 자리한 우리나라에서 가장 작은 시 가운데 하나예요. 육군·해군·공군 본부가 모인 군 도시라서 군인과 그 가족이 많이 살아요. 가까이 대전과 공주가 있어 오가기 편해요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "계룡시에 육군·해군·공군 본부가 모인 곳은?",
+        "choices": [
+          "계룡대",
+          "해운대",
+          "경복궁"
+        ],
+        "answer": 0,
+        "explain": "계룡대는 세 군의 본부가 모인 곳이에요."
+      },
+      {
+        "type": "place",
+        "q": "계룡시와 공주시에 걸쳐 있는 산은?",
+        "choices": [
+          "계룡산",
+          "지리산",
+          "설악산"
+        ],
+        "answer": 0,
+        "explain": "계룡산은 계룡시와 공주시, 대전에 걸쳐 있어요."
+      },
+      {
+        "type": "geo",
+        "q": "계룡시와 맞닿은 광역시는?",
+        "choices": [
+          "광주",
+          "대전",
+          "대구"
+        ],
+        "answer": 1,
+        "explain": "계룡시는 대전광역시와 이웃해요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 계룡대(3군 본부), 향적산(계룡시 엄사면), 계룡산 확인"
+  },
+  {
+    "key": "34-공주시",
+    "name": "공주시",
+    "full": "공주시",
+    "sido": "충청남도",
+    "kind": "시",
+    "nickname": "백제의 옛 도읍",
+    "popClass": 3,
+    "landform": [
+      "산지",
+      "하천",
+      "평야"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "역사문화",
+      "관광",
+      "밭농사·과수"
+    ],
+    "goods": [
+      "chestnut"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "공산성",
+        "kind": "궁궐·성곽"
+      },
+      {
+        "name": "마곡사",
+        "kind": "절·사찰"
+      },
+      {
+        "name": "국립공주박물관",
+        "kind": "박물관·과학관"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "백제역사유적지구",
+        "unesco": true
+      },
+      {
+        "name": "산사, 한국의 산지승원",
+        "unesco": true
+      }
+    ],
+    "festival": "백제문화제",
+    "science": [],
+    "transport": [
+      "ktx"
+    ],
+    "story": "금강이 휘돌아 흐르고 산이 둘러싼 터라 지키기 좋아 백제가 도읍으로 삼았어요. 지금도 옛 성과 무덤이 남아 있고, 비탈에서는 밤 농사도 많이 지어요.",
+    "whyHere": "금강과 산이 감싸는 지형 덕분에 백제의 도읍이 되었어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "공주시에서 특산물로 유명한 열매는?",
+        "choices": [
+          "대추",
+          "유자",
+          "밤"
+        ],
+        "answer": 2,
+        "explain": "공주는 밤 산지로 널리 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "공주시에 있는 세계유산 백제 성곽은?",
+        "choices": [
+          "수원 화성",
+          "남한산성",
+          "공산성"
+        ],
+        "answer": 2,
+        "explain": "공산성은 백제역사유적지구에 들어 있어요."
+      },
+      {
+        "type": "geo",
+        "q": "공주시를 지나는 강은?",
+        "choices": [
+          "금강",
+          "한강",
+          "영산강"
+        ],
+        "answer": 0,
+        "explain": "금강이 공주를 굽이쳐 흘러요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 공산성·백제역사유적지구, 마곡사 세계유산, 공주역 KTX 확인. 인구 약 10만 경계(2024 기준 3등급 유지)"
+  },
+  {
+    "key": "34-금산군",
+    "name": "금산군",
+    "full": "금산군",
+    "sido": "충청남도",
+    "kind": "군",
+    "nickname": "인삼과 산골의 고장",
+    "popClass": 2,
+    "landform": [
+      "산지",
+      "분지",
+      "하천"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "관광"
+    ],
+    "goods": [
+      "ginseng"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "금산인삼약령시장",
+        "kind": "시장"
+      },
+      {
+        "name": "진악산",
+        "kind": "산"
+      },
+      {
+        "name": "보석사",
+        "kind": "절·사찰"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "금산 보석사 은행나무",
+        "unesco": false
+      }
+    ],
+    "festival": "금산 인삼축제",
+    "science": [],
+    "transport": [],
+    "story": "높은 산이 둘러싼 분지라서 낮과 밤의 기온 차가 크고 땅이 좋아 인삼 농사가 잘돼요. 인삼과 약초를 사고파는 큰 시장이 서는 곳으로 알려져 있어요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "금산군이 유명한 약용 뿌리 작물은?",
+        "choices": [
+          "녹차",
+          "고구마",
+          "인삼"
+        ],
+        "answer": 2,
+        "explain": "금산은 인삼 산지이자 인삼 시장으로 이름났어요."
+      },
+      {
+        "type": "place",
+        "q": "금산군에서 인삼과 약초를 사고파는 곳은?",
+        "choices": [
+          "남대문시장",
+          "자갈치시장",
+          "인삼약령시장"
+        ],
+        "answer": 2,
+        "explain": "금산인삼약령시장은 인삼을 거래하는 큰 시장이에요."
+      },
+      {
+        "type": "geo",
+        "q": "금산군과 맞닿은 전북 고을은?",
+        "choices": [
+          "남원시",
+          "진안군",
+          "군산시"
+        ],
+        "answer": 1,
+        "explain": "금산군은 전북 진안군과 이웃해요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 보석사 은행나무 천연기념물, 금산인삼약령시장, 금산인삼축제 확인"
+  },
+  {
+    "key": "34-논산시",
+    "name": "논산시",
+    "full": "논산시",
+    "sido": "충청남도",
+    "kind": "시",
+    "nickname": "딸기와 젓갈의 고장",
+    "popClass": 3,
+    "landform": [
+      "평야",
+      "하천",
+      "산지"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "곡창",
+      "밭농사·과수",
+      "역사문화"
+    ],
+    "goods": [
+      "strawberry",
+      "jeotgal"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "관촉사",
+        "kind": "절·사찰"
+      },
+      {
+        "name": "탑정호",
+        "kind": "강·호수"
+      },
+      {
+        "name": "강경 젓갈시장",
+        "kind": "시장"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "관촉사 석조미륵보살입상",
+        "unesco": false
+      },
+      {
+        "name": "한국의 서원(돈암서원)",
+        "unesco": true
+      }
+    ],
+    "festival": "논산 딸기축제",
+    "science": [],
+    "transport": [],
+    "story": "금강 가까이 넓은 논산평야가 펼쳐진 고을이에요. 따뜻한 비닐하우스에서 딸기를 많이 키우고, 옛날 금강 뱃길의 강경 포구에서는 젓갈 시장이 발달했어요.",
+    "whyHere": "금강 뱃길이 닿는 포구가 있어 젓갈 시장이 발달했어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "논산시에서 비닐하우스로 많이 기르는 과일은?",
+        "choices": [
+          "감귤",
+          "딸기",
+          "곶감"
+        ],
+        "answer": 1,
+        "explain": "논산은 딸기 재배가 활발한 고을이에요."
+      },
+      {
+        "type": "place",
+        "q": "논산시 강경에서 이름난 시장은?",
+        "choices": [
+          "자갈치시장",
+          "남대문시장",
+          "강경 젓갈시장"
+        ],
+        "answer": 2,
+        "explain": "강경은 젓갈로 이름난 포구 마을이에요."
+      },
+      {
+        "type": "geo",
+        "q": "논산시 강경 포구는 어느 강가에 있을까요?",
+        "choices": [
+          "한강",
+          "금강",
+          "낙동강"
+        ],
+        "answer": 1,
+        "explain": "강경은 금강 가에 있는 옛 포구예요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 돈암서원 세계유산, 관촉사 석조미륵보살입상 국보, 논산딸기축제, 강경 젓갈 확인"
+  },
+  {
+    "key": "34-당진시",
+    "name": "당진시",
+    "full": "당진시",
+    "sido": "충청남도",
+    "kind": "시",
+    "nickname": "쌀과 철의 바닷가 도시",
+    "popClass": 3,
+    "landform": [
+      "평야",
+      "해안",
+      "갯벌"
+    ],
+    "rivers": [],
+    "sea": "서해",
+    "climateZone": "서해안",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "철강",
+      "곡창",
+      "항만물류",
+      "발전"
+    ],
+    "goods": [
+      "rice",
+      "steel"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "삽교호",
+        "kind": "강·호수"
+      },
+      {
+        "name": "왜목마을",
+        "kind": "바다·해변"
+      },
+      {
+        "name": "면천읍성",
+        "kind": "궁궐·성곽"
+      }
+    ],
+    "heritage": [],
+    "festival": null,
+    "science": [],
+    "transport": [
+      "port"
+    ],
+    "story": "서해 바닷가를 막아 만든 넓은 논에서 쌀을 많이 거두는 고을이에요. 서해 바닷길이 가까워 큰 제철소가 들어섰고, 항구로 철강 제품을 실어 보내요.",
+    "whyHere": "서해 바닷길이 가까워 항구와 제철소가 함께 커졌어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "당진시에 큰 공장이 있는 산업은?",
+        "choices": [
+          "섬유",
+          "철강",
+          "조선"
+        ],
+        "answer": 1,
+        "explain": "당진 바닷가에는 큰 제철소가 있어요."
+      },
+      {
+        "type": "place",
+        "q": "당진시에서 해돋이와 해넘이를 함께 보는 곳은?",
+        "choices": [
+          "정동진",
+          "왜목마을",
+          "호미곶"
+        ],
+        "answer": 1,
+        "explain": "왜목마을은 바다 쪽으로 튀어나와 해돋이와 해넘이를 모두 볼 수 있어요."
+      },
+      {
+        "type": "geo",
+        "q": "당진시와 이웃한 충남 고을은?",
+        "choices": [
+          "서산시",
+          "금산군",
+          "논산시"
+        ],
+        "answer": 0,
+        "explain": "당진시는 서산시, 아산시, 예산군과 맞닿아 있어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 왜목마을 해돋이·해넘이, 당진항, 제철소 확인"
+  },
+  {
+    "key": "34-보령시",
+    "name": "보령시",
+    "full": "보령시",
+    "sido": "충청남도",
+    "kind": "시",
+    "nickname": "해수욕장과 갯벌의 도시",
+    "popClass": 2,
+    "landform": [
+      "해안",
+      "갯벌",
+      "산지"
+    ],
+    "rivers": [],
+    "sea": "서해",
+    "climateZone": "서해안",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "관광",
+      "발전",
+      "어업·양식"
+    ],
+    "goods": [
+      "coal"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "대천해수욕장",
+        "kind": "바다·해변"
+      },
+      {
+        "name": "보령석탄박물관",
+        "kind": "박물관·과학관"
+      },
+      {
+        "name": "무창포",
+        "kind": "바다·해변"
+      }
+    ],
+    "heritage": [],
+    "festival": "보령 머드축제",
+    "science": [],
+    "transport": [],
+    "story": "서해 바닷가에 길게 이어진 모래 해변과 갯벌이 있는 고을이에요. 갯벌의 진흙으로 축제를 열고, 예전에는 땅속에서 석탄도 캤으며 지금은 바닷가에 큰 발전소가 있어요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "보령시에서 예전에 캐던 땅속 자원은?",
+        "choices": [
+          "석탄",
+          "석회석",
+          "철광석"
+        ],
+        "answer": 0,
+        "explain": "보령에는 석탄을 캐던 탄광이 있었어요."
+      },
+      {
+        "type": "place",
+        "q": "보령시 해수욕장에서 열리는 축제는?",
+        "choices": [
+          "머드축제",
+          "산천어축제",
+          "인삼축제"
+        ],
+        "answer": 0,
+        "explain": "보령 머드축제는 갯벌 진흙을 이용한 축제예요."
+      },
+      {
+        "type": "geo",
+        "q": "보령시와 맞닿은 충남 고을은?",
+        "choices": [
+          "청양군",
+          "천안시",
+          "금산군"
+        ],
+        "answer": 0,
+        "explain": "보령시는 청양군과 이웃해요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 보령머드축제, 보령석탄박물관(옛 탄광), 인구 약 9만(2등급) 확인"
+  },
+  {
+    "key": "34-부여군",
+    "name": "부여군",
+    "full": "부여군",
+    "sido": "충청남도",
+    "kind": "군",
+    "nickname": "백제 마지막 도읍",
+    "popClass": 2,
+    "landform": [
+      "평야",
+      "하천",
+      "산지"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "역사문화",
+      "관광",
+      "밭농사·과수"
+    ],
+    "goods": [],
+    "goodsExtra": [
+      "수박"
+    ],
+    "sights": [
+      {
+        "name": "부소산성",
+        "kind": "궁궐·성곽"
+      },
+      {
+        "name": "정림사지",
+        "kind": "유적"
+      },
+      {
+        "name": "궁남지",
+        "kind": "강·호수"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "백제역사유적지구",
+        "unesco": true
+      },
+      {
+        "name": "부여 정림사지 오층석탑",
+        "unesco": false
+      }
+    ],
+    "festival": "백제문화제",
+    "science": [],
+    "transport": [],
+    "story": "금강이 크게 굽어 흐르고 산이 감싸는 땅이라 백제가 마지막 도읍으로 삼았어요. 옛 성터와 탑이 남아 있고, 넓은 들에서 수박 같은 작물도 많이 길러요.",
+    "whyHere": "금강과 산이 감싸는 지형이라 백제의 마지막 도읍이 되었어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "부여군에서 많이 기르는 과채는?",
+        "choices": [
+          "대추",
+          "포도",
+          "수박"
+        ],
+        "answer": 2,
+        "explain": "부여는 수박 재배로 알려진 고을이에요."
+      },
+      {
+        "type": "place",
+        "q": "부여군에 있는 백제 때 연못은?",
+        "choices": [
+          "의림지",
+          "경포호",
+          "궁남지"
+        ],
+        "answer": 2,
+        "explain": "궁남지는 백제 때 만든 것으로 전해지는 연못이에요."
+      },
+      {
+        "type": "geo",
+        "q": "부여군을 감싸며 흐르는 강은?",
+        "choices": [
+          "한강",
+          "영산강",
+          "금강"
+        ],
+        "answer": 2,
+        "explain": "금강이 부여를 크게 굽이쳐 흘러요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 백제역사유적지구, 정림사지 오층석탑 국보, 궁남지, 백제문화제(공주·부여) 확인"
+  },
+  {
+    "key": "34-서산시",
+    "name": "서산시",
+    "full": "서산시",
+    "sido": "충청남도",
+    "kind": "시",
+    "nickname": "넓은 들과 바다를 가진 도시",
+    "popClass": 3,
+    "landform": [
+      "평야",
+      "해안",
+      "갯벌"
+    ],
+    "rivers": [],
+    "sea": "서해",
+    "climateZone": "서해안",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "석유화학",
+      "곡창",
+      "밭농사·과수"
+    ],
+    "goods": [
+      "garlic",
+      "petro"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "해미읍성",
+        "kind": "궁궐·성곽"
+      },
+      {
+        "name": "간월암",
+        "kind": "절·사찰"
+      },
+      {
+        "name": "서산 마애삼존불",
+        "kind": "유적"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "서산 해미읍성",
+        "unesco": false
+      },
+      {
+        "name": "서산 마애여래삼존상",
+        "unesco": false
+      }
+    ],
+    "festival": "해미읍성 축제",
+    "science": [],
+    "transport": [],
+    "story": "서해 바닷가를 막아 만든 넓은 간척지에서 쌀과 마늘을 길러요. 바닷가 대산에는 석유를 가공하는 큰 공장 단지가 있고, 겨울에는 천수만에 철새도 많이 와요.",
+    "whyHere": "서해 바닷가라 간척지 농사와 항구 공업이 함께 발달했어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "서산시에서 유명한 마늘은?",
+        "choices": [
+          "육쪽마늘",
+          "녹차",
+          "굴비"
+        ],
+        "answer": 0,
+        "explain": "서산은 육쪽마늘로 이름난 고을이에요."
+      },
+      {
+        "type": "place",
+        "q": "서산시에 있는 백제의 미소로 불리는 불상은?",
+        "choices": [
+          "마애여래삼존상",
+          "석굴암 본존불",
+          "은진미륵"
+        ],
+        "answer": 0,
+        "explain": "서산 마애여래삼존상은 바위에 새긴 백제 불상이에요."
+      },
+      {
+        "type": "geo",
+        "q": "서산시가 접한 바다는?",
+        "choices": [
+          "동해",
+          "서해",
+          "남해"
+        ],
+        "answer": 1,
+        "explain": "서산시는 충남 서쪽 서해에 닿아 있어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 마애여래삼존상 국보, 해미읍성 사적·축제 확인. 대산항은 무역항이지만 routes 항구 목록(12곳 상한)에 없어 transport port를 뺌"
+  },
+  {
+    "key": "34-서천군",
+    "name": "서천군",
+    "full": "서천군",
+    "sido": "충청남도",
+    "kind": "군",
+    "nickname": "모시와 갯벌의 고장",
+    "popClass": 2,
+    "landform": [
+      "해안",
+      "갯벌",
+      "평야"
+    ],
+    "rivers": [
+      "금강"
+    ],
+    "sea": "서해",
+    "climateZone": "서해안",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "어업·양식",
+      "밭농사·과수",
+      "관광"
+    ],
+    "goods": [
+      "mosi"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "서천 갯벌",
+        "kind": "바다·해변"
+      },
+      {
+        "name": "국립생태원",
+        "kind": "박물관·과학관"
+      },
+      {
+        "name": "신성리 갈대밭",
+        "kind": "공원·숲"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "한국의 갯벌",
+        "unesco": true
+      }
+    ],
+    "festival": "한산모시문화제",
+    "science": [
+      "국립생태원"
+    ],
+    "transport": [],
+    "story": "금강이 서해로 흘러드는 곳이라 넓은 갯벌과 갈대밭이 펼쳐져 있어요. 한산 지역에서는 모시풀로 시원한 옷감을 짜 왔고, 바닷가에서는 해산물도 많이 잡아요.",
+    "whyHere": "금강 하구라 갯벌과 갈대밭이 넓게 생겼어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "서천군 한산에서 짜는 시원한 여름 옷감은?",
+        "choices": [
+          "삼베",
+          "무명",
+          "모시"
+        ],
+        "answer": 2,
+        "explain": "한산 모시는 서천을 대표하는 여름 옷감이에요."
+      },
+      {
+        "type": "place",
+        "q": "서천군에 있는 생태 연구 전시 기관은?",
+        "choices": [
+          "국립중앙과학관",
+          "국립생태원",
+          "국립해양박물관"
+        ],
+        "answer": 1,
+        "explain": "국립생태원은 서천에서 생태를 연구하고 알려 줘요."
+      },
+      {
+        "type": "geo",
+        "q": "서천군과 금강을 사이에 둔 전북 시는?",
+        "choices": [
+          "정읍시",
+          "군산시",
+          "남원시"
+        ],
+        "answer": 1,
+        "explain": "금강 하구 건너편이 전북 군산이에요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 한국의 갯벌(서천 갯벌) 세계유산, 국립생태원, 한산모시문화제 확인"
+  },
+  {
+    "key": "34-아산시",
+    "name": "아산시",
+    "full": "아산시",
+    "sido": "충청남도",
+    "kind": "시",
+    "nickname": "온천과 공장이 있는 도시",
+    "popClass": 4,
+    "landform": [
+      "평야",
+      "산지",
+      "하천"
+    ],
+    "rivers": [],
+    "sea": "서해",
+    "climateZone": "서해안",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "자동차",
+      "전자·반도체",
+      "관광",
+      "대학"
+    ],
+    "goods": [
+      "car",
+      "display"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "외암마을",
+        "kind": "옛 마을"
+      },
+      {
+        "name": "곡교천 은행나무길",
+        "kind": "공원·숲"
+      },
+      {
+        "name": "현충사",
+        "kind": "유적"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "아산 외암마을",
+        "unesco": false
+      }
+    ],
+    "festival": null,
+    "science": [],
+    "transport": [
+      "ktx"
+    ],
+    "story": "아산만 가까이 넓은 들이 펼쳐져 있고 땅속에서 따뜻한 물이 솟는 온천으로 유명해요. 지금은 자동차 공장과 전자 공장도 많고 천안아산역에는 KTX(고속 철도)가 서요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "아산시에 큰 공장이 있는 산업은?",
+        "choices": [
+          "자동차",
+          "섬유",
+          "조선"
+        ],
+        "answer": 0,
+        "explain": "아산에는 자동차 공장이 있어요."
+      },
+      {
+        "type": "place",
+        "q": "아산시에 있는 오래된 마을은?",
+        "choices": [
+          "하회마을",
+          "외암마을",
+          "낙안읍성"
+        ],
+        "answer": 1,
+        "explain": "외암마을은 아산에 남은 옛 마을이에요."
+      },
+      {
+        "type": "geo",
+        "q": "아산시에 있는 KTX역은?",
+        "choices": [
+          "오송역",
+          "천안아산역",
+          "대전역"
+        ],
+        "answer": 1,
+        "explain": "천안아산역은 아산시에 있어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 외암마을 국가민속문화유산, 현충사 사적, 천안아산역 아산 소재 확인"
+  },
+  {
+    "key": "34-예산군",
+    "name": "예산군",
+    "full": "예산군",
+    "sido": "충청남도",
+    "kind": "군",
+    "nickname": "사과와 호수의 고장",
+    "popClass": 2,
+    "landform": [
+      "평야",
+      "산지",
+      "호수·댐"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "곡창",
+      "관광"
+    ],
+    "goods": [
+      "apple"
+    ],
+    "goodsExtra": [],
+    "sights": [
+      {
+        "name": "예당호",
+        "kind": "강·호수"
+      },
+      {
+        "name": "예당호 출렁다리",
+        "kind": "다리·전망"
+      },
+      {
+        "name": "수덕사",
+        "kind": "절·사찰"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "수덕사 대웅전",
+        "unesco": false
+      }
+    ],
+    "festival": "예산 장터삼국축제",
+    "science": [],
+    "transport": [],
+    "story": "내포 지역의 넓은 들과 낮은 언덕이 이어진 고을이에요. 햇빛이 잘 드는 언덕에서 사과를 많이 기르고, 큰 저수지인 예당호는 논에 물을 대는 데 쓰여요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "예산군에서 언덕에 많이 심는 과일은?",
+        "choices": [
+          "감귤",
+          "포도",
+          "사과"
+        ],
+        "answer": 2,
+        "explain": "예산은 사과 산지로 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "예산군 예당호에 놓인 긴 다리는?",
+        "choices": [
+          "광안대교",
+          "오작교",
+          "예당호 출렁다리"
+        ],
+        "answer": 2,
+        "explain": "예당호 출렁다리는 예산의 큰 저수지 위에 있어요."
+      },
+      {
+        "type": "geo",
+        "q": "예산군에 있는 큰 저수지는?",
+        "choices": [
+          "소양호",
+          "충주호",
+          "예당호"
+        ],
+        "answer": 2,
+        "explain": "예당호는 예산에 있는 큰 저수지예요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 수덕사 대웅전 국보, 예산장터 삼국축제 2026 개최, 예당호 출렁다리 확인"
+  },
+  {
+    "key": "34-천안시",
+    "name": "천안시",
+    "full": "천안시",
+    "sido": "충청남도",
+    "kind": "시",
+    "nickname": "교통이 모이는 큰 도시",
+    "popClass": 5,
+    "landform": [
+      "평야",
+      "산지",
+      "하천"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "전자·반도체",
+      "교통결절",
+      "대학",
+      "밭농사·과수"
+    ],
+    "goods": [
+      "pear"
+    ],
+    "goodsExtra": [
+      "호두과자"
+    ],
+    "sights": [
+      {
+        "name": "독립기념관",
+        "kind": "박물관·과학관"
+      },
+      {
+        "name": "광덕산",
+        "kind": "산"
+      },
+      {
+        "name": "천안삼거리공원",
+        "kind": "공원·숲"
+      }
+    ],
+    "heritage": [],
+    "festival": "천안흥타령춤축제",
+    "science": [],
+    "transport": [
+      "hub"
+    ],
+    "story": "경부선 철도와 고속도로가 지나고 서울과 남쪽 지방을 잇는 길목이라 사람과 공장이 모여 커진 도시예요. 호두과자가 유명하고 대학이 많으며 배 농사도 지어요.",
+    "whyHere": "경부선과 고속도로가 지나는 길목이라 사람과 공장이 모였어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "천안시에서 많이 나는 과일은?",
+        "choices": [
+          "감귤",
+          "곶감",
+          "배"
+        ],
+        "answer": 2,
+        "explain": "천안은 배 산지로 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "천안시에 있는 독립운동 역사를 알리는 곳은?",
+        "choices": [
+          "국립중앙박물관",
+          "독립기념관",
+          "국립민속박물관"
+        ],
+        "answer": 1,
+        "explain": "독립기념관은 천안에 있는 큰 전시관이에요."
+      },
+      {
+        "type": "geo",
+        "q": "천안시와 이웃한 경기도 시는?",
+        "choices": [
+          "수원시",
+          "평택시",
+          "고양시"
+        ],
+        "answer": 1,
+        "explain": "천안시는 경기도 평택시와 맞닿아 있어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 독립기념관, 천안흥타령춤축제, 천안 배 확인"
+  },
+  {
+    "key": "34-청양군",
+    "name": "청양군",
+    "full": "청양군",
+    "sido": "충청남도",
+    "kind": "군",
+    "nickname": "칠갑산 아래 고추 고장",
+    "popClass": 1,
+    "landform": [
+      "산지",
+      "하천"
+    ],
+    "rivers": [],
+    "sea": null,
+    "climateZone": "남부내륙",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "밭농사·과수",
+      "관광"
+    ],
+    "goods": [
+      "pepper"
+    ],
+    "goodsExtra": [
+      "구기자"
+    ],
+    "sights": [
+      {
+        "name": "칠갑산",
+        "kind": "산"
+      },
+      {
+        "name": "천장호 출렁다리",
+        "kind": "다리·전망"
+      },
+      {
+        "name": "장곡사",
+        "kind": "절·사찰"
+      }
+    ],
+    "heritage": [],
+    "festival": "청양고추구기자문화축제",
+    "science": [],
+    "transport": [],
+    "story": "칠갑산 같은 낮은 산이 많은 산골 고을이에요. 산이 많고 낮과 밤의 기온 차가 커서 고추와 구기자가 잘 자라고, 매운 고추로 이름이 났어요. 고추와 구기자 축제도 열려요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "청양군 하면 떠오르는 매운 작물은?",
+        "choices": [
+          "고추",
+          "딸기",
+          "감귤"
+        ],
+        "answer": 0,
+        "explain": "청양은 고추 농사로 이름난 고을이에요."
+      },
+      {
+        "type": "place",
+        "q": "청양군에 있는 산은?",
+        "choices": [
+          "한라산",
+          "칠갑산",
+          "지리산"
+        ],
+        "answer": 1,
+        "explain": "칠갑산은 청양 한가운데에 있는 산이에요."
+      },
+      {
+        "type": "geo",
+        "q": "청양군과 맞닿은 시는?",
+        "choices": [
+          "천안시",
+          "서산시",
+          "보령시"
+        ],
+        "answer": 2,
+        "explain": "청양군은 보령시와 이웃해요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 축제 정식 이름 '청양고추구기자문화축제'로 고침. 인구 약 3만 경계(1등급 유지)"
+  },
+  {
+    "key": "34-태안군",
+    "name": "태안군",
+    "full": "태안군",
+    "sido": "충청남도",
+    "kind": "군",
+    "nickname": "모래 해변과 갯벌의 반도",
+    "popClass": 2,
+    "landform": [
+      "해안",
+      "갯벌",
+      "산지"
+    ],
+    "rivers": [],
+    "sea": "서해",
+    "climateZone": "서해안",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "관광",
+      "어업·양식",
+      "밭농사·과수"
+    ],
+    "goods": [
+      "garlic"
+    ],
+    "goodsExtra": [
+      "꽃게"
+    ],
+    "sights": [
+      {
+        "name": "꽃지해수욕장",
+        "kind": "바다·해변"
+      },
+      {
+        "name": "신두리 해안사구",
+        "kind": "바다·해변"
+      },
+      {
+        "name": "만리포해수욕장",
+        "kind": "바다·해변"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "태안 동문리 마애삼존불입상",
+        "unesco": false
+      }
+    ],
+    "festival": null,
+    "science": [],
+    "transport": [],
+    "story": "서해로 불쑥 튀어나온 반도라 바닷가가 길고 갯벌과 모래 해변이 넓게 펼쳐져요. 조개와 꽃게를 잡고 갯벌 체험도 하며, 밭에서는 마늘도 길러요. 여름이면 해수욕객이 많아요.",
+    "whyHere": "서해로 튀어나온 반도라 바닷가가 길고 갯벌이 넓어요.",
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "태안군 밭에서 많이 기르는 작물은?",
+        "choices": [
+          "마늘",
+          "녹차",
+          "사과"
+        ],
+        "answer": 0,
+        "explain": "태안은 마늘 농사도 활발해요."
+      },
+      {
+        "type": "place",
+        "q": "태안군에 있는 해수욕장은?",
+        "choices": [
+          "꽃지해수욕장",
+          "해운대해수욕장",
+          "경포해수욕장"
+        ],
+        "answer": 0,
+        "explain": "꽃지해수욕장은 태안 안면도에 있어요."
+      },
+      {
+        "type": "geo",
+        "q": "태안군이 접한 바다는?",
+        "choices": [
+          "서해",
+          "동해",
+          "남해"
+        ],
+        "answer": 0,
+        "explain": "태안군은 충남 서쪽 서해로 튀어나온 반도예요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 국보 정식 이름 '태안 동문리 마애삼존불입상'으로 고침. 신두리 해안사구 천연기념물, 꽃지해수욕장 확인"
+  },
+  {
+    "key": "34-홍성군",
+    "name": "홍성군",
+    "full": "홍성군",
+    "sido": "충청남도",
+    "kind": "군",
+    "nickname": "내포신도시와 한우의 고장",
+    "popClass": 3,
+    "landform": [
+      "평야",
+      "해안",
+      "산지"
+    ],
+    "rivers": [],
+    "sea": "서해",
+    "climateZone": "서해안",
+    "rainClass": 2,
+    "snowy": false,
+    "industry": [
+      "축산",
+      "행정",
+      "신도시",
+      "곡창"
+    ],
+    "goods": [
+      "hanwoo"
+    ],
+    "goodsExtra": [
+      "새조개"
+    ],
+    "sights": [
+      {
+        "name": "남당항",
+        "kind": "바다·해변"
+      },
+      {
+        "name": "홍주읍성",
+        "kind": "궁궐·성곽"
+      },
+      {
+        "name": "용봉산",
+        "kind": "산"
+      }
+    ],
+    "heritage": [
+      {
+        "name": "홍성 홍주읍성",
+        "unesco": false
+      }
+    ],
+    "festival": "남당항 대하축제",
+    "science": [],
+    "transport": [],
+    "story": "서해 천수만과 넓은 들, 낮은 산이 있는 충남 서쪽 고을이에요. 풀이 많은 들에서 소를 키워 한우가 유명하고, 충청남도 도청이 옮겨 와 내포신도시가 생겼어요.",
+    "whyHere": null,
+    "quiz": [
+      {
+        "type": "goods",
+        "q": "홍성군에서 많이 키워 이름난 고기는?",
+        "choices": [
+          "한우",
+          "굴비",
+          "오징어"
+        ],
+        "answer": 0,
+        "explain": "홍성은 한우 산지로 알려져 있어요."
+      },
+      {
+        "type": "place",
+        "q": "홍성군에 있는 옛 고을 성은?",
+        "choices": [
+          "수원 화성",
+          "홍주읍성",
+          "공산성"
+        ],
+        "answer": 1,
+        "explain": "홍주읍성은 홍성에 남은 옛 고을 성이에요."
+      },
+      {
+        "type": "geo",
+        "q": "홍성군 천수만이 이어진 바다는?",
+        "choices": [
+          "동해",
+          "서해",
+          "남해"
+        ],
+        "answer": 1,
+        "explain": "천수만은 서해로 이어져 있어요."
+      }
+    ],
+    "adjust": null,
+    "check": false,
+    "checkNote": "검수: 사적 정식 이름 '홍성 홍주읍성'으로 고침. 인구 약 10.2만(3등급), 남당항 대하축제 확인"
+  }
+]

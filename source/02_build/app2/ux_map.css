@@ -1,0 +1,257 @@
+/* ux_map.css — 「문명: 한국」 07 UX 개편: 지도 위 요소(고을 배너 .kmap-bn, 렌즈 메뉴, 근거 핀, 상인 도착 표)
+ * 소유: A1(배너) · A2(렌즈·표시 문법). 토큰은 ux_base.css(--fs-banner, --bn-k, --bn-border, --res-*).
+ * 셀렉터 약속(07_ux_plan 7.2): .kmap-bn[data-city][data-f][data-band], .kmap-bn__crest[data-shape], #a2-lens-btn, .a2-lens-opt[data-lens]
+ */
+
+/* ===================== 고을 배너(A1 · 07_ux_plan 4.3) =====================
+ * 먹 바탕 불투명 현판 · 모서리 2px · 그림자 0. 왼쪽 문장 칸(세력색 바탕 + 인장 모양) · 테두리 세력색 → 색·모양·테두리 세 겹.
+ * 구조(labels.js가 만듦):
+ *   .kmap-bn[data-city][data-f][data-band][data-st="sel cand bad war seen mine flag"]
+ *     .kmap-bn__row  > .kmap-bn__crest[data-shape] · .kmap-bn__name · .kmap-bn__cap(도읍) · .kmap-bn__pop(인구 상자)
+ *     .kmap-bn__row2 > svg(공사 아이콘) · .kmap-bn__t · .kmap-bn__slots > i[data-s=b|e|W|w]
+ *     .kmap-bn__hp[data-hp] > i[data-on] ×10
+ * 크기: W 1줄 26 · 지명 16/600 · 2줄 18(13/600) / N 24 · 14 / 칠판 ×1.4(--bn-k: 문장·줄 높이·2줄 글자, 지명은 --fs-banner 칠판 22)
+ * 모두 rem(글자 크게·큰 화면 배율이 곱해짐)
+ */
+.a2 {
+  --bn-crest: calc(1.625rem * var(--bn-k, 1));   /* 26 */
+  --bn-fs: var(--fs-banner, 1rem);               /* 지명: 토큰 자체가 칠판 열(22)을 가짐 → --bn-k 곱하지 않음 */
+  --bn-fs2: calc(0.8125rem * var(--bn-k, 1));    /* 2줄 13 */
+  --bn-row2: calc(1.125rem * var(--bn-k, 1));    /* 18 */
+  --bn-pop: calc(1.375rem * var(--bn-k, 1));     /* 22 */
+  --bn-flag: calc(2rem * var(--bn-k, 1));        /* 전국 보기 깃발 배너 문장 32 */
+}
+@media (max-width: 599px) {
+  .a2 { --bn-crest: calc(1.5rem * var(--bn-k, 1)); --bn-pop: calc(1.25rem * var(--bn-k, 1)); }
+}
+
+.a2 .kmap-bn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--bg);
+  color: var(--fg);
+  border: var(--bn-border, 1.5px) solid var(--bn-line, var(--border));
+  border-radius: var(--r-1, 2px);
+  /* 바깥 먹 고리 3px(번짐 없는 테두리 — 그림자 아님): 세력색 테두리가 어떤 땅 위에서도 양쪽 대비 3:1 이상(WCAG 1.4.11) */
+  box-shadow: 0 0 0 3px var(--bg);
+  text-shadow: none;
+  font-size: var(--bn-fs);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* 세력 테두리(DESIGN 3.3 hex) — 현무는 먹판 위 1.3:1이라 한지 2px */
+.a2 .kmap-bn[data-f="hyeonmu"] { --bn-line: var(--fg); border-width: var(--bn-border-hyeonmu, 2px); }
+.a2 .kmap-bn[data-f="cheongryong"] { --bn-line: #1294cc; }
+.a2 .kmap-bn[data-f="baekho"] { --bn-line: #ebe8df; }
+.a2 .kmap-bn[data-f="jujak"] { --bn-line: #e85339; }
+/* 주인 없는 고을: 점선 1px · 빈 깃대 */
+.a2 .kmap-bn[data-f="none"] { border: 1px dashed var(--muted); }
+
+.a2 .kmap-bn svg { margin: 0; vertical-align: middle; flex: none; overflow: visible; }
+.a2 .kmap-bn__row { display: flex; align-items: center; height: var(--bn-crest); }
+.a2 .kmap-bn__crest {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--bn-crest);
+  height: var(--bn-crest);
+  background: var(--bn-fill, transparent);
+  color: var(--bn-mark, var(--muted));
+}
+.a2 .kmap-bn .kmap-bn__crest svg { width: calc(var(--bn-crest) * 0.56); height: calc(var(--bn-crest) * 0.56); }
+.a2 .kmap-bn__crest[data-shape="pole"] { width: calc(var(--bn-crest) * 0.8); color: var(--muted); }
+.a2 .kmap-bn__name { padding: 0 0.4375em 0 0.375em; white-space: nowrap; }
+.a2 .kmap-bn[data-f="none"] .kmap-bn__name { padding-left: 0.125em; }
+.a2 .kmap-bn__cap { display: inline-flex; color: var(--accent); margin: 0 0.3125rem 0 -0.1875rem; }
+.a2 .kmap-bn .kmap-bn__cap svg { width: calc(1rem * var(--bn-k, 1)); height: calc(1rem * var(--bn-k, 1)); }
+.a2 .kmap-bn__pop {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: var(--bn-pop);
+  height: var(--bn-pop);
+  margin-right: calc((var(--bn-crest) - var(--bn-pop)) / 2);
+  padding: 0 0.125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-1, 2px);
+  background: var(--surface);
+  font-size: calc(0.875rem * var(--bn-k, 1));
+  font-weight: 600;
+}
+
+/* 2줄: 공사 아이콘 + "장터 2턴" + 시설 칸 / 렌즈 후보의 비용·결과 */
+.a2 .kmap-bn__row2 {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--bn-row2);
+  padding: 0 0.375rem 0 0.3125rem;
+  border-top: 1px solid var(--border);
+  font-size: var(--bn-fs2);
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.a2 .kmap-bn .kmap-bn__row2 svg { width: calc(0.875rem * var(--bn-k, 1)); height: calc(0.875rem * var(--bn-k, 1)); }
+/* 2줄 아이콘 색: 자원 아이콘은 자원색(4.4.4 — 선에만), 공사·시설 아이콘은 생산색 */
+.a2 .kmap-bn__ic { display: inline-flex; color: var(--res-prod); }
+.a2 .kmap-bn__ic[data-ic="food"] { color: var(--res-food); }
+.a2 .kmap-bn__ic[data-ic="gold"] { color: var(--res-gold); }
+.a2 .kmap-bn__ic[data-ic="culture"] { color: var(--res-cult); }
+.a2 .kmap-bn__ic[data-ic="science"] { color: var(--res-sci); }
+.a2 .kmap-bn__ic[data-ic="morale"] { color: var(--fg); }
+.a2 .kmap-bn__t { flex: 1 1 auto; }
+.a2 .kmap-bn__slots { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding-left: 0.25rem; }
+.a2 .kmap-bn__slots i { display: block; width: 6px; height: 6px; box-sizing: border-box; border: 1px solid var(--muted); }
+.a2 .kmap-bn__slots i[data-s="b"] { background: var(--fg); border-color: var(--fg); }
+.a2 .kmap-bn__slots i[data-s="W"], .a2 .kmap-bn__slots i[data-s="w"] { margin-left: 3px; width: 8px; }   /* 셋째 = 성곽 칸(넓은 칸) */
+.a2 .kmap-bn__slots i[data-s="W"] { background: var(--fg); border-color: var(--fg); }
+
+/* 수비 체력 10칸 눈금: 다쳤을 때 · 전쟁 중 · 고를 때 */
+.a2 .kmap-bn__hp { display: flex; gap: 1px; height: 4px; padding: 1px 2px 1px; background: var(--bg); }
+.a2 .kmap-bn__hp i { flex: 1 1 0; height: 2px; background: var(--border); }
+.a2 .kmap-bn__hp i[data-on] { background: var(--fg); }
+.a2 .kmap-bn__hp:is([data-hp="0"], [data-hp="1"], [data-hp="2"], [data-hp="3"]) i[data-on] { background: var(--ganju); }
+
+/* 상태 */
+.a2 .kmap-bn[data-st~="sel"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }             /* 고른 고을 = 먹 고리 밖 석황 2px(초점 고리 문법) */
+.a2 .kmap-bn[data-st~="cand"] { border-style: dashed; border-color: var(--accent); border-width: 2px; }   /* 행동 후보(렌즈): 석황 점선(1.5px는 먹판에서 점으로 흩어져 2px) */
+.a2 .kmap-bn[data-st~="cand"][data-st~="bad"] .kmap-bn__row2 { color: var(--ganju); }
+.a2 .kmap-bn[data-st~="war"] .kmap-bn__crest { outline: 2px solid var(--ganju); outline-offset: -2px; }  /* 전쟁 상대: 문장 칸 둘레 석간주 */
+.a2 .kmap-bn[data-st~="seen"] { color: var(--muted); }                                                   /* 안개 "본 적 있음": 옛 정보 */
+.a2 .kmap-bn[data-st~="seen"] .kmap-bn__crest { filter: saturate(0.6); }
+/* 전국 보기(Z0) 세력 깃발 배너: 문장 32 + "청룡 · 23곳" 18/600 */
+.a2 .kmap-bn[data-st~="flag"] .kmap-bn__row { height: var(--bn-flag); }
+.a2 .kmap-bn[data-st~="flag"] .kmap-bn__crest { width: var(--bn-flag); height: var(--bn-flag); }
+.a2 .kmap-bn[data-st~="flag"] .kmap-bn__crest svg { width: calc(var(--bn-flag) * 0.56); height: calc(var(--bn-flag) * 0.56); }
+.a2 .kmap-bn[data-st~="flag"] .kmap-bn__name { font-size: calc(1.125rem * var(--bn-k, 1)); padding: 0 0.625rem 0 0.5rem; }
+
+@media (hover: hover) {
+  .a2 .kmap-bn:hover { background: var(--surface); }
+  .a2 .kmap-bn:hover .kmap-bn__row2, .a2 .kmap-bn:hover .kmap-bn__hp { background: var(--surface); }
+}
+/* 칠판 모드: 테두리 2px(현무는 이미 2px) */
+.a2--chalk .kmap-bn:not([data-f="none"]), :root.a2--chalk .a2 .kmap-bn:not([data-f="none"]) { border-width: 2px; }
+/* 칠판 모드: 배너 안 작은 글자(2줄·인구 상자)도 칠판 하한(--fs-cap 20) 아래로 내려가지 않게 */
+.a2--chalk .kmap-bn .kmap-bn__row2, .a2--chalk .kmap-bn .kmap-bn__pop { font-size: max(var(--fs-cap), calc(0.8125rem * var(--bn-k, 1))); }
+
+/* ===================== A2 렌즈·표시 문법(07_ux_plan 4.6 · G2 근거 핀) =====================
+ * 소유: A2. 지도 칸 그림(밝힘·점선·어둡게)은 render3d/render2d, 여기는 DOM만:
+ *   .a2-lens > #a2-lens-btn(지도 도구 맨 위 48px) + .a2-lens-menu > .a2-lens-opt[data-lens][aria-checked](48px 줄, 번호 글자)
+ *   #a2-lensbar(상단바 아래 왼쪽 가장자리에 붙은 한 줄: "렌즈: 개척 · 범례 · [끄기]", 근거 핀 범례 줄)
+ *   .kmap-lb.a2-pin(--land 한지 테두리 / --people 석황 테두리) — 근거 핀(이름표 kind note)
+ *   :root[data-a2lens=…] — 렌즈별 배너 2줄 모양(무역: 없는 것 석황 · 가진 것 muted / 지형: 점선 없이 보통 테두리)
+ * 불투명 · 가장자리나 버튼에 붙음 · 모서리 2px · 그림자 0(DESIGN 14장). */
+.a2-lens { position: relative; display: flex; }
+.a2-lens .a2-lens__btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; height: var(--tap); }
+.a2-lens .a2-lens__btn svg { width: 22px; height: 22px; }
+.a2-lens__lbl { font-size: max(0.8125rem, 1rem); font-weight: 600; line-height: 1; color: var(--fg); }   /* C-9: 16px 이상 */
+.a2-lens .a2-lens__btn[aria-pressed="true"] { background: var(--raised); border-color: var(--accent); }
+.a2-lens-menu {
+  position: absolute; right: calc(100% + 4px); top: 0; z-index: 30;
+  display: flex; flex-direction: column; min-width: 16.5rem; max-width: min(22rem, calc(100vw - var(--tap) - 24px));
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-1, 2px);
+}
+.a2-lens-menu[hidden] { display: none; }
+.a2-lens-opt {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: flex; align-items: center; gap: 0.625rem; min-height: var(--tap); padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+  color: var(--fg); font-size: var(--fs-ui); font-weight: 600; line-height: 1.25;
+  border-top: 1px solid var(--border);
+}
+.a2-lens-opt:first-child { border-top: 0; }
+.a2-lens-opt__k {
+  flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem;
+  border: 1px solid var(--muted); border-radius: var(--r-1, 2px); font-size: var(--fs-cap); font-variant-numeric: tabular-nums;
+}
+.a2-lens-opt__t { display: flex; flex-direction: column; min-width: 0; }
+.a2-lens-opt__d { font-size: var(--fs-cap); font-weight: 500; color: var(--muted); white-space: normal; }
+.a2-lens-opt[aria-checked="true"] { background: var(--raised); }
+.a2-lens-opt[aria-checked="true"] .a2-lens-opt__k { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.a2-lens-opt[aria-checked="true"] .a2-lens-opt__d { color: var(--muted-hi); }
+@media (hover: hover) { .a2-lens-opt:hover { background: var(--surface); } .a2-lens-opt[aria-checked="true"]:hover { background: var(--raised); } }
+.a2-lens-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+/* 오른쪽 도구 줄이 좁은 화면에서 가로로 누우면(N 시트 전체) 목록은 아래로 */
+.a2.has-sheet[data-sheet="full"] .a2-lens-menu { right: auto; left: 0; top: calc(100% + 4px); }
+
+/* 렌즈 줄: 상단바 아래 왼쪽 가장자리에 붙음(수업 목표 줄이 있으면 그 아래) */
+.a2-lensbar {
+  position: absolute; z-index: 23; left: 0;
+  top: calc(var(--hud-top) + var(--a2-tut-h, 0px) + var(--a2-lensbar-off, 0px));
+  max-width: min(46rem, calc(100% - var(--note-w, 420px) - 16px));
+  background: var(--bg); border: 1px solid var(--border); border-left: 0; border-top: 0; border-radius: 0 0 var(--r-1, 2px) 0;
+  color: var(--fg); font-size: var(--fs-body); line-height: 1.3;
+}
+.a2-lensbar[hidden] { display: none; }
+.a2-lensbar__row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.75rem; min-height: var(--tap); padding: 0 0 0 0.75rem; }
+.a2-lensbar__row + .a2-lensbar__row { border-top: 1px solid var(--border); }
+.a2-lensbar__h { font-weight: 600; font-size: var(--fs-ui); white-space: nowrap; }
+.a2-lensbar__i { color: var(--muted-hi); font-size: var(--fs-body); }
+.a2-lensbar__b {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--tap); min-height: var(--tap); padding: 0 0.875rem; margin-left: auto;
+  border-left: 1px solid var(--border); font-size: var(--fs-ui); font-weight: 600; color: var(--fg);
+}
+.a2-lensbar__b + .a2-lensbar__b { margin-left: 0; }
+@media (hover: hover) { .a2-lensbar__b:hover { background: var(--surface); } }
+.a2-lensbar__b:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.a2-pinkey { display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--fs-body); }
+.a2-pinkey::before { content: ""; display: inline-block; width: 0.875rem; height: 0.875rem; box-sizing: border-box; border: 1px solid var(--fg); background: var(--bg); }
+.a2-pinkey--people::before { border: 2px solid var(--accent); }
+@media (max-width: 599px) {
+  .a2-lensbar { max-width: calc(100% - var(--tap) - 16px); }
+  .a2-lensbar__i { font-size: var(--fs-cap); }
+}
+
+/* 근거 핀(G2): 이름표 kind note에 cls a2-pin — 고을 아래로 쌓임. 땅 = 한지 1px · 사람 = 석황 2px(흑백에서도 굵기로 구분) */
+.a2 .kmap-lb.a2-pin {
+  text-shadow: none; padding: 0.1875rem 0.5rem; background: var(--bg); color: var(--fg);
+  border: 1px solid var(--fg); border-radius: var(--r-1, 2px);
+  font-size: 0.875rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.a2 .kmap-lb.a2-pin--people { border: 2px solid var(--accent); }
+.a2--chalk .kmap-lb.a2-pin, :root.a2--chalk .a2 .kmap-lb.a2-pin { font-size: var(--fs-cap); border-width: 2px; }
+
+/* 렌즈별 배너 2줄 */
+:root[data-a2lens="trade"] .a2 .kmap-bn[data-st~="cand"]:not([data-st~="bad"]) .kmap-bn__row2 { color: var(--accent); }
+:root[data-a2lens="trade"] .a2 .kmap-bn[data-st~="cand"]:not([data-st~="bad"]) .kmap-bn__ic { color: var(--accent); }
+:root[data-a2lens="trade"] .a2 .kmap-bn[data-st~="bad"] .kmap-bn__row2,
+:root[data-a2lens="terrain"] .a2 .kmap-bn[data-st~="cand"] .kmap-bn__row2 { color: var(--fg); }
+:root[data-a2lens="trade"] .a2 .kmap-bn[data-st~="bad"] .kmap-bn__row2 { color: var(--muted); font-weight: 500; }
+/* 무역(가진 것만 있는 고을)·지형 렌즈는 "후보"가 아니라 정보 → 점선 대신 원래 세력 테두리 */
+:root[data-a2lens="trade"] .a2 .kmap-bn[data-st~="bad"],
+:root[data-a2lens="terrain"] .a2 .kmap-bn[data-st~="cand"] { border-style: solid; border-color: var(--bn-line, var(--border)); border-width: var(--bn-border, 1.5px); }
+:root[data-a2lens="trade"] .a2 .kmap-bn[data-f="none"][data-st~="bad"],
+:root[data-a2lens="terrain"] .a2 .kmap-bn[data-f="none"][data-st~="cand"] { border: 1px dashed var(--muted); }
+/* 부대 고름: 공격 후보 배너 "−5~7"은 석간주 글자(cand bad 그대로) */
+.a2-lens-menu { overflow-y: auto; }
+.a2-lens-opt__k:empty { visibility: hidden; }
+/* 좁은 화면(N): 위쪽은 쪽지(#a2-notes)가 쓰므로 렌즈 줄은 아래 탭 판 바로 위(시트가 열리면 시트 위)에 붙임 */
+@media (max-width: 599px) {
+  .a2-lensbar { top: auto; bottom: var(--hud-bottom, 64px); border-top: 1px solid var(--border); border-bottom: 0; border-radius: 0 var(--r-1, 2px) 0 0; }
+  .a2.has-sheet .a2-lensbar { bottom: calc(var(--hud-bottom, 64px) + var(--a2-sheet-h, 120px)); }
+  .a2.has-sheet[data-sheet="full"] .a2-lensbar { display: none; }
+}
+@media (max-width: 599px) {
+  .a2-lensbar__row { flex-wrap: wrap; row-gap: 0; }
+  .a2-lensbar__b { order: 2; }
+  .a2-lensbar__i { order: 3; flex-basis: 100%; padding-bottom: 0.375rem; }
+}
+.a2--chalk .a2-lens__lbl, :root.a2--chalk .a2 .a2-lens__lbl { font-size: max(var(--fs-cap), 1rem); }
+.a2--chalk .a2-lens .a2-lens__btn svg, :root.a2--chalk .a2 .a2-lens .a2-lens__btn svg { width: 20px; height: 20px; }
+/* F2: 렌즈 목록 "끄기"는 렌즈 종류가 아니라 동작 — 굵은 구분선 + ✕ 아이콘 칸(점선 테두리) + 이름 "렌즈 끄기" + 번호는 오른쪽 끝에 작게 */
+.a2-lens-opt--off { border-top: 2px solid var(--muted); }
+.a2-lens-opt--off .a2-lens-opt__k { border-style: dashed; color: var(--muted-hi); }
+.a2-lens-opt--off .a2-lens-opt__k svg { width: 1.125rem; height: 1.125rem; }
+.a2-lens-opt--off .a2-lens-opt__n { font-weight: 500; }
+.a2-lens-opt__kk { margin-left: auto; padding-left: 0.5rem; color: var(--muted); font-size: var(--fs-cap); font-variant-numeric: tabular-nums; }
+.a2-lens-opt--off[aria-checked="true"] .a2-lens-opt__k { background: transparent; border-color: var(--fg); color: var(--fg); }
+/* F2: 공사 판 미리보기(preview) 렌즈 줄 머리 — "잠깐 보는 중" 표시.
+ * R1: 석황 왼쪽 띠(옆줄 강조 — DESIGN 14 금지)를 걷고, 탭 판의 할 일 점과 같은 석황 네모 표 + 석황 1px 테두리로 바꿈 */
+.a2-lensbar[data-preview] { border-color: var(--accent); }
+.a2-lensbar[data-preview] .a2-lensbar__h::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 0.5rem; background: var(--accent); vertical-align: 0.08em; }

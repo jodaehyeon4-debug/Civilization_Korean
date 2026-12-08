@@ -1,0 +1,135 @@
+/* ux_base.css — 「문명: 한국」 07 UX 개편 토큰(07_ux_plan 4.4 · DESIGN.md v0.5 2·4장)
+ * build.py가 app2.css 뒤에 ux_base → ux_map → ux_hud → ux_panels 순서로 붙인다.
+ * 이 파일은 토큰만 둔다(구성 요소 규칙 없음). 모두 [data-app="app2"] 아래에만 → 앱1 영향 0.
+ *
+ * 크기 3단: N 폭 < 600 · M 600~1099 · W ≥ 1100(기본값). 값은 rem(=16px 기준)이라
+ *   ui.setTextScale(글자 크게 ×1.15/×1.3)과 큰 화면 자동 배율(1920 → ×1.2)이 그대로 곱해진다.
+ * 칠판 모드: <html> 또는 .a2 에 class "a2--chalk". 칠판 열 값이 최종 크기가 되게
+ *   켜는 쪽(B2)에서 C.ui.setTextScale(글자 배율, 1) 로 자동 배율을 1로 묶을 것(cap=1).
+ *   px로 잡은 폭(--side-w 등)은 --k-big 1.5로 고정(아래 !important: ui.js가 html에 인라인으로 넣는 값을 이김).
+ */
+
+:root[data-app="app2"] {
+  /* 글자 단계 W(4.4.2). --fs-cap/body/h3/h2는 base.css 앱2 값을 덮어씀(v0.5) */
+  --fs-cap: 0.875rem;      /* 14 / 500 */
+  --fs-body: 1rem;         /* 16 / 400 */
+  --fs-ui: 1.0625rem;      /* 17 / 600 */
+  --fs-num: 1.125rem;      /* 18 / 600 */
+  --fs-delta: 0.875rem;    /* 14 / 500 */
+  --fs-banner: 1rem;       /* 16 / 600 */
+  --fs-next: 1.125rem;     /* 18 / 600 */
+  --fs-h3: 1.375rem;       /* 22 */
+  --fs-h2: 1.625rem;       /* 26 */
+  --fw-cap: 500;
+  --fw-delta: 500;
+  --fw-ui: 600;
+  --lh-body: 1.5;
+  --lh-ui: 1.35;
+  --lh-num: 1.2;
+
+  /* 터치 */
+  --tap: 48px;
+  --tap-gap: 8px;
+
+  /* 자원색(4.4.4): 아이콘 선과 +N 글자에만. 면 금지 */
+  --res-food: oklch(0.80 0.13 128);
+  --res-prod: oklch(0.77 0.10 62);
+  --res-gold: oklch(0.86 0.12 92);
+  --res-cult: oklch(0.77 0.11 350);
+  --res-sci: oklch(0.78 0.09 230);
+  --res-happy: var(--fg);
+  --res-neg: var(--ganju);
+
+  /* 보조 글: --muted는 bg·surface 위에서만, raised 위는 --muted-hi(≈ #c7bfb2, 약 7:1) */
+  --muted-hi: oklch(0.80 0.02 80);
+  --meta: var(--muted);    /* 단위·메타 글(칠판 모드에서도 muted로 남는 것) */
+
+  /* 판·자리(4.5) — B1·B2·C가 씀 */
+  --bw: 1px;               /* 판·카드 테두리 */
+  --bw-strong: 2px;        /* 선택·초점·현무 바깥선 */
+  --tabs-h: 64px;          /* W 왼쪽 아래 탭 판 */
+  --next-h: 72px;          /* W 오른쪽 아래 인장 판 */
+  --next-seal: 80px;       /* 인장 크기 */
+  --card-w: calc(340px * var(--k-big, 1));
+  --note-w: calc(420px * var(--k-big, 1));
+  --drawer-w: calc(360px * var(--k-big, 1));
+  --bn-k: 1;               /* 고을 배너 배율 */
+  --bn-border: 1.5px;
+  --bn-border-hyeonmu: 2px;
+}
+
+/* 옛 브라우저(oklch 미지원): hex 근삿값 */
+@supports not (color: oklch(0 0 0)) {
+  :root[data-app="app2"] {
+    --res-food: #a9cf6e; --res-prod: #d4a877; --res-gold: #ebd26a; --res-cult: #e6a2c1; --res-sci: #8fc0e0;
+    --muted-hi: #c7bfb2;
+  }
+}
+
+/* M 600~1099 */
+@media (max-width: 1099px) {
+  :root[data-app="app2"] {
+    --fs-cap: 0.8125rem;   /* 13 */
+    --fs-body: 1rem;       /* 16 */
+    --fs-ui: 1rem;         /* 16 */
+    --fs-num: 1.0625rem;   /* 17 */
+    --fs-delta: 0.8125rem; /* 13 */
+    --fs-banner: 0.9375rem;/* 15 */
+    --fs-next: 1.0625rem;  /* 17 */
+    --fs-h3: 1.375rem;     /* 22 */
+    --fs-h2: 1.5rem;       /* 24 */
+    --next-seal: 64px;
+  }
+}
+
+/* N < 600 */
+@media (max-width: 599px) {
+  :root[data-app="app2"] {
+    --fs-cap: 0.8125rem;   /* 13 */
+    --fs-body: 0.9375rem;  /* 15 */
+    --fs-ui: 1rem;         /* 16 */
+    --fs-num: 1rem;        /* 16 */
+    --fs-delta: 0.8125rem; /* 13 */
+    --fs-banner: 0.875rem; /* 14 */
+    --fs-next: 0.9375rem;  /* 15 */
+    --fs-h3: 1.25rem;      /* 20 */
+    --fs-h2: 1.375rem;     /* 22 */
+    --next-seal: 52px;
+  }
+}
+
+/* 칠판 모드(4.4.3): 글자 칠판 열 · 보조 글 → 본문 색(메타만 muted) · 테두리 2px · 상단 72 · 인장 판 96 · 배너 ×1.4 */
+:root[data-app="app2"].a2--chalk,
+:root[data-app="app2"] .a2--chalk {
+  --k-big: 1.5 !important;
+  --fs-cap: 1.25rem;       /* 20 / 500 */
+  --fs-body: 1.5rem;       /* 24 / 400 */
+  --fs-ui: 1.625rem;       /* 26 / 600 */
+  --fs-num: 1.75rem;       /* 28 / 600 */
+  --fs-delta: 1.25rem;     /* 20 / 600 */
+  --fw-delta: 600;
+  --fs-banner: 1.375rem;   /* 22 / 600 */
+  --fs-next: 1.75rem;      /* 28 / 600 */
+  --fs-h3: 2rem;           /* 32 */
+  --fs-h2: 2.25rem;        /* 36 */
+  /* R1: 칠판 열에 빠져 있던 두 단계 — 안 올리면 퀴즈 질문·사건 상황 글·판 소제목(--fs-lg 18px)이 본문(24px)보다 작아진다 */
+  --fs-lg: 1.75rem;        /* 28: 퀴즈 질문 · 사건 상황 · 소제목 */
+  --fs-h1: 3rem;           /* 48: 시대 전환 · 결과 제목 */
+  --meta: oklch(0.74 0.020 80);
+  --muted: var(--fg);
+  --muted-hi: var(--fg);
+  --tap: 56px;
+  --bw: 2px;
+  --line-w: 2px;
+  --btn-bw: 2px;
+  --btn2-bw: 2px;
+  --sheet-line-w: 2px;
+  --hud-top: 72px;
+  --tabs-h: 96px;
+  --next-h: 96px;
+  --next-seal: 96px;
+  --card-w: 480px;
+  --note-w: 560px;
+  --drawer-w: 480px;
+  --bn-k: 1.4;
+}

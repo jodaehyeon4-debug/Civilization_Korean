@@ -1,0 +1,1564 @@
+[
+  {
+    "id": "CQ-loc-01",
+    "domain": "loc",
+    "sub": "위치",
+    "level": 1,
+    "q": "우리나라는 어떤 모양의 땅에 있나요?",
+    "choices": [
+      "사방이 바다인 큰 섬",
+      "대륙에서 바다로 뻗은 반도",
+      "바다가 없는 내륙"
+    ],
+    "answer": 1,
+    "explain": "동쪽, 서쪽, 남쪽 세 면이 바다이고 북쪽은 대륙과 이어진 반도예요.",
+    "layer": "area",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-02",
+    "domain": "loc",
+    "sub": "위치",
+    "level": 1,
+    "q": "우리나라에서 바다와 맞닿지 않은 쪽은?",
+    "choices": [
+      "동쪽",
+      "북쪽",
+      "남쪽"
+    ],
+    "answer": 1,
+    "explain": "북쪽은 육지로 이어지고, 동·서·남쪽 세 면은 바다예요.",
+    "layer": "area",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-03",
+    "domain": "loc",
+    "sub": "위치",
+    "level": 1,
+    "q": "적도에서 남북으로 얼마나 떨어졌는지 나타낸 값은?",
+    "choices": [
+      "경도",
+      "등고선",
+      "위도"
+    ],
+    "answer": 2,
+    "explain": "위도는 적도에서 남북으로 얼마나 떨어졌는지, 경도는 동서 위치를 나타내요.",
+    "layer": "area",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-04",
+    "domain": "loc",
+    "sub": "위치",
+    "level": 2,
+    "q": "우리나라에 사계절이 뚜렷한 까닭으로 알맞은 것은?",
+    "choices": [
+      "적도 바로 위에 있어서",
+      "북극에 아주 가까워서",
+      "열대와 한대 사이 중위도라서"
+    ],
+    "answer": 2,
+    "explain": "중위도에 있어 계절마다 해가 비추는 정도와 바람이 달라져요.",
+    "layer": "area",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-05",
+    "domain": "loc",
+    "sub": "영역",
+    "level": 1,
+    "q": "육지와 섬으로 이루어진 땅 영역은?",
+    "choices": [
+      "영토",
+      "영해",
+      "영공"
+    ],
+    "answer": 0,
+    "explain": "영토는 나라의 땅, 영해는 바다, 영공은 하늘 영역이에요.",
+    "layer": "area",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-06",
+    "domain": "loc",
+    "sub": "영역",
+    "level": 2,
+    "q": "영해는 대체로 바닷가 기준선에서 몇 해리까지인가요?",
+    "choices": [
+      "12해리",
+      "1해리",
+      "120해리"
+    ],
+    "answer": 0,
+    "explain": "영해는 대체로 기준선에서 12해리(약 22km)까지예요. 대한해협 일부는 3해리예요.",
+    "layer": "area",
+    "keys": [
+      "38-거제시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-07",
+    "domain": "loc",
+    "sub": "영역",
+    "level": 1,
+    "q": "영토와 영해 위쪽 하늘 영역을 무엇이라 하나요?",
+    "choices": [
+      "영토",
+      "영해",
+      "영공"
+    ],
+    "answer": 2,
+    "explain": "영공은 한 나라의 영토와 영해 위에 있는 하늘이에요.",
+    "layer": "area",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-08",
+    "domain": "loc",
+    "sub": "영역",
+    "level": 1,
+    "q": "나라가 영토, 영해, 영공을 다스리는 권리는?",
+    "choices": [
+      "저작권",
+      "주권",
+      "통행권"
+    ],
+    "answer": 1,
+    "explain": "주권은 나라가 자기 영역을 스스로 다스리는 가장 기본적인 권리예요.",
+    "layer": "area",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-09",
+    "domain": "loc",
+    "sub": "끝 섬과 바다",
+    "level": 1,
+    "q": "우리나라 동쪽 끝에 있는 섬은?",
+    "choices": [
+      "독도",
+      "마라도",
+      "백령도"
+    ],
+    "answer": 0,
+    "explain": "독도는 동해에 있는 우리나라 동쪽 끝 섬이고 울릉군에 속해요.",
+    "layer": "area",
+    "keys": [
+      "37-울릉군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-10",
+    "domain": "loc",
+    "sub": "끝 섬과 바다",
+    "level": 1,
+    "q": "우리나라 가장 남쪽 끝에 있는 섬은?",
+    "choices": [
+      "독도",
+      "마라도",
+      "백령도"
+    ],
+    "answer": 1,
+    "explain": "마라도는 제주도 남쪽 바다에 있고 우리나라 남쪽 끝 섬이에요.",
+    "layer": "area",
+    "keys": [
+      "39-서귀포시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-11",
+    "domain": "loc",
+    "sub": "끝 섬과 바다",
+    "level": 1,
+    "q": "다음 중 남한의 서해에서 가장 북쪽에 있는 섬은?",
+    "choices": [
+      "마라도",
+      "울릉도",
+      "백령도"
+    ],
+    "answer": 2,
+    "explain": "백령도는 인천광역시 옹진군에 속한 섬이에요.",
+    "layer": "area",
+    "keys": [
+      "23-옹진군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-loc-12",
+    "domain": "loc",
+    "sub": "끝 섬과 바다",
+    "level": 2,
+    "q": "이어도에 대한 설명으로 알맞은 것은?",
+    "choices": [
+      "바닷속 암초에 과학기지가 있어요",
+      "사람이 사는 작은 섬이에요",
+      "화산이 있는 섬이에요"
+    ],
+    "answer": 0,
+    "explain": "이어도는 물속에 잠긴 암초예요. 바다와 날씨를 관측하는 과학기지가 있어요.",
+    "layer": "area",
+    "keys": [
+      "39-서귀포시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-01",
+    "domain": "land",
+    "sub": "산지",
+    "level": 1,
+    "q": "우리나라의 큰 산줄기는 어느 쪽에 치우쳐 있나요?",
+    "choices": [
+      "동쪽",
+      "서쪽",
+      "남쪽"
+    ],
+    "answer": 0,
+    "explain": "큰 산줄기가 동쪽에 있어 동쪽이 높고 서쪽이 낮은 동고서저 지형이에요.",
+    "layer": "terrain",
+    "keys": [
+      "32-태백시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-02",
+    "domain": "land",
+    "sub": "산지",
+    "level": 1,
+    "q": "남한에서 가장 높은 산은?",
+    "choices": [
+      "지리산",
+      "한라산",
+      "설악산"
+    ],
+    "answer": 1,
+    "explain": "제주도의 한라산은 약 1,950m로 남한에서 가장 높아요.",
+    "layer": "terrain",
+    "keys": [
+      "39-제주시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-03",
+    "domain": "land",
+    "sub": "산지",
+    "level": 1,
+    "q": "동해안을 따라 길게 뻗은 큰 산줄기는?",
+    "choices": [
+      "노령산맥",
+      "차령산맥",
+      "태백산맥"
+    ],
+    "answer": 2,
+    "explain": "태백산맥은 강원특별자치도 동쪽을 따라 남북으로 길게 이어져요.",
+    "layer": "terrain",
+    "keys": [
+      "32-태백시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-04",
+    "domain": "land",
+    "sub": "산지",
+    "level": 2,
+    "q": "동해안에 넓은 평야가 적은 까닭은?",
+    "choices": [
+      "큰 강이 하나도 없어서",
+      "산줄기가 바다 가까이 있어서",
+      "바닷물이 너무 차서"
+    ],
+    "answer": 1,
+    "explain": "태백산맥이 바다 가까이 있어 평평한 땅이 좁아요.",
+    "layer": "terrain",
+    "keys": [
+      "32-강릉시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-05",
+    "domain": "land",
+    "sub": "산지",
+    "level": 2,
+    "q": "큰 강이 서해와 남해로 흐르는 까닭은?",
+    "choices": [
+      "동쪽이 높고 서쪽·남쪽이 낮아서",
+      "서쪽이 높아서",
+      "바다가 서쪽에만 있어서"
+    ],
+    "answer": 0,
+    "explain": "물은 높은 곳에서 낮은 곳으로 흘러서 서해와 남해로 가요.",
+    "layer": "terrain",
+    "keys": [
+      "32-태백시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-06",
+    "domain": "land",
+    "sub": "평야와 하천",
+    "level": 1,
+    "q": "낙동강이 흘러드는 바다는?",
+    "choices": [
+      "서해",
+      "동해",
+      "남해"
+    ],
+    "answer": 2,
+    "explain": "낙동강은 경상도를 지나 부산 근처 남해로 흘러가요.",
+    "layer": "water",
+    "keys": [
+      "21-부산"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-07",
+    "domain": "land",
+    "sub": "평야와 하천",
+    "level": 1,
+    "q": "한강이 흘러드는 바다는?",
+    "choices": [
+      "동해",
+      "서해",
+      "남해"
+    ],
+    "answer": 1,
+    "explain": "한강은 강원특별자치도의 산골에서 시작해 서울을 지나 서해로 흘러가요.",
+    "layer": "water",
+    "keys": [
+      "11-서울"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-08",
+    "domain": "land",
+    "sub": "평야와 하천",
+    "level": 1,
+    "q": "영산강 주변에 발달한 평야는?",
+    "choices": [
+      "김포평야",
+      "김해평야",
+      "나주평야"
+    ],
+    "answer": 2,
+    "explain": "나주평야는 영산강을 따라 나주 일대에 펼쳐진 넓은 평야예요.",
+    "layer": "water",
+    "keys": [
+      "36-나주시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-09",
+    "domain": "land",
+    "sub": "평야와 하천",
+    "level": 1,
+    "q": "김제와 만경 일대에 펼쳐진 넓은 평야는?",
+    "choices": [
+      "철원평야",
+      "호남평야",
+      "김해평야"
+    ],
+    "answer": 1,
+    "explain": "호남평야는 전북특별자치도에 있고 우리나라 대표 쌀 생산지예요.",
+    "layer": "water",
+    "keys": [
+      "35-김제시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-10",
+    "domain": "land",
+    "sub": "평야와 하천",
+    "level": 2,
+    "q": "큰 평야가 강 하류에 생기는 까닭은?",
+    "choices": [
+      "바다가 얼어서",
+      "산이 높아져서",
+      "강이 실어 온 흙이 쌓여서"
+    ],
+    "answer": 2,
+    "explain": "강물이 흙과 모래를 실어 와 하류에 오랫동안 쌓으면 평야가 돼요.",
+    "layer": "water",
+    "keys": [
+      "36-나주시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-11",
+    "domain": "land",
+    "sub": "평야와 하천",
+    "level": 1,
+    "q": "강을 막아 물을 모으고 전기도 만드는 시설은?",
+    "choices": [
+      "나루",
+      "댐",
+      "터널"
+    ],
+    "answer": 1,
+    "explain": "댐은 강물을 모아 홍수 피해를 줄이고 쓸 물을 대 줘요. 전기도 만들어요.",
+    "layer": "water",
+    "keys": [
+      "32-춘천시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-12",
+    "domain": "land",
+    "sub": "평야와 하천",
+    "level": 2,
+    "q": "강의 상류와 하류를 비교한 설명으로 알맞은 것은?",
+    "choices": [
+      "상류는 가파르고 하류는 완만해요",
+      "상류는 평평하고 하류는 가팔라요",
+      "상류와 하류가 똑같아요"
+    ],
+    "answer": 0,
+    "explain": "산에서 시작하는 상류는 경사가 급하고 바다 쪽 하류는 완만해요.",
+    "layer": "water",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-land-13",
+    "domain": "land",
+    "sub": "해안과 섬",
+    "level": 1,
+    "q": "밀물 때 잠기고 썰물 때 드러나는 서해안의 넓은 땅은?",
+    "choices": [
+      "갯벌",
+      "사막",
+      "화산"
+    ],
+    "answer": 0,
+    "explain": "서해안은 바닷물 높이 차이가 커서 넓은 갯벌이 드러나요.",
+    "layer": "terrain",
+    "keys": [
+      "36-신안군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-14",
+    "domain": "land",
+    "sub": "해안과 섬",
+    "level": 2,
+    "q": "서해안에 갯벌이 넓은 까닭은?",
+    "choices": [
+      "화산이 많아서",
+      "바다가 아주 깊어서",
+      "물높이 차가 크고 바다가 얕아서"
+    ],
+    "answer": 2,
+    "explain": "밀물과 썰물 차이가 크고 바닥이 완만해서 갯벌이 넓게 생겨요.",
+    "layer": "terrain",
+    "keys": [
+      "35-부안군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-15",
+    "domain": "land",
+    "sub": "해안과 섬",
+    "level": 1,
+    "q": "남해안처럼 섬이 많은 바다를 무엇이라 하나요?",
+    "choices": [
+      "반도",
+      "갯벌",
+      "다도해"
+    ],
+    "answer": 2,
+    "explain": "남해안 서쪽에는 크고 작은 섬이 많아 다도해라고 해요.",
+    "layer": "terrain",
+    "keys": [
+      "36-완도군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-16",
+    "domain": "land",
+    "sub": "해안과 섬",
+    "level": 2,
+    "q": "동해안 해안선은 서·남해안과 어떻게 다른가요?",
+    "choices": [
+      "단조롭고 바다가 깊어요",
+      "아주 복잡하고 갯벌이 넓어요",
+      "섬이 아주 많아요"
+    ],
+    "answer": 0,
+    "explain": "동해안은 해안선이 곧고 단조로우며 바로 깊어져요.",
+    "layer": "terrain",
+    "keys": [
+      "32-강릉시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-17",
+    "domain": "land",
+    "sub": "해안과 섬",
+    "level": 1,
+    "q": "제주도는 어떻게 만들어진 섬인가요?",
+    "choices": [
+      "갯벌이 쌓여서 생겼어요",
+      "화산 활동으로 생겼어요",
+      "산호가 쌓여 생겼어요"
+    ],
+    "answer": 1,
+    "explain": "제주도는 화산 활동으로 만들어졌고 가운데에 한라산이 솟아 있어요.",
+    "layer": "terrain",
+    "keys": [
+      "39-제주시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-land-18",
+    "domain": "land",
+    "sub": "해안과 섬",
+    "level": 2,
+    "q": "화산 활동으로 생긴 섬끼리 짝지은 것은?",
+    "choices": [
+      "제주도, 울릉도",
+      "강화도, 거제도",
+      "백령도, 영종도"
+    ],
+    "answer": 0,
+    "explain": "제주도와 울릉도, 독도는 바다 밑 화산 활동으로 생긴 섬이에요.",
+    "layer": "terrain",
+    "keys": [
+      "39-제주시",
+      "37-울릉군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-01",
+    "domain": "climate",
+    "sub": "기온",
+    "level": 1,
+    "q": "겨울에 북쪽과 남쪽 지방을 비교하면?",
+    "choices": [
+      "남쪽이 더 추워요",
+      "온도가 똑같아요",
+      "북쪽이 더 추워요"
+    ],
+    "answer": 2,
+    "explain": "위도가 높은 북쪽일수록 햇빛이 비스듬해 더 추워요.",
+    "layer": "climate",
+    "keys": [
+      "32-철원군",
+      "39-서귀포시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-02",
+    "domain": "climate",
+    "sub": "기온",
+    "level": 2,
+    "q": "산에서 높이 올라갈수록 기온은 대체로 어떻게 되나요?",
+    "choices": [
+      "낮아져요",
+      "높아져요",
+      "그대로예요"
+    ],
+    "answer": 0,
+    "explain": "높이가 100m 오를 때마다 기온이 조금씩 낮아져요.",
+    "layer": "climate",
+    "keys": [
+      "32-평창군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-03",
+    "domain": "climate",
+    "sub": "기온",
+    "level": 2,
+    "q": "바닷가가 내륙보다 기온 변화가 작은 까닭은?",
+    "choices": [
+      "바다는 햇빛을 못 받아서",
+      "바다가 천천히 데워지고 식어서",
+      "바람이 불지 않아서"
+    ],
+    "answer": 1,
+    "explain": "바닷물은 육지보다 천천히 데워지고 식어서 여름은 덜 덥고 겨울은 덜 추워요.",
+    "layer": "climate",
+    "keys": [
+      "21-부산",
+      "37-안동시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-04",
+    "domain": "climate",
+    "sub": "기온",
+    "level": 1,
+    "q": "겨울에도 비교적 따뜻한 곳은?",
+    "choices": [
+      "제주도와 남해안",
+      "강원 산간 지역",
+      "경기도 북부"
+    ],
+    "answer": 0,
+    "explain": "남쪽 바다 가까운 곳은 위도가 낮고 바다 영향을 받아 따뜻해요.",
+    "layer": "climate",
+    "keys": [
+      "39-서귀포시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-05",
+    "domain": "climate",
+    "sub": "기온",
+    "level": 2,
+    "q": "기온 차이가 남북으로 더 크게 나타나는 계절은?",
+    "choices": [
+      "여름",
+      "겨울",
+      "봄"
+    ],
+    "answer": 1,
+    "explain": "여름에는 전국이 비슷하게 덥지만 겨울에는 북쪽이 훨씬 추워요.",
+    "layer": "climate",
+    "keys": [
+      "32-철원군",
+      "39-서귀포시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-06",
+    "domain": "climate",
+    "sub": "강수",
+    "level": 1,
+    "q": "우리나라에서 비가 가장 많이 내리는 계절은?",
+    "choices": [
+      "여름",
+      "겨울",
+      "봄"
+    ],
+    "answer": 0,
+    "explain": "여름에 장마와 태풍으로 비가 많이 내려요.",
+    "layer": "climate",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-07",
+    "domain": "climate",
+    "sub": "강수",
+    "level": 2,
+    "q": "제주도에 비가 많이 내리는 까닭은?",
+    "choices": [
+      "눈이 비로 변해서",
+      "큰 강이 있어서",
+      "남쪽 바다의 습한 바람 때문에"
+    ],
+    "answer": 2,
+    "explain": "여름 남쪽 바다에서 습한 바람이 불고 장마와 태풍도 지나가요.",
+    "layer": "climate",
+    "keys": [
+      "39-제주시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-08",
+    "domain": "climate",
+    "sub": "강수",
+    "level": 1,
+    "q": "우리나라에서 비가 적게 내리는 곳은?",
+    "choices": [
+      "남해안",
+      "대구와 경북 내륙",
+      "제주도"
+    ],
+    "answer": 1,
+    "explain": "대구 같은 영남 내륙은 비가 적게 내리는 곳이에요.",
+    "layer": "climate",
+    "keys": [
+      "22-대구"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-09",
+    "domain": "climate",
+    "sub": "강수",
+    "level": 2,
+    "q": "대구 같은 영남 내륙에 비가 적은 까닭은?",
+    "choices": [
+      "바람이 산을 넘으며 물기가 줄어서",
+      "바다와 아주 가까워서",
+      "남쪽 바람이 잘 불어서"
+    ],
+    "answer": 0,
+    "explain": "습한 바람이 산을 오르며 비를 뿌려 산 너머에는 비가 적게 내려요.",
+    "layer": "climate",
+    "keys": [
+      "22-대구"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-10",
+    "domain": "climate",
+    "sub": "강수",
+    "level": 2,
+    "q": "여름에 몰리는 비를 대비해 만든 시설은?",
+    "choices": [
+      "스키장",
+      "염전",
+      "댐과 저수지"
+    ],
+    "answer": 2,
+    "explain": "여름에 모은 물을 가뭄과 농사철에 쓰려고 댐과 저수지를 만들어요.",
+    "layer": "climate",
+    "keys": [
+      "32-춘천시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-11",
+    "domain": "climate",
+    "sub": "계절과 바람",
+    "level": 1,
+    "q": "여름 계절풍은 어느 쪽에서 불어오나요?",
+    "choices": [
+      "남동쪽 바다",
+      "북서쪽 대륙",
+      "서쪽 사막"
+    ],
+    "answer": 0,
+    "explain": "여름에는 남동쪽 바다에서 덥고 습한 바람이 불어와요.",
+    "layer": "climate",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-12",
+    "domain": "climate",
+    "sub": "계절과 바람",
+    "level": 1,
+    "q": "겨울 계절풍은 어느 쪽에서 불어오나요?",
+    "choices": [
+      "남동쪽 바다",
+      "남쪽 바다",
+      "북서쪽 대륙"
+    ],
+    "answer": 2,
+    "explain": "겨울에는 북서쪽 대륙에서 차고 건조한 바람이 불어와요.",
+    "layer": "climate",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-13",
+    "domain": "climate",
+    "sub": "계절과 바람",
+    "level": 2,
+    "q": "영동에 겨울 눈이 많이 내리는 까닭은?",
+    "choices": [
+      "남쪽 바다가 가까워서",
+      "동해의 습한 바람이 산맥에 막혀서",
+      "큰 강이 있어서"
+    ],
+    "answer": 1,
+    "explain": "동해에서 온 습한 바람이 태백산맥에 부딪혀 눈이 많이 와요.",
+    "layer": "climate",
+    "keys": [
+      "32-강릉시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-14",
+    "domain": "climate",
+    "sub": "계절과 바람",
+    "level": 1,
+    "q": "초여름에 한동안 계속 비가 내리는 때는?",
+    "choices": [
+      "가뭄",
+      "장마",
+      "건기"
+    ],
+    "answer": 1,
+    "explain": "장마철에는 며칠씩 이어서 비가 내려요.",
+    "layer": "climate",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-15",
+    "domain": "climate",
+    "sub": "계절과 바람",
+    "level": 2,
+    "q": "태풍에 대한 설명으로 알맞은 것은?",
+    "choices": [
+      "겨울 북쪽 대륙에서 와요",
+      "봄에만 동해에서 와요",
+      "여름~가을 남쪽 바다에서 와요"
+    ],
+    "answer": 2,
+    "explain": "열대 바다에서 생겨 북쪽으로 올라와 많은 비와 센 바람을 가져와요.",
+    "layer": "climate",
+    "keys": [
+      "39-제주시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-climate-16",
+    "domain": "climate",
+    "sub": "계절과 바람",
+    "level": 1,
+    "q": "봄에 다시 추워지는 날씨를 무엇이라 하나요?",
+    "choices": [
+      "꽃샘추위",
+      "열대야",
+      "장마"
+    ],
+    "answer": 0,
+    "explain": "꽃이 필 무렵에 잠깐 찾아오는 추위를 꽃샘추위라고 해요.",
+    "layer": "climate",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-01",
+    "domain": "pop",
+    "sub": "분포",
+    "level": 1,
+    "q": "대체로 사람이 많이 모여 사는 곳은?",
+    "choices": [
+      "높고 험한 산지",
+      "눈이 많은 고원",
+      "넓은 평야와 바닷가 도시"
+    ],
+    "answer": 2,
+    "explain": "평평하고 교통이 편한 곳에 사람이 많이 살아요.",
+    "layer": "pop",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-02",
+    "domain": "pop",
+    "sub": "분포",
+    "level": 2,
+    "q": "산지가 많은 곳에 인구가 적은 까닭은?",
+    "choices": [
+      "공장이 너무 많아서",
+      "농사와 교통이 불편해서",
+      "바닷물이 들어와서"
+    ],
+    "answer": 1,
+    "explain": "가파른 산지는 농사짓기와 길 내기가 어려워 사람이 적어요.",
+    "layer": "pop",
+    "keys": [
+      "32-정선군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-03",
+    "domain": "pop",
+    "sub": "분포",
+    "level": 1,
+    "q": "다음 도시 중 인구가 가장 많은 곳은?",
+    "choices": [
+      "부산",
+      "대구",
+      "서울"
+    ],
+    "answer": 2,
+    "explain": "서울은 우리나라에서 가장 많은 사람이 사는 도시예요.",
+    "layer": "pop",
+    "keys": [
+      "11-서울"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-04",
+    "domain": "pop",
+    "sub": "분포",
+    "level": 2,
+    "q": "큰 도시가 강과 평야 근처에 생기는 까닭은?",
+    "choices": [
+      "물을 쓰고 오가기 편해서",
+      "산꼭대기가 넓어서",
+      "비가 오지 않아서"
+    ],
+    "answer": 0,
+    "explain": "물을 쓰기 쉽고 땅이 평평해 사람과 물건이 모이기 좋아요.",
+    "layer": "pop",
+    "keys": [
+      "11-서울"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-05",
+    "domain": "pop",
+    "sub": "분포",
+    "level": 1,
+    "q": "인구 밀도가 높다는 말의 뜻은?",
+    "choices": [
+      "나이 든 사람이 많아요",
+      "같은 넓이에 사는 사람이 많아요",
+      "태어난 아기가 많아요"
+    ],
+    "answer": 1,
+    "explain": "인구 밀도는 일정한 넓이에 사는 사람 수를 뜻해요.",
+    "layer": "pop",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-06",
+    "domain": "pop",
+    "sub": "도시와 수도권",
+    "level": 1,
+    "q": "서울, 인천, 경기도를 합쳐 부르는 말은?",
+    "choices": [
+      "영남권",
+      "수도권",
+      "호남권"
+    ],
+    "answer": 1,
+    "explain": "서울을 중심으로 한 이 지역을 수도권이라고 해요.",
+    "layer": "pop",
+    "keys": [
+      "11-서울",
+      "23-인천"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-07",
+    "domain": "pop",
+    "sub": "도시와 수도권",
+    "level": 2,
+    "q": "수도권에 사람이 몰려 생기는 문제는?",
+    "choices": [
+      "학교가 모두 사라져요",
+      "논밭이 늘어나요",
+      "출퇴근 때 길이 많이 막혀요"
+    ],
+    "answer": 2,
+    "explain": "사람이 많이 모이면 교통 혼잡이나 집값 문제가 생겨요.",
+    "layer": "pop",
+    "keys": [
+      "11-서울",
+      "31-수원시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-08",
+    "domain": "pop",
+    "sub": "도시와 수도권",
+    "level": 1,
+    "q": "큰 도시 주변에 새로 계획해 만든 도시는?",
+    "choices": [
+      "신도시",
+      "옛 도읍",
+      "탄광 도시"
+    ],
+    "answer": 0,
+    "explain": "신도시는 사람이 모이는 큰 도시의 부담을 나누려고 만들었어요.",
+    "layer": "pop",
+    "keys": [
+      "31-성남시",
+      "31-고양시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-09",
+    "domain": "pop",
+    "sub": "도시와 수도권",
+    "level": 2,
+    "q": "세종특별자치시를 만든 목적으로 알맞은 것은?",
+    "choices": [
+      "수도권 집중을 줄이려고",
+      "바닷길을 열려고",
+      "탄광을 열려고"
+    ],
+    "answer": 0,
+    "explain": "나라 기능을 나누어 수도권 집중을 줄이고 고르게 발전시키려 했어요.",
+    "layer": "pop",
+    "keys": [
+      "29-세종"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-10",
+    "domain": "pop",
+    "sub": "변화",
+    "level": 2,
+    "q": "촌락에서 도시로 이사한 사람이 늘어난 까닭은?",
+    "choices": [
+      "촌락에 공장이 늘어서",
+      "도시에 일자리와 학교가 많아서",
+      "도시에 논이 많아서"
+    ],
+    "answer": 1,
+    "explain": "일자리와 교육 기회를 찾아 많은 사람이 도시로 옮겨 갔어요.",
+    "layer": "pop",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-11",
+    "domain": "pop",
+    "sub": "변화",
+    "level": 1,
+    "q": "저출산이란 어떤 현상인가요?",
+    "choices": [
+      "이사 가는 사람이 늘어요",
+      "나이 든 사람이 줄어요",
+      "낳는 자녀 수가 평균적으로 적어요"
+    ],
+    "answer": 2,
+    "explain": "저출산은 아기를 낳는 수준이 낮은 거예요. 한 해 조금 늘어도 저출산일 수 있어요.",
+    "layer": "pop",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-pop-12",
+    "domain": "pop",
+    "sub": "변화",
+    "level": 2,
+    "q": "촌락에서 어르신이 차지하는 비율이 높은 까닭은?",
+    "choices": [
+      "젊은 사람이 도시로 가서",
+      "촌락에 아기가 더 많이 태어나서",
+      "촌락에 학교가 늘어서"
+    ],
+    "answer": 0,
+    "explain": "젊은 사람이 도시로 옮겨 가면 남은 주민 중 어르신 비율이 높아져요.",
+    "layer": "pop",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-01",
+    "domain": "ind",
+    "sub": "농업과 어업",
+    "level": 1,
+    "q": "논농사가 발달하기 좋은 곳은?",
+    "choices": [
+      "강 주변 넓은 평야",
+      "가파른 산꼭대기",
+      "바위 많은 해안 절벽"
+    ],
+    "answer": 0,
+    "explain": "평평하고 물을 대기 쉬운 평야에서 벼가 잘 자라요.",
+    "layer": "industry",
+    "keys": [
+      "35-김제시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-02",
+    "domain": "ind",
+    "sub": "농업과 어업",
+    "level": 2,
+    "q": "강원 산간의 높은 곳에서 여름에 배추를 기르는 까닭은?",
+    "choices": [
+      "눈이 쌓여서",
+      "바다가 가까워서",
+      "여름에도 서늘해서"
+    ],
+    "answer": 2,
+    "explain": "높은 지대는 여름에도 서늘해 배추가 잘 자라서 고랭지 농업이 발달해요.",
+    "layer": "industry",
+    "keys": [
+      "32-평창군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-03",
+    "domain": "ind",
+    "sub": "농업과 어업",
+    "level": 1,
+    "q": "남해안 바다에서 많이 하는 양식은?",
+    "choices": [
+      "김과 굴 양식",
+      "인삼 재배",
+      "고랭지 배추"
+    ],
+    "answer": 0,
+    "explain": "잔잔한 남해안에서는 김, 굴, 미역 양식이 활발해요.",
+    "layer": "industry",
+    "keys": [
+      "38-통영시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-04",
+    "domain": "ind",
+    "sub": "농업과 어업",
+    "level": 2,
+    "q": "제주도에서 감귤을 많이 기르는 까닭은?",
+    "choices": [
+      "눈이 아주 많이 와서",
+      "고원이 서늘해서",
+      "겨울에도 따뜻해서"
+    ],
+    "answer": 2,
+    "explain": "겨울에도 따뜻한 남쪽 섬이라 감귤이 잘 자라요.",
+    "layer": "industry",
+    "keys": [
+      "39-서귀포시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-05",
+    "domain": "ind",
+    "sub": "공업 지역",
+    "level": 1,
+    "q": "울산, 포항, 창원 등이 모인 공업 지역은?",
+    "choices": [
+      "강원 산간 공업 지역",
+      "남동 임해 공업 지역",
+      "제주 공업 지역"
+    ],
+    "answer": 1,
+    "explain": "남동쪽 바닷가에는 큰 공장이 모인 임해 공업 지역이 있어요.",
+    "layer": "industry",
+    "keys": [
+      "26-울산",
+      "37-포항시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-06",
+    "domain": "ind",
+    "sub": "공업 지역",
+    "level": 2,
+    "q": "큰 공장이 바닷가에 모인 까닭은?",
+    "choices": [
+      "원료를 들이고 수출하기 쉬워서",
+      "산이 높아서",
+      "농사짓기 좋아서"
+    ],
+    "answer": 0,
+    "explain": "원료를 배로 싣고 제품을 수출하려면 항구 가까이가 편해요.",
+    "layer": "industry",
+    "keys": [
+      "26-울산",
+      "37-포항시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-07",
+    "domain": "ind",
+    "sub": "공업 지역",
+    "level": 2,
+    "q": "수도권에 공장과 회사가 많은 까닭은?",
+    "choices": [
+      "높은 산이 가까워서",
+      "사람이 많고 교통이 편해서",
+      "눈이 많이 와서"
+    ],
+    "answer": 1,
+    "explain": "일할 사람과 물건을 사는 사람이 많고 교통이 편해요.",
+    "layer": "industry",
+    "keys": [
+      "31-수원시",
+      "31-화성시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-08",
+    "domain": "ind",
+    "sub": "공업 지역",
+    "level": 1,
+    "q": "한때 석탄을 많이 캐던 곳은?",
+    "choices": [
+      "태백과 정선",
+      "여수와 광양",
+      "김제와 나주"
+    ],
+    "answer": 0,
+    "explain": "땅속에 석탄이 많아 광업이 발달했어요. 지금은 탄광 대부분이 문을 닫았어요.",
+    "layer": "industry",
+    "keys": [
+      "32-태백시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-09",
+    "domain": "ind",
+    "sub": "공업 지역",
+    "level": 2,
+    "q": "공업이 발달할 때 생길 수 있는 문제는?",
+    "choices": [
+      "땅이 평평해져요",
+      "공기와 물이 더러워질 수 있어요",
+      "비가 사라져요"
+    ],
+    "answer": 1,
+    "explain": "일자리는 늘지만 오염을 막는 노력이 함께 필요해요.",
+    "layer": "industry",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-10",
+    "domain": "ind",
+    "sub": "공업 지역",
+    "level": 1,
+    "q": "서해안에서 철강, 석유화학 공업이 발달한 곳은?",
+    "choices": [
+      "태백과 정선",
+      "안동과 영주",
+      "당진과 서산"
+    ],
+    "answer": 2,
+    "explain": "서해안에는 항구를 낀 당진, 서산 등에 큰 공장이 들어섰어요.",
+    "layer": "industry",
+    "keys": [
+      "34-당진시",
+      "34-서산시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-11",
+    "domain": "ind",
+    "sub": "첨단과 서비스",
+    "level": 1,
+    "q": "반도체 공장이 많이 모인 지역은?",
+    "choices": [
+      "강원 태백",
+      "경기도 남부 일대",
+      "제주 한라산"
+    ],
+    "answer": 1,
+    "explain": "경기 남부에는 반도체 같은 첨단 산업 공장이 많이 모여 있어요.",
+    "layer": "industry",
+    "keys": [
+      "31-화성시",
+      "31-이천시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-12",
+    "domain": "ind",
+    "sub": "첨단과 서비스",
+    "level": 2,
+    "q": "대전에 연구 단지가 만들어진 까닭은?",
+    "choices": [
+      "바닷가에 있어서",
+      "눈이 많이 와서",
+      "나라 가운데라 모이기 쉬워서"
+    ],
+    "answer": 2,
+    "explain": "대전은 길이 만나는 한가운데라 여러 곳에서 모이기 좋아요.",
+    "layer": "industry",
+    "keys": [
+      "25-대전"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-13",
+    "domain": "ind",
+    "sub": "첨단과 서비스",
+    "level": 1,
+    "q": "관광, 상업, 교육 같은 일을 하는 산업은?",
+    "choices": [
+      "서비스업",
+      "농업",
+      "광업"
+    ],
+    "answer": 0,
+    "explain": "물건을 만들지 않고 도움을 주는 일을 하는 산업이 서비스업이에요.",
+    "layer": "industry",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-ind-14",
+    "domain": "ind",
+    "sub": "첨단과 서비스",
+    "level": 2,
+    "q": "제주도에 관광객이 많은 까닭은?",
+    "choices": [
+      "탄광이 많아서",
+      "한라산, 바다 같은 경관 덕분에",
+      "큰 공장이 많아서"
+    ],
+    "answer": 1,
+    "explain": "화산 지형과 바다, 따뜻한 날씨 덕에 찾는 사람이 많아요.",
+    "layer": "industry",
+    "keys": [
+      "39-제주시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-01",
+    "domain": "trans",
+    "sub": "옛 교통",
+    "level": 1,
+    "q": "옛날 배를 타고 강을 건너던 곳은?",
+    "choices": [
+      "봉수대",
+      "나루",
+      "터널"
+    ],
+    "answer": 1,
+    "explain": "나루는 배가 사람과 짐을 실어 강을 건너게 해 주던 곳이에요.",
+    "layer": "transport",
+    "keys": [
+      "31-여주시"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-02",
+    "domain": "trans",
+    "sub": "옛 교통",
+    "level": 1,
+    "q": "말을 갈아타고 쉬어 가던 옛 시설은?",
+    "choices": [
+      "역참",
+      "나루",
+      "봉수대"
+    ],
+    "answer": 0,
+    "explain": "역참은 나라 소식을 전하는 사람과 말이 쉬어 가던 곳이에요.",
+    "layer": "transport",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-03",
+    "domain": "trans",
+    "sub": "옛 교통",
+    "level": 2,
+    "q": "봉수대를 높은 산에 세운 까닭은?",
+    "choices": [
+      "눈을 피하려고",
+      "농사짓기 좋아서",
+      "불과 연기가 멀리서도 보여서"
+    ],
+    "answer": 2,
+    "explain": "높은 산에서 불과 연기를 피워 먼 곳까지 급한 소식을 알렸어요.",
+    "layer": "transport",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-04",
+    "domain": "trans",
+    "sub": "철도와 도로",
+    "level": 1,
+    "q": "서울역과 부산역을 잇는 대표 철도 노선은?",
+    "choices": [
+      "경부선",
+      "호남선",
+      "영동선"
+    ],
+    "answer": 0,
+    "explain": "경부선은 서울과 부산을 잇는 철도예요.",
+    "layer": "transport",
+    "keys": [
+      "11-서울",
+      "21-부산"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-05",
+    "domain": "trans",
+    "sub": "철도와 도로",
+    "level": 1,
+    "q": "경부고속도로가 지나는 도시를 바르게 짝지은 것은?",
+    "choices": [
+      "서울, 춘천, 강릉, 속초",
+      "서울, 대전, 대구, 부산",
+      "서울, 전주, 광주, 목포"
+    ],
+    "answer": 1,
+    "explain": "경부고속도로는 서울에서 대전, 대구를 거쳐 부산까지 가요.",
+    "layer": "transport",
+    "keys": [
+      "25-대전",
+      "22-대구"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-06",
+    "domain": "trans",
+    "sub": "철도와 도로",
+    "level": 2,
+    "q": "산이 많은 곳에 터널을 만드는 까닭은?",
+    "choices": [
+      "비를 막으려고",
+      "물을 모으려고",
+      "산을 넘지 않고 곧게 가려고"
+    ],
+    "answer": 2,
+    "explain": "산을 뚫으면 돌아가지 않고 빨리 갈 수 있어요.",
+    "layer": "transport",
+    "keys": [
+      "32-인제군"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-07",
+    "domain": "trans",
+    "sub": "철도와 도로",
+    "level": 2,
+    "q": "대전이 교통의 중심이 된 까닭은?",
+    "choices": [
+      "바닷가에 있어서",
+      "나라 가운데라 길이 만나서",
+      "산꼭대기라서"
+    ],
+    "answer": 1,
+    "explain": "철도와 도로가 여러 방향에서 만나는 곳이라 교통의 중심이에요.",
+    "layer": "transport",
+    "keys": [
+      "25-대전"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-08",
+    "domain": "trans",
+    "sub": "철도와 도로",
+    "level": 1,
+    "q": "아주 빠르게 달리는 고속 철도의 이름은?",
+    "choices": [
+      "KTX",
+      "무궁화호",
+      "경전철"
+    ],
+    "answer": 0,
+    "explain": "KTX(고속 철도)는 시속 300km 가까이 달려 먼 도시를 빠르게 이어 줘요.",
+    "layer": "transport",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-09",
+    "domain": "trans",
+    "sub": "항구·공항·생활권",
+    "level": 1,
+    "q": "대표 국제공항이 있는 도시는?",
+    "choices": [
+      "안동",
+      "영월",
+      "인천"
+    ],
+    "answer": 2,
+    "explain": "인천국제공항은 세계 여러 나라와 하늘길로 이어져요.",
+    "layer": "transport",
+    "keys": [
+      "23-인천"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-10",
+    "domain": "trans",
+    "sub": "항구·공항·생활권",
+    "level": 2,
+    "q": "부산항이 큰 무역항이 된 까닭은?",
+    "choices": [
+      "산 위에 있어서",
+      "강원과 가까워서",
+      "큰 배가 들어오고 바닷길이 만나서"
+    ],
+    "answer": 2,
+    "explain": "부산은 큰 배가 드나들 수 있고 바닷길이 만나는 곳이에요.",
+    "layer": "transport",
+    "keys": [
+      "21-부산"
+    ],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-11",
+    "domain": "trans",
+    "sub": "항구·공항·생활권",
+    "level": 2,
+    "q": "일일 생활권이 넓어진 까닭은?",
+    "choices": [
+      "나라 땅이 넓어져서",
+      "교통이 발달해 이동 시간이 줄어서",
+      "사람 수가 줄어서"
+    ],
+    "answer": 1,
+    "explain": "빠른 길이 늘어 하루 안에 다녀올 수 있는 곳이 많아졌어요.",
+    "layer": "transport",
+    "keys": [],
+    "check": false
+  },
+  {
+    "id": "CQ-trans-12",
+    "domain": "trans",
+    "sub": "항구·공항·생활권",
+    "level": 1,
+    "q": "제주도와 육지 사이를 가장 빠르게 오가는 교통수단은?",
+    "choices": [
+      "비행기",
+      "기차",
+      "배"
+    ],
+    "answer": 0,
+    "explain": "바다 건너 섬이라 하늘길이 가장 빨라요.",
+    "layer": "transport",
+    "keys": [
+      "39-제주시"
+    ],
+    "check": false
+  }
+]

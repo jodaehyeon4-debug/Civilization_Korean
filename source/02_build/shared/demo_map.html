@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지도 시험 — mapview 데모</title>
+<style>
+  :root { --fg:#251e18; --bg:#f2ece0; --line:#251e18; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.35 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  body.dark { --fg:#eae4d7; --bg:#1a1612; --line:#534c44; }
+  #map { position:fixed; inset:0; }
+  #panel { position:fixed; left:0; right:0; bottom:0; max-height:42vh; overflow:auto; background:var(--bg); border-top:2px solid var(--line); padding:6px 8px; z-index:5; }
+  #panel h2 { font-size:13px; margin:6px 0 2px; font-weight:600; }
+  #panel button { font:inherit; font-size:14px; min-height:32px; margin:2px; padding:2px 8px; border:1px solid var(--line); border-radius:2px; background:transparent; color:var(--fg); cursor:pointer; }
+  #panel button[aria-pressed="true"] { background:var(--fg); color:var(--bg); }
+  #out { font-variant-numeric: tabular-nums; white-space:pre-wrap; font-size:13px; margin-top:4px; }
+  body.noui #panel { display:none; }
+  @media (min-width: 900px) { #panel { left:auto; top:0; width:300px; max-height:none; border-top:0; border-left:2px solid var(--line); } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h2>모양</h2>
+  <div id="g-theme"></div><div id="g-quality"></div><div id="g-mode"></div>
+  <h2>장면</h2><div id="g-scn"></div>
+  <h2>레이어</h2><div id="g-layer"></div>
+  <h2>시험</h2><div id="g-test"></div>
+  <h2>카메라</h2><div id="g-cam"></div>
+  <div id="out" aria-live="polite"></div>
+</div>
+<script src="../../../../ref/three/three.js/build/three.min.js" onerror="window.__noThree=true"></script>
+<script src="demo_data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/hexmath.js"></script>
+<script src="js/mapdata.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/labels.js"></script>
+<script src="js/render3d.js"></script>
+<script src="js/render2d.js"></script>
+<script src="js/mapview.js"></script>
+<script>
+(function () {
+  "use strict";
+  var q = K.query;
+  if (q.has("noui")) document.body.classList.add("noui");
+  var MD = K.require("mapdata");
+  var map = MD.load({ pack: DEMO_DATA.pack, graph: DEMO_DATA.graph });
+  var MV = K.require("mapview");
+  var HM = K.require("hexmath");
+  var R = K.require("rng");
+  var U = map.units.length;
+  var id = function (k) { return map.unitByKey[k]; };
+
+  var state = {
+    theme: q.get("theme") || "app1",
+    quality: q.get("q") || "full",
+    mode: q.get("mode") || "auto",
+    scn: q.get("scn") || null,
+    layer: null,
+  };
+  if (state.theme === "app2") document.body.classList.add("dark");
+
+  // 임시 popClass(데모): 특별·광역시 5, 서울 6, 시 3, 군 1, 큰 시 4
+  var BIG = ["31-수원시", "31-고양시", "31-용인시", "31-성남시", "31-화성시", "33-청주시", "34-천안시", "35-전주시", "38-창원시", "37-포항시", "38-김해시", "31-부천시", "31-남양주시", "31-안산시", "31-안양시", "39-제주시", "31-평택시", "31-시흥시", "31-파주시", "31-의정부시", "31-김포시", "36-순천시", "37-구미시"];
+  var pop = map.units.map(function (u) {
+    if (u.key === "11-서울") return 6;
+    if (!/[시군]$/.test(u.name)) return 5;
+    if (BIG.indexOf(u.key) >= 0) return 4;
+    return /시$/.test(u.name) ? 3 : 1;
+  });
+
+  var info = MV.init(document.getElementById("map"), { quality: state.quality, mode: state.mode, theme: state.theme, pop: pop });
+  if (q.has("noui")) document.getElementById("map").style.inset = "0";
+
+  function unitLabels(filter) {
+    var list = [];
+    for (var u = 0; u < U; u++) {
+      if (filter && !filter(u)) continue;
+      list.push({ id: "u" + u, unitId: u, text: map.units[u].name.replace(/(특별|광역)?시$|군$/, function (m) { return m === "군" || m === "시" ? m : ""; }), priority: pop[u] * 100 + map.units[u].tiles, minZoom: pop[u] >= 4 ? 0 : pop[u] >= 3 ? 0.3 : 0.45 });
+    }
+    return list;
+  }
+  function shortName(u) {
+    var n = map.units[u].name;
+    return n;
+  }
+
+  /* ---------- 장면 ---------- */
+  function clearAll() {
+    MV.resetStyles();
+    MV.setMarkers([]);
+    MV.highlight(null);
+    MV.setLines([]);
+    MV.labels([]);
+  }
+
+  var SCN = {
+    plain: function () {
+      clearAll();
+      MV.labels(unitLabels());
+    },
+    // 앱1: 답사한 고을 채색 + 낙관, 이웃 옅은 밑칠, 나머지 한지 밑그림
+    app1: function () {
+      clearAll();
+      var visited = ["11-서울", "31-고양시", "31-하남시", "31-성남시", "31-과천시", "31-수원시", "32-춘천시", "32-강릉시", "32-평창군", "21-부산", "38-김해시"].map(id);
+      var vs = new Set(visited);
+      var nb = new Set();
+      visited.forEach(function (u) { map.neighbors(u).forEach(function (j) { if (!vs.has(j)) nb.add(j); }); });
+      var st = {};
+      for (var u = 0; u < U; u++) st[u] = { fog: vs.has(u) ? "clear" : nb.has(u) ? "seen" : "hidden", paint: vs.has(u) ? 1 : nb.has(u) ? 1 : 0 };
+      MV.setUnitStyles(st);
+      var mk = visited.map(function (u) { return { id: "seal" + u, kind: "seal", unitId: u, stamp: false }; });
+      mk.push({ id: "home", kind: "castle", unitId: id("11-서울") });
+      MV.setMarkers(mk);
+      MV.labels(unitLabels(function (u) { return vs.has(u) || nb.has(u); }).map(function (l) {
+        if (nb.has(l.unitId)) { l.priority -= 1000; }
+        return l;
+      }).concat(Array.from(nb).map(function (u) {
+        var cost = (map.graph.terr[u].m + map.graph.terr[u].M) >= 0.5 ? 2 : 1;
+        return { id: "c" + u, unitId: u, text: String(cost), kind: "cost", priority: -2000, minZoom: 0.45, dy: 12 };
+      })));
+      MV.setHome(id("11-서울"));
+    },
+    // 앱2: 네 세력 영토 + 국경 리본 + 깃발·성곽·장기알
+    app2: function (withFog) {
+      clearAll();
+      var F = [["hyeonmu", "11-서울"], ["cheongryong", "32-강릉시"], ["baekho", "24-광주"], ["jujak", "21-부산"]];
+      var owner = new Int8Array(U).fill(-1);
+      F.forEach(function (f, k) {
+        var r = map.bfs(id(f[1]), { max: 2 });
+        for (var u = 0; u < U; u++) if (r.dist[u] >= 0 && owner[u] < 0 && r.dist[u] <= (k === 0 ? 2 : 1)) owner[u] = k;
+      });
+      var st = {};
+      for (var u = 0; u < U; u++) st[u] = { border: owner[u] >= 0 ? F[owner[u]][0] : null };
+      if (withFog) {
+        var mine = []; for (u = 0; u < U; u++) if (owner[u] === 0) mine.push(u);
+        var r2 = map.bfs(mine, { max: 3 });
+        for (u = 0; u < U; u++) st[u].fog = r2.dist[u] < 0 ? "hidden" : r2.dist[u] <= 1 ? "clear" : "seen";
+      }
+      MV.setUnitStyles(st);
+      var mk = [];
+      F.forEach(function (f, k) {
+        var u = id(f[1]);
+        mk.push({ id: "c" + k, kind: "castle", unitId: u });
+        mk.push({ id: "f" + k, kind: "flag", unitId: u, faction: f[0] });
+      });
+      mk.push({ id: "p1", kind: "piece", unitId: id("31-수원시"), faction: "hyeonmu", glyph: "infantry", hp: 10 });
+      mk.push({ id: "p2", kind: "piece", unitId: id("31-용인시"), faction: "hyeonmu", glyph: "cavalry", hp: 6, lift: 0.1 });
+      mk.push({ id: "p3", kind: "piece", unitId: id("32-원주시"), faction: "cheongryong", glyph: "archer", hp: 8 });
+      mk.push({ id: "p4", kind: "piece", unitId: id("38-김해시"), faction: "jujak", glyph: "siege", hp: 4 });
+      mk.push({ id: "p5", kind: "piece", unitId: id("36-나주시"), faction: "baekho", glyph: "infantry", hp: 9 });
+      mk.push({ id: "s1", kind: "swords", unitId: id("33-충주시") });
+      MV.setMarkers(mk);
+      var seals = { hyeonmu: "hex", cheongryong: "circle", baekho: "square", jujak: "diamond" };
+      MV.labels(unitLabels().map(function (l) {
+        var o = owner[l.unitId];
+        if (o >= 0) { l.seal = seals[F[o][0]]; l.sealColor = MV.tok(F[o][0]); l.priority += 500; }
+        return l;
+      }));
+      MV.highlight([id("31-용인시")], "select");
+      MV.highlight(map.neighbors(id("31-용인시")).filter(function (u) { return owner[u] !== 0 || true; }).filter(function (u) { return u !== id("33-충주시"); }), "move");
+      MV.highlight([id("33-충주시")], "attack");
+      MV.setLines([{ id: "t1", units: [id("11-서울"), id("31-평택시"), id("34-당진시")], color: "trade", width: 0.12, dash: true }]);
+      MV.setHome(id("11-서울"));
+    },
+    app2fog: function () { SCN.app2(true); },
+  };
+
+  /* ---------- 레이어 ---------- */
+  function riverLines() {
+    return DEMO_DATA.rivers.rivers.map(function (r, k) { return { id: "r" + k, pts: r.pts, color: "river", width: 0.35 }; });
+  }
+  var LAYERS = {
+    terrain: function () {
+      return {
+        heightScale: 1.6,
+        tile: function (c) { var t = map.cells.terrain[c]; return t >= 4 && t <= 5 ? { color: "ink", mix: 0.12 } : null; },
+        marks: [{ id: "tb", kind: "pin", lonlat: [128.7, 37.6], label: "태 백 산 맥", color: "ink" }],
+      };
+    },
+    rivers: function () {
+      return {
+        lines: riverLines(),
+        marks: [
+          { id: "gp", kind: "badge", unitId: id("35-김제시"), glyph: "rice", color: "ochre", label: "김 제 · 만 경 평 야" },
+          { id: "np", kind: "badge", unitId: id("36-나주시"), glyph: "rice", color: "ochre", label: "나 주 평 야" },
+          { id: "kp", kind: "badge", unitId: id("31-김포시"), glyph: "rice", color: "ochre", label: "김 포 평 야" },
+        ],
+      };
+    },
+    climate: function () {
+      var g = map.graph;
+      return {
+        unit: function (u) {
+          var lat = g.latlon[u][0];
+          var T = 12.5 + 0.9 * (37.57 - lat) - 0.0065 * g.elevMean[u] + (g.seas[u].indexOf("동") >= 0 ? 0.6 : 0);
+          var steps = ["cool2", "cool1", "warm1", "warm2", "warm3"];
+          var k = T < 10 ? 0 : T < 11.5 ? 1 : T < 13 ? 2 : T < 14.5 ? 3 : 4;
+          return { color: steps[k], mix: 0.7 };
+        },
+        snow: true,
+      };
+    },
+    population: function () {
+      return {
+        houses: function (u) { return { n: [0, 1, 2, 4, 6, 8, 8][pop[u]], scale: 0.8 + pop[u] * 0.1 }; },
+        unit: function (u) { return pop[u] >= 5 ? { color: "accent", mix: 0.25 } : pop[u] >= 4 ? { color: "accent", mix: 0.14 } : null; },
+      };
+    },
+    transport: function () {
+      var gb = ["11-서울", "31-광명시", "34-아산시", "33-청주시", "25-대전", "37-김천시", "22-대구", "37-경주시", "26-울주군", "21-부산"].map(id);
+      var hn = ["33-청주시", "34-공주시", "35-익산시", "35-정읍시", "24-광주", "36-목포시"].map(id);
+      var gn = ["11-서울", "32-원주시", "32-평창군", "32-강릉시"].map(id);
+      return {
+        lines: [
+          { id: "k1", units: gb, color: "ktx", width: 0.16 },
+          { id: "k2", units: hn, color: "ktx", width: 0.16 },
+          { id: "k3", units: gn, color: "ktx", width: 0.16, dash: true },
+        ],
+        marks: [
+          { id: "a1", kind: "badge", unitId: id("23-인천"), glyph: "airport", color: "paper", label: "인천국제공항" },
+          { id: "a2", kind: "badge", unitId: id("39-제주시"), glyph: "airport", color: "paper" },
+          { id: "h1", kind: "badge", unitId: id("21-부산"), glyph: "port", color: "paper" },
+        ],
+      };
+    },
+  };
+
+  /* ---------- 버튼 ---------- */
+  function group(elId, items, cur, fn) {
+    var box = document.getElementById(elId);
+    box.innerHTML = "";
+    items.forEach(function (it) {
+      var b = K.el("button", { type: "button", "aria-pressed": String(cur === it[0]), onclick: function () {
+        K.$$("button", box).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        fn(it[0]);
+      } }, it[1]);
+      box.appendChild(b);
+    });
+  }
+  group("g-theme", [["app1", "앱1 한지"], ["app2", "앱2 먹판"]], state.theme, function (t) {
+    state.theme = t; document.body.classList.toggle("dark", t === "app2"); MV.setTheme(t); report();
+  });
+  group("g-quality", [["full", "보통"], ["lite", "가벼운"]], state.quality, function (v) { state.quality = v; MV.setQuality(v); report(); });
+  group("g-mode", [["3d", "3D"], ["2d", "2D"]], info.mode, function (v) { MV.setMode(v); report(); });
+  group("g-scn", [["plain", "기본"], ["app1", "앱1 답사"], ["app2", "앱2 세력"], ["app2fog", "앱2 안개"]], state.scn, function (v) { SCN[v](); report(); });
+  group("g-layer", [[null, "끔"], ["terrain", "지형"], ["rivers", "하천·평야"], ["climate", "기후"], ["population", "인구"], ["transport", "교통"]], null, function (v) {
+    MV.setLayer(v, v ? LAYERS[v]() : null); report();
+  });
+  var testBox = document.getElementById("g-test");
+  [
+    ["채색 연출", function () {
+      var cands = []; for (var u = 0; u < U; u++) if (MV.getUnitStyle(u).fog !== "clear" || MV.getUnitStyle(u).paint < 1) cands.push(u);
+      var u2 = cands.length ? cands[Math.floor(Math.random() * cands.length)] : id("37-안동시");
+      MV.setUnitStyle(u2, { fog: "clear", paint: 0 });
+      MV.focus(u2, { zoom: 0.62 }).then(function () {
+        return MV.paintSweep(u2);
+      }).then(function () {
+        var cur = (window.__marks || []);
+        cur.push({ id: "seal" + u2 + "x", kind: "seal", unitId: u2 });
+        window.__marks = cur;
+        MV.setMarkers(currentMarkers().concat([{ id: "sealnew" + u2, kind: "seal", unitId: u2 }]));
+      });
+    }],
+    ["장기알 이동", function () {
+      var ms = currentMarkers();
+      var p = ms.filter(function (m) { return m.kind === "piece"; })[0];
+      if (!p) return;
+      var nb = map.neighbors(p.unitId);
+      p.unitId = nb[Math.floor(Math.random() * nb.length)];
+      MV.setMarkers(ms);
+    }],
+    ["강조 지우기", function () { MV.highlight(null); }],
+    ["무늬 시험", function () {
+      var pats = ["wave", "hatch", "hex", "stripe", "zigzag", "dots", "cross"];
+      ["31-수원시", "31-용인시", "31-화성시", "31-이천시", "31-안성시", "31-평택시", "31-여주시"].forEach(function (k, i) {
+        MV.setUnitStyle(id(k), { pattern: pats[i], patStrength: 0.45, patColor: "ink" });
+      });
+      MV.focus(id("31-용인시"), { zoom: 0.65 });
+    }],
+    ["성능 재기", function () { MV.renderer().bench(2000).then(function (s) { window.__bench = s; report(s); }); }],
+  ].forEach(function (t) { testBox.appendChild(K.el("button", { type: "button", onclick: t[1] }, t[0])); });
+  var mkCache = [];
+  function currentMarkers() { return mkCache.map(function (m) { var o = {}; for (var k in m) o[k] = m[k]; return o; }); }
+  var _set = MV.setMarkers;
+  MV.setMarkers = function (l) { mkCache = (l || []).slice(); return _set(l); };
+
+  var camBox = document.getElementById("g-cam");
+  [["all", "전국"], ["home", "내 위치"], ["metro", "수도권"], ["southeast", "남동"], ["jeju", "제주"], ["ulleung", "울릉"]].forEach(function (p) {
+    camBox.appendChild(K.el("button", { type: "button", onclick: function () { MV.setCameraPreset(p[0]); } }, p[1]));
+  });
+  camBox.appendChild(K.el("button", { type: "button", onclick: function () { MV.focus(id("21-부산"), { zoom: 0.75 }); } }, "부산으로"));
+
+  var out = document.getElementById("out");
+  function report(extra) {
+    var s = MV.stats();
+    out.textContent = "모드 " + s.mode + " · 품질 " + s.quality + (s.calls !== undefined ? " · draw " + s.calls + " · 삼각형 " + s.triangles : "") + (extra && extra.fps ? " · " + extra.fps + "fps" : "");
+  }
+  MV.onPick(function (u, c) {
+    if (u === null) { out.textContent = "바다 칸 " + c; MV.highlight([], "select"); return; }
+    MV.highlight([u], "select");
+    out.textContent = map.units[u].name + " (" + map.units[u].sido + ") · 칸 " + c;
+  });
+
+  if (state.scn && SCN[state.scn]) SCN[state.scn]();
+  else MV.labels(unitLabels());
+  if (q.get("layer") && LAYERS[q.get("layer")]) MV.setLayer(q.get("layer"), LAYERS[q.get("layer")]());
+  if (q.get("cam")) MV.setCameraPreset(q.get("cam"), 0);
+  if (q.get("focus")) MV.setView({ x: undefined }, 0), MV.focus(id(decodeURIComponent(q.get("focus"))), { zoom: q.has("zoom") ? +q.get("zoom") : 0.6, ms: 0 });
+  if (q.has("zoom") && !q.get("focus")) MV.setView({ zoom: +q.get("zoom") }, 0);
+  if (q.has("tilt")) MV.setView({ tilt: +q.get("tilt") }, 0);
+  report();
+  window.demo = { MV: MV, map: map, SCN: SCN, LAYERS: LAYERS, report: report, id: id, ready: true };
+})();
+</script>
+</body>
+</html>

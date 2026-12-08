@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko" data-app="app1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공통 구성 요소 견본 (S4·S5·S6)</title>
+<!-- 견본 페이지: 빌드 없이 shared/ 의 core·rng·store·icons·ui·quiz·citysheet·audio 를 그대로 불러 모든 구성 요소·상태·아이콘을 한 화면에 보여 준다.
+     ?app=app2 (어두운 테마)  &scale=1.15|1.3 (글자 크게)  &only=icons|buttons|... (한 묶음만) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+  /* 견본 페이지 자체의 배치만. 구성 요소 모양은 components.css 몫 */
+  .demo { max-width: 1240px; margin: 0 auto; padding: var(--sp-4) var(--sp-4) var(--sp-7); }
+  .demo > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); padding-bottom: var(--sp-4); border-bottom: 2px solid var(--line); }
+  .demo > header h1 { font-size: var(--fs-h2); }
+  .demo > header .grow { flex: 1 1 260px; }
+  .demo section.blk { padding: var(--sp-6) 0 var(--sp-4); border-bottom: 1px solid var(--border-soft); }
+  .demo section.blk > h2 { font-size: var(--fs-h3); margin-bottom: var(--sp-1); }
+  .demo section.blk > .lead { color: var(--muted); margin-bottom: var(--sp-4); max-width: 60em; font-size: var(--fs-body); }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-3) var(--sp-4); }
+  .col { display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+  .cap { font-size: var(--fs-cap); color: var(--muted); font-family: var(--font-ui); }
+  .matrix { display: grid; grid-template-columns: 92px repeat(6, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-3); align-items: start; font-family: var(--font-ui); }
+  .matrix > .h { font-size: var(--fs-cap); color: var(--muted); }
+  .matrix > .rowh { font-size: var(--fs-cap); font-weight: 600; padding-top: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--sp-5); align-items: start; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); border-top: 1px solid var(--border-soft); border-left: 1px solid var(--border-soft); }
+  .icons > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 8px; border-right: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); font-family: var(--font-ui); font-size: var(--fs-cap); color: var(--muted); text-align: center; }
+  .icons .sz { display: flex; gap: 10px; align-items: center; color: var(--fg); }
+  .stage { position: relative; overflow: hidden; border: 1px solid var(--border); background: var(--sunken); flex: none; }
+  .stage > .maplabel { position: absolute; left: 12px; top: 10px; font-size: var(--fs-cap); color: var(--muted); font-family: var(--font-ui); }
+  .stage.phone { width: 390px; height: 640px; }
+  .stage.wide { width: 1100px; max-width: 100%; height: 520px; }
+  .stage .hudbar { position: absolute; left: 0; right: 0; top: 0; height: var(--hud-top); background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); font-family: var(--font-ui); font-size: var(--fs-body); }
+  .stage .hudbar b { font-weight: 600; }
+  .quizbox { max-width: 520px; border: var(--line-w) solid var(--line); border-radius: var(--r-2); padding: var(--sp-4); background-color: var(--sheet-bg); background-image: var(--paper-tex); }
+  :root[data-app="app2"] .quizbox { border-color: var(--border); }
+  .panel { border: var(--line-w) solid var(--line); border-radius: var(--r-2); padding: var(--sp-4); background-color: var(--sheet-bg); background-image: var(--paper-tex); }
+  :root[data-app="app2"] .panel { border-color: var(--border); }
+  .demo-hover.k-btn--primary { --_bg: var(--accent-hover); }
+  .demo-hover:not(.k-btn--primary) { --_bg: var(--hover-bg); }
+  .demo-press { transform: translateY(1px); }
+  .demo-press.k-btn--primary { --_bg: var(--accent-press); }
+  .demo-press:not(.k-btn--primary) { --_bg: var(--pressed-bg); }
+  .demo-focus { box-shadow: var(--focus); }
+  .k-btn--quiet.demo-hover, .k-btn--quiet.demo-press { --_bg: transparent; text-decoration-color: currentColor; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--border-soft); }
+  .swatches > div { width: 108px; padding: 8px; font-family: var(--font-ui); font-size: var(--fs-cap); }
+  .swatches i { display: block; height: 36px; border: 1px solid var(--border-soft); margin-bottom: 6px; }
+  .sealrow { display: flex; flex-wrap: wrap; gap: var(--sp-5); align-items: flex-end; }
+  .sealrow > div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: var(--fs-cap); }
+  .gray { filter: grayscale(1); }
+  .n { font-variant-numeric: tabular-nums; }
+  .scrollx { overflow-x: auto; padding-bottom: var(--sp-2); }
+  .scrollx > .matrix { min-width: 820px; }
+  .stage.phone { max-width: 100%; }
+  @media (max-width: 700px) {
+    .stage.wide { height: 460px; }
+    .demo { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+  }
+</style>
+</head>
+<body>
+<div class="demo" id="demo">
+  <header>
+    <h1 class="grow">공통 구성 요소 견본</h1>
+    <div class="row" id="ctl"></div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/store.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/citysheet.js"></script>
+<script src="js/audio.js"></script>
+<script src="demo_ui_data.js"></script>
+<script>
+(function () {
+  "use strict";
+  const q = new URLSearchParams(location.search);
+  const app = q.get("app") === "app2" ? "app2" : "app1";
+  const only = q.get("only");
+  const ui = K.require("ui"), I = K.require("icons"), quiz = K.require("quiz"), cs = K.require("citysheet"), audio = K.require("audio");
+  const el = K.el;
+  ui.setApp(app);
+  ui.setTextScale(parseFloat(q.get("scale")) || 1);
+  audio.setTheme(app);
+  ui.init();
+  const D = window.DEMO_UI;
+  const main = document.getElementById("main");
+  const want = (n) => !only || only.split(",").includes(n);
+  function block(id, title, lead) {
+    const s = el("section", { class: "blk", id }, el("h2", { text: title }), lead ? el("p", { class: "lead", text: lead }) : null);
+    main.appendChild(s);
+    return s;
+  }
+
+  /* ---------- 머리 조작 ---------- */
+  const ctl = document.getElementById("ctl");
+  const link = (label, href, on) => el("a", { class: "k-btn " + (on ? "k-btn--primary" : "k-btn--secondary"), href, "aria-current": on ? "page" : null, style: "text-decoration:none" }, label);
+  ctl.append(
+    link("앱1 한지", "?app=app1", app === "app1"),
+    link("앱2 먹판", "?app=app2", app === "app2"),
+    ui.btn({ label: "글자 ×1.15", onClick: () => ui.setTextScale(1.15) }),
+    ui.btn({ label: "글자 ×1.3", onClick: () => ui.setTextScale(1.3) }),
+    ui.btn({ label: "글자 기본", kind: "quiet", onClick: () => ui.setTextScale(1) })
+  );
+
+  /* ---------- 1. 버튼 ---------- */
+  if (want("buttons")) {
+    const s = block("buttons", "버튼 — 중요도 순위(의미로 칠하지 않음)", "한 화면에 기본 버튼은 하나. hover·누름·초점 칸은 고정해서 보여 주고(점선 아님), 나머지는 실제 동작과 같은 CSS예요.");
+    const m = el("div", { class: "matrix" });
+    const heads = ["", "기본", "hover", "누름", "초점", "비활성", "불러오는 중"];
+    heads.forEach((h) => m.appendChild(el("div", { class: "h", text: h })));
+    const kinds = [["기본", "primary", "답사하기", "map"], ["보조", "secondary", "하루 마치기", null], ["조용한", "quiet", "이야기 읽기", null]];
+    for (const [name, kind, label] of kinds) {
+      m.appendChild(el("div", { class: "rowh", text: name }));
+      m.appendChild(ui.btn({ kind, label }));
+      m.appendChild(ui.btn({ kind, label, class: "demo-hover" }));
+      m.appendChild(ui.btn({ kind, label, class: "demo-press" }));
+      m.appendChild(ui.btn({ kind, label, class: "demo-focus" }));
+      m.appendChild(ui.action({ kind, label, disabled: true, reason: "필요: 발걸음 1" }));
+      m.appendChild(ui.btn({ kind, label, loading: true }));
+    }
+    m.appendChild(el("div", { class: "rowh", text: "아이콘 44px" }));
+    m.appendChild(ui.btn({ kind: "icon", icon: "settings", label: "설정" }));
+    m.appendChild(ui.btn({ kind: "icon", icon: "settings", label: "설정", class: "demo-hover" }));
+    m.appendChild(ui.btn({ kind: "icon", icon: "settings", label: "설정", class: "demo-press" }));
+    m.appendChild(ui.btn({ kind: "icon", icon: "settings", label: "설정", class: "demo-focus" }));
+    m.appendChild(ui.btn({ kind: "icon", icon: "settings", label: "설정", disabled: true }));
+    m.appendChild(ui.btn({ kind: "icon", icon: "sound-on", label: "소리", pressed: true }));
+    s.appendChild(el("div", { class: "scrollx" }, m));
+    s.appendChild(el("p", { class: "cap", text: "맨 아래 줄 마지막 칸 = 선택됨(aria-pressed): 막대가 아니라 면 채움." }));
+    const r = el("div", { class: "row" });
+    r.style.marginTop = "var(--sp-4)";
+    r.append(
+      ui.btn({ kind: "primary", label: "답사하기", icon: "next" }),
+      ui.btn({ kind: "secondary", label: "수첩 열기", icon: "notebook" }),
+      ui.btn({ kind: "quiet", label: "자세히 보기", icon: "chevron-down" })
+    );
+    s.appendChild(r);
+  }
+
+  /* ---------- 2. 인장 ---------- */
+  if (want("seals")) {
+    const s = block("seals", "인장 · 낙관", "세력은 색 + 인장 모양 + 무늬 셋 중 둘 이상으로 구분해요(아래 줄은 흑백으로 봐도 구분되는지 확인용). 앱1의 내 것 표시는 주홍 낙관.");
+    const mk = (cls) => {
+      const row = el("div", { class: "sealrow " + (cls || "") });
+      for (const f of Object.values(ui.FACTIONS)) {
+        const d = el("div"); d.innerHTML = ui.seal(f.id, 64);
+        d.appendChild(el("span", { text: f.name + " · " + f.shape + " · " + f.pattern }));
+        row.appendChild(d);
+      }
+      return row;
+    };
+    s.appendChild(mk());
+    const g = mk("gray"); g.style.marginTop = "var(--sp-4)"; s.appendChild(g);
+    s.appendChild(el("p", { class: "cap", text: "위 줄은 흑백" }));
+    const row = el("div", { class: "sealrow" });
+    row.style.marginTop = "var(--sp-5)";
+    const st = (html, t) => { const d = el("div"); d.innerHTML = html; d.appendChild(el("span", { text: t })); return d; };
+    row.append(st(ui.stamp({ size: 48, label: "도장 찍은 고을" }), "낙관(찍음)"), st(ui.stamp({ size: 48, empty: true }), "답사 전"));
+    for (const [state, p, t] of [["ready", 0, "턴 종료"], ["waiting", 0, "다른 차례"], ["busy", 5, "AI 처리 중"]]) {
+      const d = el("div");
+      d.appendChild(ui.sealButton({ faction: "jujak", state, progress: p }));
+      d.appendChild(el("span", { text: "인장 버튼 · " + t }));
+      row.appendChild(d);
+    }
+    for (const f of ["hyeonmu", "cheongryong", "baekho"]) {
+      const d = el("div"); d.appendChild(ui.sealButton({ faction: f })); d.appendChild(el("span", { text: ui.FACTIONS[f].name + " 인장 버튼" })); row.appendChild(d);
+    }
+    s.appendChild(row);
+  }
+
+  /* ---------- 3. 선택 목록 ---------- */
+  if (want("list")) {
+    const s = block("list", "선택 목록 — 고을 목록·대기열·무역로·기술 칸", "선택됨 = 전체 테두리 + 왼쪽 확인 아이콘(옆줄 막대 없음). 비활성 = 잠금 + 이유 한 줄. 진행 중 = 아래 4px 막대 + 남은 턴.");
+    const g = el("div", { class: "grid2" });
+    const l1 = ui.list({
+      label: "연구 대기열", selected: "t2",
+      items: [
+        { id: "t1", label: "벼농사 개량", sub: "식량 +1", icon: "food", meta: "완료" },
+        { id: "t2", label: "철도", sub: "연구 중", icon: "layer-transport", meta: "3턴", progress: 0.6 },
+        { id: "t3", label: "근대 학교", sub: "과학 +2", icon: "f-school", meta: "7턴", progress: 0.1 },
+        { id: "t4", label: "화학 공업", icon: "f-complex", disabled: true, reason: "필요: 근대 학교" },
+        { id: "t5", label: "항만 확장", sub: "엽전 +2", icon: "f-port", meta: "5턴" }
+      ]
+    });
+    g.appendChild(el("div", { class: "panel" }, l1.el));
+    const l2 = ui.list({
+      label: "이웃 고을", selected: "s1",
+      items: [
+        { id: "s1", label: "남양주시", sub: "경기도 · 발걸음 1", icon: "layer-pop" },
+        { id: "s2", label: "양평군", sub: "경기도 · 발걸음 1", icon: "layer-pop" },
+        { id: "s3", label: "가평군", sub: "경기도 · 발걸음 2", icon: "layer-pop" },
+        { id: "s4", label: "춘천시", icon: "layer-pop", disabled: true, reason: "필요: 발걸음 3" }
+      ],
+      onBlocked: (id, it) => ui.toast(it.reason + " — 하루를 마치면 발걸음이 채워져요.", { kind: "warn" })
+    });
+    g.appendChild(el("div", { class: "panel" }, l2.el));
+    s.appendChild(g);
+    s.appendChild(el("p", { class: "cap", text: "방향키·Home·End로 이동, Enter·Space로 고르기. 비활성 행을 누르면 이유가 띠로 나와요." }));
+  }
+
+  /* ---------- 4. 퀴즈 ---------- */
+  if (want("quiz")) {
+    const s = block("quiz", "퀴즈 보기 — 번호칸 · 고름 · 맞음 · 틀림 · 정답 · 흐림", "색 + 아이콘 + 글자 셋으로 결과를 알려요. 흔들기·빨간 번쩍임 없음. 1·2·3 키로 고르고 Enter로 확인해 보세요.");
+    const g = el("div", { class: "grid2" });
+    const live = el("div", { class: "quizbox" });
+    const pool = quiz.forCity(D.boseong);
+    let hist = quiz.makeHistory();
+    function next() {
+      const sq = quiz.shuffle(quiz.pick(pool, { history: hist, seed: "demo" }), "demo", hist);
+      quiz.view(live, sq, { onAnswer: (r) => { hist = quiz.record(hist, r.id, r.correct); audio.play(r.correct ? "correct" : "wrong"); }, onNext: next });
+    }
+    next();
+    g.appendChild(live);
+    // 정지 상태 일람
+    const stat = el("div", { class: "quizbox" });
+    stat.appendChild(el("p", { class: "cap", text: "상태 일람(정지)" }));
+    const opts = el("div", { class: "k-opts" });
+    opts.style.marginTop = "var(--sp-3)";
+    const mkOpt = (n, t, cls, res, checked) => {
+      const b = el("button", { type: "button", class: "k-opt " + (cls || ""), role: "radio", "aria-checked": String(!!checked), tabindex: "-1" },
+        el("span", { class: "k-opt__no", text: String(n) }), el("span", { class: "k-opt__t", text: t }), el("span", { class: "k-opt__res" }));
+      if (res) b.querySelector(".k-opt__res").append(I.node(res[0], 24), el("span", { text: res[1] }));
+      return b;
+    };
+    opts.append(
+      mkOpt(1, "기본", ""),
+      mkOpt(2, "고름(확인 전) — 3px 테두리 + 번호칸 채움", "", null, true),
+      mkOpt(3, "맞음", "is-right", ["check", "맞아요"]),
+      mkOpt(1, "틀림", "is-wrong", ["close", "아니에요"]),
+      mkOpt(2, "정답(틀렸을 때 알려 주는 보기)", "is-answer", ["check", "정답"]),
+      mkOpt(3, "비활성(답한 뒤 나머지) 50%", "is-dim")
+    );
+    stat.appendChild(opts);
+    g.appendChild(stat);
+    s.appendChild(g);
+  }
+
+  /* ---------- 5. 고을 시트 ---------- */
+  if (want("sheet")) {
+    const s = block("sheet", "시트 3단 스냅 · 고을 시트 내용", "세로(390px): 엿보기, 절반, 전체 세 단계. 손잡이를 끌거나 제목을 눌러 단계를 바꿔요. 가로(900px 이상): 화면 오른쪽에 붙은 고정 패널.");
+    const row = el("div", { class: "row" });
+    s.appendChild(row);
+    const boseongOpts = () => app === "app2"
+      ? { app, goods: D.goods, terr: D.terr.boseong, game: D.game.boseong, status: { faction: "cheongryong" },
+          slots: { afterYields: () => { const dl = el("dl", { class: "k-dl" }); dl.append(el("dt", { text: "시설" }), el("dd", { text: "장터 · 논 (공사 칸 2/2, 성곽 칸 비어 있음)" }), el("dt", { text: "민심" }), el("dd", { text: "+1 · 안정" })); return el("section", { class: "k-cs__sec" }, el("h4", { class: "k-cs__h", text: "공사" }), dl); } } }
+      : { app, goods: D.goods, terr: D.terr.boseong, status: { stamped: true } };
+    function phone(snap, city, data, opts) {
+      const st = el("div", { class: "stage phone" }, el("div", { class: "maplabel", text: "지도 자리 · " + snap }));
+      const hud = el("div", { class: "hudbar" }, app === "app1" ? [el("span", { html: I.icon("menu", 24, "메뉴") }), el("b", { text: "12일째" }), el("span", { class: "n", text: "발걸음 3" }), el("span", { class: "n", text: "도장 23/167" })] : [el("span", { html: ui.seal("cheongryong", 24) }), el("b", { text: "3년 가을" }), el("span", { class: "n", text: "12/45" })]);
+      st.appendChild(hud);
+      row.appendChild(st);
+      const p = cs.parts(city, Object.assign({}, opts, { action: ui.btn({ kind: "primary", label: app === "app1" ? "답사하기" : "고을 보기" }) }));
+      const peek = p.peek;
+      const sh = ui.sheet({ parent: st, head: p.head, peek, body: p.body, snap, label: city.name + " 고을 시트" });
+      sh.open(snap);
+      return sh;
+    }
+    phone("peek", D.boseong, null, boseongOpts());
+    phone("half", D.boseong, null, boseongOpts());
+    phone("full", D.seoul, null, app === "app2" ? { app, goods: D.goods, terr: D.terr.seoul, game: D.game.seoul, status: { faction: "jujak" } } : { app, goods: D.goods, terr: D.terr.seoul, status: { stamped: false } });
+    // 가로 화면
+    const w = el("div", { class: "stage wide" }, el("div", { class: "maplabel", text: "지도 자리 · 가로(오른쪽 고정 패널)" }));
+    w.style.marginTop = "var(--sp-5)";
+    s.appendChild(w);
+    const wp = cs.parts(D.seoul, Object.assign(app === "app2" ? { app, goods: D.goods, terr: D.terr.seoul, game: D.game.seoul, status: { faction: "hyeonmu" } } : { app, goods: D.goods, terr: D.terr.seoul, status: { stamped: true } }, { action: ui.btn({ kind: "primary", label: app === "app1" ? "답사하기" : "고을 보기" }) }));
+    const wsh = ui.sheet({ parent: w, head: wp.head, peek: wp.peek, body: wp.body, label: "서울 고을 시트" });
+    wsh.open();
+  }
+
+  /* ---------- 6. 고을 시트 내용만(펼친 모습) ---------- */
+  if (want("citysheet")) {
+    const s = block("citysheet", "고을 정보 블록(citysheet) — 서울 · 보성군(SCHEMA 예시 데이터)", "제목줄(이름·시도·상태), 별명, [앱2] 산출 5칸 표, 특산물, 지형 막대(무늬 + 이름 + 비율), 이야기, 정의 목록 순서예요.");
+    const g = el("div", { class: "grid2" });
+    const pre = (city, key, st) => app === "app2"
+      ? { app, goods: D.goods, terr: D.terr[key], game: D.game[key], status: st.f, slots: { afterYields: () => { const dl = el("dl", { class: "k-dl" }); dl.append(el("dt", { text: "시설" }), el("dd", { text: key === "boseong" ? "장터 · 논" : "장터 · 공단 · 학교" })); return el("section", { class: "k-cs__sec" }, el("h4", { class: "k-cs__h", text: "공사" }), dl); } } }
+      : { app, goods: D.goods, terr: D.terr[key], status: st.a };
+    g.appendChild(el("div", { class: "panel" }, cs.render(D.seoul, pre(D.seoul, "seoul", { f: { faction: "hyeonmu" }, a: { stamped: false } }))));
+    g.appendChild(el("div", { class: "panel" }, cs.render(D.boseong, pre(D.boseong, "boseong", { f: { faction: null }, a: { stamped: true } }))));
+    s.appendChild(g);
+  }
+
+  /* ---------- 7. 대화상자 · 띠 알림 ---------- */
+  if (want("overlay")) {
+    const s = block("overlay", "대화상자(약속) · 띠 알림", "alert·confirm·prompt 대신 페이지 안 대화상자. 포커스를 안에 가두고(Tab 순환) Esc·닫기 버튼으로 닫고, 닫으면 열기 전 버튼으로 돌아와요. 위험한 확인은 뒤 배경 클릭으로 안 닫혀요.");
+    const out = el("p", { class: "cap", id: "dlgout", text: "결과: —" });
+    const row = el("div", { class: "row" });
+    row.append(
+      ui.btn({ label: "확인 대화상자", onClick: async () => { const v = await ui.confirm({ title: "하루를 마칠까요?", message: "마치면 발걸음이 다시 채워지고 다음 날로 넘어가요." }); out.textContent = "결과: confirm -> " + v; } }),
+      ui.btn({ label: "위험한 확인", onClick: async () => { const v = await ui.confirm({ title: "저장을 지울까요?", message: "지우면 도장 기록이 모두 사라지고 되돌릴 수 없어요.", ok: "지우기", cancel: "그대로 두기", danger: true }); out.textContent = "결과: confirm(danger) -> " + v; } }),
+      ui.btn({ label: "알림 대화상자", onClick: async () => { await ui.alert({ title: "저장이 안 돼요", message: "이 기기는 저장을 막아 두었어요. 게임은 계속할 수 있어요." }); out.textContent = "결과: alert 닫힘"; } }),
+      ui.btn({ label: "이름 입력", onClick: async () => { const v = await ui.prompt({ title: "이름을 정해요", label: "탐험가 이름", placeholder: "예: 한강", maxLength: 8, hint: "8글자까지" }); out.textContent = "결과: prompt -> " + JSON.stringify(v); } }),
+      ui.btn({ label: "설정(내용 많음)", onClick: () => settings() })
+    );
+    s.append(row, out);
+    function settings() {
+      const body = el("div", { class: "col", style: "align-items:stretch;gap:var(--sp-4)" },
+        ui.choice({ legend: "글자 크기", options: [{ value: "1", label: "기본" }, { value: "1.15", label: "조금 크게" }, { value: "1.3", label: "크게" }], value: "1", onChange: (v) => ui.setTextScale(parseFloat(v)) }).el,
+        ui.toggle({ label: "가벼운 그래픽", checked: false }).el,
+        audio.quietToggle().el,
+        ui.toggle({ label: "버튼으로 지도 조작", checked: false }).el);
+      ui.dialog({ title: "설정", body, actions: [{ label: "닫기", kind: "primary", value: true, primary: true }] });
+    }
+    const r2 = el("div", { class: "row" });
+    r2.style.marginTop = "var(--sp-4)";
+    r2.append(
+      ui.btn({ label: "띠: 안내", kind: "secondary", onClick: () => ui.toast("오늘의 국토 문제가 도착했어요.") }),
+      ui.btn({ label: "띠: 맞음", onClick: () => ui.toast("보성군에 도장을 찍었어요.", { kind: "ok" }) }),
+      ui.btn({ label: "띠: 주의", onClick: () => ui.toast("민심이 낮아요. 축제를 열어 보세요.", { kind: "warn" }) }),
+      ui.btn({ label: "띠: 오류", onClick: () => ui.toast("저장이 안 돼요. 게임은 계속할 수 있어요.", { kind: "error" }) }),
+      ui.btn({ label: "띠: 되돌리기", onClick: () => ui.toast("턴을 마쳤어요.", { action: { label: "되돌리기", onClick: () => ui.toast("턴을 되돌렸어요.", { kind: "ok" }) }, ms: 3000 }) }),
+      ui.btn({ label: "소리 6개 듣기", onClick: () => { audio.unlock(); audio.names.forEach((n, i) => setTimeout(() => audio.play(n), i * 700)); } })
+    );
+    s.appendChild(r2);
+  }
+
+  /* ---------- 8. 탭 · 입력 · 막대 ---------- */
+  if (want("forms")) {
+    const s = block("forms", "탭 · 입력 · 스위치 · 선택지 · 진행 막대", "탭은 접힌 지도첩 면처럼 이어져요(밑줄·알약 아님). 스위치는 켬/끔을 글자로도 보여 줘요.");
+    const g = el("div", { class: "grid2" });
+    const t = ui.tabs({ label: "수첩", tabs: [
+      { id: "city", label: "도감", icon: "notebook", render: () => el("p", { text: "도장 찍은 고을 23곳이 모여 있어요." }) },
+      { id: "goods", label: "특산물", icon: "goods-fruit", render: () => el("p", { text: "만난 특산물 11종." }) },
+      { id: "card", label: "탐구 카드", icon: "help", render: () => ui.hexSlot("아직 답사하지 않았어요") }
+    ], active: "city" });
+    g.appendChild(el("div", { class: "panel" }, t.el));
+    const f = ui.field({ label: "탐험가 이름", value: "", placeholder: "예: 한강", hint: "8글자까지", maxLength: 8 });
+    const f2 = ui.field({ label: "방 코드", value: "AB", hint: "영어와 숫자 4글자" });
+    f2.setError("4글자로 써 주세요. 지금은 2글자예요.");
+    const col = el("div", { class: "col panel", style: "align-items:stretch;gap:var(--sp-4)" }, f.el, f2.el,
+      ui.toggle({ label: "효과음", checked: true }).el, ui.toggle({ label: "가벼운 그래픽", checked: false }).el,
+      el("div", {}, el("p", { class: "cap", text: "지도 읽기 진행" }), ui.bar(0.45, "지도 읽기")));
+    g.appendChild(col);
+    s.appendChild(g);
+  }
+
+  /* ---------- 9. 빈 · 오류 · 로딩 ---------- */
+  if (want("states")) {
+    const s = block("states", "빈 상태 · 오류 상태 · 첫 로딩", "스피너 없음. 첫 로딩은 한지 위 먹선 한반도 윤곽 + 진행 글(윤곽은 육각 지도의 육지 칸을 단순화한 것).");
+    const g = el("div", { class: "grid2" });
+    g.appendChild(el("div", { class: "panel" }, ui.hexSlot("아직 답사하지 않았어요")));
+    g.appendChild(el("div", { class: "panel" }, ui.empty({ icon: "layer-transport", title: "열린 무역로가 없어요", text: "상인을 보내 무역로를 열어 보세요.", action: { label: "상인 보내기", kind: "secondary" } })));
+    g.appendChild(el("div", { class: "panel" }, ui.errorState({ title: "저장이 안 돼요", text: "이 기기는 저장을 막아 두었어요. 게임은 계속할 수 있어요.", action: { label: "다시 시도" } })));
+    const lv = ui.loadView({ text: "지도 그리는 중", progress: 0.4 });
+    lv.style.minHeight = "340px";
+    g.appendChild(el("div", { class: "panel", style: "padding:0" }, lv));
+    s.appendChild(g);
+  }
+
+  /* ---------- 10. 색 · 토큰 ---------- */
+  if (want("tokens")) {
+    const s = block("tokens", "색 토큰", app === "app1" ? "한지 지도첩(밝음)" : "먹 작전판(어두움, 반전 아님)");
+    const names = app === "app1"
+      ? ["bg", "surface", "sunken", "fg", "muted", "border-soft", "accent", "water", "ochre", "success", "warning", "error"]
+      : ["bg", "surface", "raised", "fg", "muted", "border", "accent", "noerok", "ganju", "warning", "f-hyeonmu", "f-cheongryong", "f-baekho", "f-jujak"];
+    const w = el("div", { class: "swatches" });
+    for (const n of names) { const d = el("div", {}, el("i")); d.firstChild.style.background = "var(--" + n + ")"; d.appendChild(el("span", { text: "--" + n })); w.appendChild(d); }
+    s.appendChild(w);
+  }
+
+  /* ---------- 11. 아이콘 전체 ---------- */
+  if (want("icons")) {
+    const names = I.names();
+    const s = block("icons", "아이콘 " + names.length + "개 — 24 격자 · 선 2 · round · currentColor", "20 / 24 / 32px 세 크기만 써요. 이모지 0개.");
+    const g = el("div", { class: "icons" });
+    for (const n of names) g.appendChild(el("div", {}, el("span", { class: "sz", html: I.icon(n, 20) + I.icon(n, 24) + I.icon(n, 32) }), el("span", { text: n })));
+    s.appendChild(g);
+  }
+})();
+</script>
+</body>
+</html>

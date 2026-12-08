@@ -309,7 +309,7 @@ async def flow(pg, run):
 
     # 4 레이어 7종
     await js(pg, "() => K.require('a1explore').closeSheet()")
-    await pg.locator("#a1-rail .k-btn[aria-label='레이어']").click()
+    await pg.locator("#a1-rail .k-btn[aria-label='지도 보기']").click()
     await pg.locator("#a1-band").wait_for(state="visible")
     await js(pg, "() => K.require('a1ctx').MV.setCameraPreset('all', 0)")
     await js(pg, "() => K.require('a1ctx').MV.setView({zoom:0.12, tilt:52}, 0)")
@@ -362,7 +362,7 @@ async def flow(pg, run):
         run.log("  (화면에서 띠를 다 못 눌러 남은 칸은 API로 기록)")
         await js(pg, "() => { const C=K.require('a1ctx'); while(C.S.seaTaps.length<3) C.S.seaTaps.push(900+C.S.seaTaps.length); K.require('a1missions').evaluate(C.S,C.D); C.save(); }")
     await shot(pg, run, "mission_sea")
-    await pg.locator("#a1-band .k-btn[aria-label='레이어 끄고 닫기']").click()
+    await pg.locator("#a1-band .k-btn[aria-label='지도 보기 끄고 닫기']").click()
     await wait_idle(pg, 500)
 
     # 6 탐구 카드: 부산
@@ -563,11 +563,11 @@ async def flow(pg, run):
     await shot(pg, run, "mode_2d")
     # 2D에서도 답사 한 번
     await explore_once(pg, run, True, label="explore2d")
-    await pg.locator("#a1-rail .k-btn[aria-label='레이어']").click()
+    await pg.locator("#a1-rail .k-btn[aria-label='지도 보기']").click()
     await pg.locator("#a1-band .a1-ltab[data-layer='climate']").click()
     await wait_idle(pg, 600)
     await shot(pg, run, "mode_2d_layer")
-    await pg.locator("#a1-band .k-btn[aria-label='레이어 끄고 닫기']").click()
+    await pg.locator("#a1-band .k-btn[aria-label='지도 보기 끄고 닫기']").click()
 
     # 13 새로고침 → 저장 복원
     before = await js(pg, STATE)
@@ -618,11 +618,11 @@ async def flow_nostore(pg, run):
         run.errors.append(f"이야기 읽기 보너스가 없음(지식 +{k1 - k0})")
     await explore_once(pg, run, True)
     await explore_once(pg, run, False)
-    await pg.locator("#a1-rail .k-btn[aria-label='레이어']").click()
+    await pg.locator("#a1-rail .k-btn[aria-label='지도 보기']").click()
     await pg.locator("#a1-band .a1-ltab[data-layer='transport']").click()
     await wait_idle(pg, 500)
     await shot(pg, run, "nostore_2d_layer")
-    await pg.locator("#a1-band .k-btn[aria-label='레이어 끄고 닫기']").click()
+    await pg.locator("#a1-band .k-btn[aria-label='지도 보기 끄고 닫기']").click()
     await pg.locator("#a1-rail .k-btn[aria-label='답사 수첩']").click()
     await wait_idle(pg, 400)
     await shot(pg, run, "nostore_2d_notebook")

@@ -6,7 +6,7 @@
  *   var L = K.require("labels").create(rootEl, {project(w)→{x,y,visible}, zoom()→0..1, theme, resolve(item)→{x,y,z},
  *                                               band?()→0|1|2, insets?()→{top,right,bottom,left},
  *                                               blockers?()→[{x0,y0,x1,y1}] (root 좌표: 지도 위에 뜬 판 — 배너만 피함)})
- *   L.set(list)   [{id, text, unitId|xy|lonlat, priority(클수록 먼저), minZoom(0..1), kind, seal, sealColor, dy, cls, always, above}]
+ *   L.set(list)   [{id, text, unitId|xy|lonlat, priority(클수록 먼저), minZoom(0..1), kind, seal, sealColor, dy, cls, always, above, nudge}]
  *       kind: "unit"(기본) | "region"(산맥·평야: 띄어 쓴 글자) | "cost"(발걸음 숫자) | "note"(표식 이름) | "banner"(고을 배너, 아래)
  *       seal: "hex"|"circle"|"square"|"diamond" — 앱2 세력 고을 이름 앞 6px 인장 모양, sealColor "#hex"
  *       above: 다른 이름표 id — 그 이름표가 보이면 바로 위에 붙여 놓고(겹침 판정은 둘을 한 덩어리로), 안 보이면 제 자리(dy)
@@ -326,7 +326,7 @@ K.define("labels", function (K) {
         }
         var pd = it.pad || 0;
         // 배너는 자리가 막히면 옆으로 조금(폭의 절반 안 — 고을 점은 늘 배너 밑) 비켜 본다. 다른 이름표는 제자리만
-        var tries = it.banner ? DX : DX0;
+        var tries = it.banner || d.nudge ? DX : DX0;   // d.nudge(앱1 발걸음 표 묶음): 배너처럼 옆으로 조금 비켜 봄 — 쓰지 않으면 전과 같음
         for (var t = 0; t < tries.length; t++) {
           var x = x0 + tries[t] * it.w;
           // 배너는 잘린 채로 두지 않는다(글자를 줄이지도 않음): 화면(덮인 곳 뺀 영역) 안에 다 들어올 때만

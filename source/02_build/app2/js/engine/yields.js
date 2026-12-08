@@ -144,13 +144,13 @@ K.define("eng.yields", function (K) {
       if (isCap) {
         var mn = RU.START.capMin[k];
         if (b < mn) add(k, mn - b, "도읍 최소 보장", "capmin");
-        if (F.capBonus[k]) add(k, F.capBonus[k], "출발 보정", "capbonus");
+        if (F.capBonus[k]) add(k, F.capBonus[k], "기본 지원", "capbonus");
       }
     });
     var B = st.bld[i] || {}, FAC = RU.FAC;
     if (B.market) { add("gold", 2, "장터", "market"); if (ctx.pol.market_day) add("gold", 1, "5일장 진흥", "policy"); }
     if (B.paddy) add("food", 2, "논과 저수지", "paddy");
-    if (B.orchard) { add("food", 1, "과수원·특작밭", "orchard"); add("gold", 1, "과수원·특작밭", "orchard"); }
+    if (B.orchard) { add("food", 1, "과수원·약초밭", "orchard"); add("gold", 1, "과수원·약초밭", "orchard"); }
     if (B.port === 1) add("gold", 1, "포구", "port");
     if (B.port === 2) { add("gold", 3, "무역항", "port"); if (hasTech(ctx, 17)) add("gold", 2, "컨테이너 항만", "tech"); }
     if (B.mine) {
@@ -210,7 +210,7 @@ K.define("eng.yields", function (K) {
     add(-Math.floor(cs.length / H.perCities), "고을 수 " + cs.length);
     var lux = 0;
     for (var g in ctx.goods) if (W.goods[g] && W.goods[g].grade === "사치") lux++;
-    add(lux * H.luxury, "사치 특산물 " + lux + "종");
+    add(lux * H.luxury, "귀한 특산물 " + lux + "종");
     if (ctx.pol.hyangyak) add(RU.POLICY.list.hyangyak.happy, "향약");
     if (ctx.pol.mudflat_care && cs.some(function (i) { return W.city[i].coast; })) add(1, "갯벌 보전");
     if (ctx.goods.bio) add(2, "바이오");
@@ -253,11 +253,11 @@ K.define("eng.yields", function (K) {
         if (v.sci) add("sci", v.sci, "기술 전파", "route");
         if (r.foreign && F.techs[23]) rcult++;
       } else if (r.f !== f && !r.off && st.owner[r.to] === f && r.foreign) {
-        add("gold", RU.TRADE.foreignDestGold, "외국 무역로 도착", "route");
+        add("gold", RU.TRADE.foreignDestGold, "다른 세력 무역로 도착", "route");
       }
     });
     add("gold", rv, "무역로 " + rvc + "개", "routes");
-    if (rcult) add("cult", rcult, "한류 문화(외국 무역로)", "tech");
+    if (rcult) add("cult", rcult, "한류 문화(다른 세력 무역로)", "tech");
     var common = 0, luxN = 0;
     for (var g in ctx.goods) {
       var gd = W.goods[g]; if (!gd) continue;
@@ -265,7 +265,7 @@ K.define("eng.yields", function (K) {
       if (gd.grade === "사치") luxN++;
     }
     add("gold", Math.min(RU.ECON.commonMax, common * RU.ECON.goldenCommonPer), "일반 특산물 " + common + "종", "goods");
-    add("cult", luxN * RU.ECON.luxCult, "사치 특산물 " + luxN + "종", "goods");
+    add("cult", luxN * RU.ECON.luxCult, "귀한 특산물 " + luxN + "종", "goods");
     var mono = TR.monopolies(st, f);
     add("gold", mono.length * RU.TRADE.monopolyGold, "독점 " + mono.length, "monopoly");
     var monoIn = TR.monopolyInbound(st, f);

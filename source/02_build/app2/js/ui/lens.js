@@ -23,8 +23,8 @@ K.define("a2lens", function (K) {
     faction: ["1", "세력", "고을마다 어느 세력 땅인지 보여요."],
     settle: ["2", "개척", "지금 개척할 수 있는 이웃 고을과 비용을 보여요."],
     trade: ["3", "특산물·무역", "고을 특산물을 보여요. 우리에게 없는 것은 밝게 보여요."],
-    terrain: ["4", "지형·산출", "고을의 땅 모양과 가장 많이 나는 자원을 보여요."],
-    off: ["0", "끄기", "렌즈 없이 지도만 봐요."],
+    terrain: ["4", "지형·자원", "고을의 땅 모양과 가장 많이 나는 자원을 보여요."],
+    off: ["0", "끄기", "다른 표시 없이 지도만 봐요."],
     event: ["", "사건", "이번 사건이 영향을 준 고을을 보여요."],
     merchant: ["", "무역로", ""], unit: ["", "부대", ""], build: ["", "공사", ""]
   };
@@ -169,7 +169,7 @@ K.define("a2lens", function (K) {
       ["prod", "gold", "cult", "sci"].forEach(function (k) { if ((y[k] || 0) > (y[best] || 0)) best = k; });
       v.cands[i] = { text: W27("lens.banner.terrain", "{land} · {res} {n}", { land: landOf(i), res: RSHORT[best], n: y[best] || 0 }), icon: RICON[best], value: 0 };
     });
-    v.info = "고을을 누르면 산출 근거 핀이 보여요";
+    v.info = "고을을 누르면 자원이 나오는 까닭(근거 핀)이 보여요";
   }
 
   function vEvent(st, f, v) {
@@ -313,7 +313,7 @@ K.define("a2lens", function (K) {
       }
       b.appendChild(kb);
       var t = el("span", { class: "a2-lens-opt__t" });
-      t.appendChild(el("span", { class: "a2-lens-opt__n", text: isOff ? W27("lens.opt.off.menu", "렌즈 끄기") : lensName(id) }));
+      t.appendChild(el("span", { class: "a2-lens-opt__n", text: isOff ? W27("lens.opt.off.menu", "기본 지도로 돌아가기") : lensName(id) }));
       t.appendChild(el("span", { class: "a2-lens-opt__d", text: lensDesc(id) }));
       b.appendChild(t);
       if (isOff && key) b.appendChild(el("span", { class: "a2-lens-opt__kk", "aria-hidden": "true", text: key }));
@@ -343,14 +343,14 @@ K.define("a2lens", function (K) {
   function build() {
     if (wrap) return wrap;
     wrap = el("div", { class: "a2-lens" });
-    btn = C.ui && C.ui.btn ? C.ui.btn({ kind: "icon", icon: "layer-region", label: W27("lens.btn", "렌즈"), onClick: function () { if (menu.hidden) openMenu(); else closeMenu(false); } })
-      : el("button", { type: "button", class: "k-btn k-btn--icon", "aria-label": "렌즈" });
+    btn = C.ui && C.ui.btn ? C.ui.btn({ kind: "icon", icon: "layer-region", label: W27("lens.btn", "지도 보기"), onClick: function () { if (menu.hidden) openMenu(); else closeMenu(false); } })
+      : el("button", { type: "button", class: "k-btn k-btn--icon", "aria-label": "지도 보기" });
     btn.id = "a2-lens-btn";
     btn.classList.add("a2-lens__btn");
     btn.setAttribute("aria-haspopup", "menu");
     btn.setAttribute("aria-expanded", "false");
-    btn.appendChild(el("span", { class: "a2-lens__lbl", "aria-hidden": "true", text: W27("lens.btn", "렌즈") }));
-    menu = el("div", { class: "a2-lens-menu", role: "menu", "aria-label": "지도 렌즈" });
+    btn.appendChild(el("span", { class: "a2-lens__lbl", "aria-hidden": "true", text: W27("lens.btn", "지도 보기") }));
+    menu = el("div", { class: "a2-lens-menu", role: "menu", "aria-label": "지도 보기" });
     menu.hidden = true;
     menu.addEventListener("keydown", function (e) {
       var list = Array.prototype.slice.call(menu.querySelectorAll(".a2-lens-opt")), i = list.indexOf(document.activeElement);
@@ -386,7 +386,7 @@ K.define("a2lens", function (K) {
     if (pv) b.setAttribute("data-preview", temp.id); else b.removeAttribute("data-preview");
     if (show) {
       // 공사 판 미리보기(F1 queue.js → preview): "미리보기: 논 지을 곳 · 밝은 고을 3곳" — 끄기는 판이 맡음(판을 닫거나 줄에서 벗어나면 꺼짐)
-      var head = pv ? W27("lens.preview_bar", "미리보기: {fac} 지을 곳", { fac: C.facName ? C.facName(temp.id, 1) : temp.id }) : W27("lens.bar", "렌즈: {name}", { name: lensName(id) });
+      var head = pv ? W27("lens.preview_bar", "미리보기: {fac} 지을 곳", { fac: C.facName ? C.facName(temp.id, 1) : temp.id }) : W27("lens.bar", "지도 보기: {name}", { name: lensName(id) });
       row.appendChild(el("span", { class: "a2-lensbar__h", text: head }));
       if (v.info) row.appendChild(el("span", { class: "a2-lensbar__i", text: v.info }));
       if (v.codex) row.appendChild(mkBtn(W27("lens.trade_codex", "도감"), function () { C.openOver("trade", { tab: "codex" }); }));
@@ -395,7 +395,7 @@ K.define("a2lens", function (K) {
     }
     if (pinOn) {
       var r2 = el("div", { class: "a2-lensbar__row a2-lensbar__pins" });
-      r2.appendChild(el("span", { class: "a2-lensbar__h", text: (C.cname ? C.cname(pinCity) : "") + " 산출 근거" }));
+      r2.appendChild(el("span", { class: "a2-lensbar__h", text: (C.cname ? C.cname(pinCity) : "") + " 자원 근거" }));
       r2.appendChild(el("span", { class: "a2-pinkey a2-pinkey--land", text: W27("pin.land", "땅이 준 것") }));
       r2.appendChild(el("span", { class: "a2-pinkey a2-pinkey--people", text: W27("pin.people", "사람이 만든 것") }));
       r2.appendChild(mkBtn("핀 닫기", function () { setPins(null); }));
@@ -454,7 +454,7 @@ K.define("a2lens", function (K) {
       autoOff = selKey();   // 손으로 고르면 지금 고르기의 자동 렌즈보다 그것을 보여 줌
       if (id === "faction" || id === "off") setPins(null);
       apply();
-      if (C.ui && C.ui.live) C.ui.live(W27("lens.bar", "렌즈: {name}", { name: lensName(id) }));
+      if (C.ui && C.ui.live) C.ui.live(W27("lens.bar", "지도 보기: {name}", { name: lensName(id) }));
     },
     off: function () {
       if (autoKind()) autoOff = selKey();

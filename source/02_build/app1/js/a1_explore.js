@@ -47,11 +47,14 @@ K.define("a1explore", function (K) {
       var st = !C.teacher && S && S.stamped[u], rc = reach.has(u);
       if (C.teacher || st || rc || (C.layer && c.popClass >= 5)) {
         list.push({ id: "u" + u, unitId: u, text: c.name, priority: (st ? 3000 : rc ? 2000 : 0) + c.popClass * 100 + (u === C.sel ? 9000 : 0),
-          minZoom: C.teacher ? (c.popClass >= 4 ? 0 : 0.25) : st || rc ? 0.12 : 0, kind: "unit", cls: u === C.sel ? "kmap-lb--big" : null });
+          minZoom: C.teacher ? (c.popClass >= 4 ? 0 : 0.25) : st || rc ? 0.12 : 0, kind: "unit", cls: u === C.sel ? "kmap-lb--big" : null,
+          above: rc && !C.teacher ? "c" + u : null });
       }
       if (rc && !C.teacher) {
+        // 발걸음 표: "1걸음"처럼 글자로(작은 짚신 그림이 숫자 8로 읽히던 문제). 이름표가 이 표 위에 붙어 한 덩어리로 놓인다
+        // (따로 놓을 때 과천시처럼 이웃 이름에 밀려 표만 빠지던 문제). 이름은 위 "u"+u가 above로 붙음.
         var cost = C.A.tryCost(S, u);
-        list.push({ id: "c" + u, unitId: u, text: String(cost), kind: "cost", cls: "a1-cost", priority: 1900, minZoom: 0.4, dy: 16 });   // a1-cost: 앞에 짚신(발걸음) 그림
+        list.push({ id: "c" + u, unitId: u, text: cost + "걸음", kind: "cost", cls: "a1-cost", priority: (2000 + c.popClass * 100 + (u === C.sel ? 9000 : 0)) - 1, minZoom: 0.4, dy: 14, nudge: true });
       }
     }
     C.MV.labels(list.concat(K.require("a1layers").layerLabels()));
@@ -217,7 +220,7 @@ K.define("a1explore", function (K) {
     } else if (reach.has(u)) {
       var cost = A.tryCost(S, u);
       var left = A.stepsLeft(S);
-      act.appendChild(el("span", { class: "a1-peek__meta k-ui" }, K.require("icons").node("step", 20), el("span", { class: "k-num", text: " " + (cost === 0 ? "이미 냄" : cost) }), el("span", { class: "k-vh", text: " 발걸음" })));
+      act.appendChild(el("span", { class: "a1-peek__meta k-ui" }, K.require("icons").node("step", 20), el("span", { class: "k-num", text: " " + (cost === 0 ? "이미 냄" : cost + "걸음") })));
       if (A.needStory(S, u)) {
         act.appendChild(ui.btn({ kind: "primary", label: "이야기 먼저 읽기", icon: "notebook", onClick: function () { openStory(u); } }));
       } else {
@@ -248,11 +251,23 @@ K.define("a1explore", function (K) {
       slots: { afterTitle: viaLine(u, reach), afterFacts: quizRecord(u), actions: neighborList(u, reach) },
     });
     if (C.teacher) { var stEl = parts.head.querySelector(".k-cs__status"); if (stEl) stEl.remove(); }
+    terrNote(parts.body, city, D.graph.terr[u]);
     sheet.setHead(parts.head);
     sheet.setPeek(parts.peek);
     sheet.setBody(parts.body);
     sheet.setFoot(null);
     if (!keep && sheet.bodyEl) sheet.bodyEl.scrollTop = 0;
+  }
+  /* 땅의 생김새 막대 아래 한 줄: 지도 칸 높이로 어림한 값이라 이야기("산이 많은")와 어긋나 보일 수 있음을 밝힘(검수 10) */
+  function terrNote(root, city, terr) {
+    var lg = root && root.querySelector(".k-terr__legend");
+    if (!lg || root.querySelector(".a1-terr__note")) return root;
+    if (city && terr) {   // 막대와 "주요 지형"이 어긋나 보이는 고을에만(예: 남양주 — 산지인데 막대엔 산지 0%)
+      var lf = (city.landform || []).join(" "), mm = (terr.m || 0) + (terr.M || 0);
+      if (!((/산지|높은 산/.test(lf) && mm < 0.05) || (/평야/.test(lf) && (terr.p || 0) < 0.05))) return root;
+    }
+    lg.parentNode.insertBefore(el("p", { class: "a1-hint a1-terr__note", text: "지도 칸의 높낮이로 어림한 비율이에요. 낮은 산이나 골짜기는 평야·언덕으로 셀 때도 있어요." }), lg.nextSibling);
+    return root;
   }
   function viaLine(u, reach) {
     if (C.teacher || !C.S || C.S.stamped[u] || !reach.has(u)) return null;
@@ -281,7 +296,7 @@ K.define("a1explore", function (K) {
     if (!nb.length) return null;
     var items = nb.slice(0, 14).map(function (i) {
       var meta = "";
-      if (S && !C.teacher) meta = S.stamped[i] ? "도장" : reach.has(i) ? "발걸음 " + C.A.tryCost(S, i) : "";
+      if (S && !C.teacher) meta = S.stamped[i] ? "도장 찍음" : reach.has(i) ? C.A.tryCost(S, i) + "걸음" : "";
       return { id: i, label: D.cities[i].name, sub: D.cities[i].sido, meta: meta, icon: S && !C.teacher && S.stamped[i] ? "seal" : null };
     });
     var l = ui.list({ label: "이웃 고을", items: items, onSelect: function (i) { select(i, { fly: true, snap: "peek" }); } });
@@ -420,7 +435,7 @@ K.define("a1explore", function (K) {
     (ev.newSeals || []).forEach(function (code) {
       var dn = C.S.sealDays && C.S.sealDays[code];
       parts.push(C.A.sidoName(code) + " 인장" + (dn ? " — " + dn + "일 만에" : "") + "(지식 +5) · 여기서 나가는 길 발걸음 −1");
-      action = action || { label: "수첩", onClick: function () { K.require("a1notebook").open("seals"); } };
+      action = action || { label: "답사 수첩", onClick: function () { K.require("a1notebook").open("seals"); } };
     });
     (ev.newMissions || []).forEach(function (id) {
       var w = C.t("W5." + id, null);
@@ -447,7 +462,7 @@ K.define("a1explore", function (K) {
       el("p", { text: C.t("W10.text", "") }),
       el("p", { class: "a1-ending__rec" }, el("b", { class: "k-num", text: days + "일" }), " 만에 " + C.D.U + "곳 · 시·도 인장 " + Object.keys((S && S.seals) || {}).length + "개 · 지식 " + (S ? S.kEarned : 0)),
       best && best < days ? el("p", { class: "a1-hint k-ui", text: "가장 빠른 기록은 " + best + "일이에요." }) : el("p", { class: "a1-hint k-ui", text: "새로 답사하면 더 적은 날에 다녀 볼 수 있어요." }));
-    C.ui.dialog({ title: C.t("W10.title", "답사첩을 덮으며"), body: body, actions: [{ label: "수첩 보기", kind: "primary", value: 1, onClick: function () { setTimeout(function () { K.require("a1notebook").open(); }, 180); } }] });
+    C.ui.dialog({ title: C.t("W10.title", "답사첩을 덮으며"), body: body, actions: [{ label: "답사 수첩 보기", kind: "primary", value: 1, onClick: function () { setTimeout(function () { K.require("a1notebook").open(); }, 180); } }] });
   }
 
   /* ---------------- 이야기 ---------------- */
@@ -468,7 +483,7 @@ K.define("a1explore", function (K) {
       el("p", { class: "a1-story__nick", text: city.nickname ? "「" + city.nickname + "」" : "" }),
       el("p", { class: "a1-story__p", text: city.story }),
       city.whyHere ? el("p", { class: "a1-story__why" }, el("b", { text: "이 자리에 있는 까닭 " }), city.whyHere) : null,
-      CS.facts(city, {}),
+      CS.facts(city, { app: "app1" }),
       el("div", { class: "a1-story__act" }, done)));
     sheet.open("half");
     sheet.snap("half", true);
@@ -491,7 +506,7 @@ K.define("a1explore", function (K) {
     var tut = K.has("a1tutorial") && K.require("a1tutorial").step() === 5;
     if (!tut && canStillGo(S)) {
       dayBusy = true;
-      C.ui.confirm({ title: "하루를 마칠까요?", message: "발걸음 " + C.A.stepsLeft(S) + " 남았어요. 그래도 마칠까요? 날 수는 답사 기록에 남아요.", ok: "하루 마치기", cancel: "더 다니기" })
+      C.ui.confirm({ title: "하루를 마칠까요?", message: "발걸음이 " + C.A.stepsLeft(S) + "걸음 남았어요. 그래도 마칠까요? 날수는 답사 기록에 남아요.", ok: "하루 마치기", cancel: "더 다니기" })
         .then(function (yes) { dayBusy = false; if (yes) doEndDay(); });
       return;
     }
@@ -505,9 +520,10 @@ K.define("a1explore", function (K) {
     C.save();
     var band = document.getElementById("a1-dayend");
     band.textContent = "";
-    band.append(el("p", { class: "a1-dayend__h", text: sum.day + "일째를 마쳤어요" }),
-      el("p", { class: "a1-dayend__p k-ui", text: "오늘 도장 " + sum.stamps + "곳 · 지식 +" + sum.k + " · 내일 발걸음 " + C.A.stepsMax(S) }),
-      el("p", { class: "a1-dayend__p k-ui", text: "답사 기록: " + sum.day + "일 동안 " + C.A.count(S) + "곳" }));
+    // 띠가 뜰 때 위 띠는 이미 다음 날이라 "오늘·내일" 대신 날짜를 적는다(검수 46). 모은 도장은 출발 고을까지 센다고 밝힘
+    band.append(el("p", { class: "a1-dayend__h", text: sum.day + "일째 답사를 마쳤어요" }),
+      el("p", { class: "a1-dayend__p k-ui", text: sum.day + "일째에 새로 찍은 도장 " + sum.stamps + "곳 · 얻은 지식 +" + sum.k + " · " + S.day + "일째 발걸음 " + C.A.stepsMax(S) }),
+      el("p", { class: "a1-dayend__p k-ui", text: "지금까지 모은 도장: 모두 " + C.A.count(S) + "곳(출발 고을 포함)" }));
     band.hidden = false;
     C.audio.play("turn");
     C.ui.live(sum.day + "일째를 마쳤어요. 발걸음이 다시 채워졌어요.");
@@ -521,7 +537,7 @@ K.define("a1explore", function (K) {
   /* ---------------- 오늘의 국토 문제(하루 1회, 6영역 돌아가며) ---------------- */
   function openConcept() {
     var S = C.S;
-    if (!S || !C.A.conceptAvailable(S)) { C.note("오늘의 국토 문제는 이미 풀었어요. 내일 새 문제가 나와요.", { kind: "info" }); return; }
+    if (!S || !C.A.conceptAvailable(S)) { C.note("오늘의 문제는 이미 풀었어요. 내일 새 문제가 나와요.", { kind: "info" }); return; }
     var pool = Q.fromConcept(C.D.quiz);
     var dom = C.A.conceptDomain(S);
     var sq = Q.pickConcept(pool, { domain: dom, history: S.concept.hist });
@@ -529,7 +545,7 @@ K.define("a1explore", function (K) {
     sq = Q.shuffle(sq);
     ensureSheet();
     sheetMode = "concept";
-    sheet.setHead(el("div", { class: "a1-sheet__title" }, el("h3", { text: "오늘의 국토 문제" }), el("span", { class: "k-cs__sido", text: Q.DOMAIN_LABEL[dom] })));
+    sheet.setHead(el("div", { class: "a1-sheet__title" }, el("h3", { text: "오늘의 문제" }), el("span", { class: "k-cs__sido", text: Q.DOMAIN_LABEL[dom] })));
     sheet.setPeek(null);
     var host = el("div", { class: "a1-note" });
     sheet.setBody(host);
@@ -581,6 +597,15 @@ K.define("a1explore", function (K) {
       if (!m) { b.hidden = true; return; }
       var w = C.MV.resolvePos({ lonlat: m.lonlat, y: 0.2 });
       var p = w ? R.project(w) : null;
+      // 수업 화면: 좁은 화면에서 가장 멀리 봐도 화면 밖에 남는 섬(백령도·독도)은 가장자리에 붙여 화살표로 방향을 알림(검수 2)
+      var edge = "";
+      if (p && !p.visible && C.screen === "teacher" && C.pinEdge && mk !== "ieodo" && isFinite(p.x) && isFinite(p.y) && Math.abs(p.x) < 4000 && Math.abs(p.y) < 4000) {
+        var Wp = pins.clientWidth, Hp = pins.clientHeight, bw = b.offsetWidth || 90;
+        if (p.x < 0) edge = "l"; else if (p.x > Wp) edge = "r"; else if (p.y < 0) edge = "t"; else edge = "b";
+        p = { x: K.clamp(p.x, 6, Wp - bw - 6), y: K.clamp(p.y, 44, Hp - 8), visible: true };
+      }
+      b.classList.toggle("is-edge-l", edge === "l");
+      b.classList.toggle("is-edge-r", edge === "r" || edge === "t" || edge === "b");
       if (!p || !p.visible) { b.style.visibility = "hidden"; return; }
       b.style.visibility = "";
       b.style.transform = "translate3d(" + Math.round(p.x) + "px," + Math.round(p.y) + "px,0)";
@@ -591,7 +616,9 @@ K.define("a1explore", function (K) {
     var names = { dokdo: "독도", marado: "마라도", baengnyeong: "백령도", ieodo: "이어도" };
     Object.keys(MARKS).forEach(function (mk) {
       var b = el("button", { type: "button", class: "a1-pin a1-pin--" + mk, "aria-label": names[mk] + " 표식 살펴보기" },
-        el("span", { class: "a1-pin__dot", "aria-hidden": "true" }), el("span", { class: "a1-pin__t", text: names[mk] }));
+        el("span", { class: "a1-pin__ar a1-pin__ar--l", "aria-hidden": "true", text: "←" }),
+        el("span", { class: "a1-pin__dot", "aria-hidden": "true" }), el("span", { class: "a1-pin__t", text: names[mk] }),
+        el("span", { class: "a1-pin__ar a1-pin__ar--r", "aria-hidden": "true", text: "→" }));
       b.hidden = true;
       b.addEventListener("click", function () { openMark(mk); });
       pins.appendChild(b);
@@ -623,7 +650,7 @@ K.define("a1explore", function (K) {
     sheet.snap("half", true);
     if (C.teacher || !S) return;
     var unitOk = mk === "ieodo" ? !!S.missions.m_marado : !!S.stamped[D.id(MARKS[mk])];
-    if (S.marks[mk]) { act.appendChild(el("p", { class: "a1-note__done k-ui" }, K.require("icons").node("check", 20), " 임무 장부에 기록했어요.")); return; }
+    if (S.marks[mk]) { act.appendChild(el("p", { class: "a1-note__done k-ui" }, K.require("icons").node("check", 20), " 답사 수첩 임무에 기록했어요.")); return; }
     if (!unitOk) {
       act.appendChild(el("p", { class: "a1-hint k-ui", text: mk === "ieodo" ? "마라도 임무를 마치면 임무로 기록할 수 있어요." : C.name(D.id(MARKS[mk])) + "에 도장을 찍으면 임무로 기록할 수 있어요." }));
       return;
@@ -738,6 +765,6 @@ K.define("a1explore", function (K) {
     resetFogCache: resetFogCache, select: select, closeSheet: closeSheet, explore: explore, stampFx: stampFx, endDay: endDay,
     openConcept: openConcept, openStory: openStory, openMark: openMark, sheet: function () { return ensureSheet(); },
     setSheetMode: function (m) { sheetMode = m; }, refreshPins: refreshPins, announce: announce, showEnding: showEnding, syncToast: syncToast,
-    quizOpen: quizOpen, syncLayerLock: syncLayerLock, dayBusy: function () { return dayBusy; },
+    quizOpen: quizOpen, syncLayerLock: syncLayerLock, dayBusy: function () { return dayBusy; }, terrNote: terrNote,
   };
 });

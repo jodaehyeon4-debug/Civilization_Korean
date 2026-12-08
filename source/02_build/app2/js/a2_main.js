@@ -94,27 +94,27 @@ K.define("a2ctx", function (K) {
     settleLimit: "이번 턴 개척 한도를 다 썼어요.", needGold: "엽전이 모자라요.", needFood: "식량이 모자라요(10 필요).",
     notAdjacent: "내 고을과 맞닿은 곳만 할 수 있어요.", notNeutral: "주인이 없는 고을만 개척할 수 있어요.",
     queueFull: "공사 대기열이 가득 찼어요(4개).", noSlot: "이 고을에는 시설 자리가 없어요.", needTech: "먼저 기술을 연구해야 해요.",
-    capacity: "무역로 용량이 가득 찼어요. 장터나 무역항을 지어 늘려요.", tooFar: "이 상인이 가기에는 너무 멀어요.",
-    needTreaty: "다른 세력 고을과 무역하려면 통상 조약을 맺고 「개항장」을 익혀야 해요.", notAtWar: "전쟁 중인 상대만 공격할 수 있어요.",
+    capacity: "무역로 한도가 꽉 찼어요. 장터나 포구를 지으면 더 낼 수 있어요.", tooFar: "이 상인이 가기에는 너무 멀어요.",
+    needTreaty: "다른 세력 고을과 무역하려면 통상 조약을 맺고 「개항장」 기술을 연구해야 해요.", notAtWar: "전쟁 중인 상대만 공격할 수 있어요.",
     noMoves: "이 부대는 이번 턴에 더 움직일 수 없어요.", notYourTurn: "지금은 내 차례가 아니에요.", choiceFirst: "사건 카드부터 골라 주세요.",
     cultureSettleUsed: "문화 개척은 턴마다 한 번이에요.", needCulture: "문화가 모자라요.", needPop: "고을이 더 커야 해요.",
     needPlain: "평야가 40% 이상인 고을이어야 해요.", needCoast: "바닷가 고을이어야 해요.", needGoods: "알맞은 특산물이 있어야 해요.",
     needMountain: "산이 40% 이상이거나 광물 특산물이 있어야 해요.", needIndustry: "공업 고을이거나 인구가 많아야 해요.",
-    needFestival: "축제가 있는 고을이어야 해요.", maxLevel: "더 키울 수 없어요.", unitCap: "부대 수 상한에 닿았어요.",
+    needFestival: "고을 축제가 있는 고을이어야 해요.", maxLevel: "더 키울 수 없어요.", unitCap: "부대 수 상한에 닿았어요.",
     needBarracks: "병영이 있는 고을이나 도읍에서만 만들 수 있어요.", needPort: "포구가 있어야 해요.", needTradePort: "무역항이 있어야 해요.",
     wonderTaken: "다른 세력이 이미 지었어요.", wrongCity: "이 고을에서는 지을 수 없어요.", cityHasWonder: "이 고을에는 이미 유산이 있어요.",
     cooldown: "아직 다시 열 수 없어요.", festivalActive: "축제가 이미 진행 중이에요.", needLab: "연구소가 있는 고을이어야 해요.",
     needSemi: "반도체 특산물이 있어야 해요.", econNotReady: "경제 승리 조건을 먼저 채워야 해요.", done: "이미 끝났어요.",
-    queued: "이미 대기열에 있어요.", notYourCity: "내 고을이 아니에요.", cannotBuy: "유산과 인공위성은 살 수 없어요.",
+    queued: "이미 대기열에 있어요.", notYourCity: "내 고을이 아니에요.", cannotBuy: "유산과 인공위성은 바로 지을 수 없어요.",
     noRoom: "부대가 설 자리가 없어요.", era: "아직 그 시대가 아니에요.", prereq: "먼저 연구할 기술이 있어요.",
-    policies: "정책을 더 채택해야 해요.", adopted: "이미 채택했어요.", badPolicy: "그 정책은 없어요.",
+    policies: "정책을 더 골라야 해요.", adopted: "이미 고른 정책이에요.", badPolicy: "그 정책은 없어요.",
     notMerchant: "상인만 무역로를 열 수 있어요.", notThere: "상인이 그곳에 있어야 해요.", homeLost: "상인을 만든 고을을 잃었어요.",
     sameCity: "같은 고을이에요.", duplicate: "이미 같은 무역로가 있어요.", atWar: "전쟁 중인 상대예요.",
     noContact: "아직 만난 적 없는 세력이에요.", alreadyTrade: "이미 통상 조약이 있어요.", alreadyAlly: "이미 동맹이에요.",
-    needTradeTurns: "통상 조약을 5턴 넘게 이어 와야 해요.", pending: "이미 보낸 제안이 있어요.", theyNeedGold: "상대에게 엽전이 모자라요.",
+    needTradeTurns: "통상 조약을 5턴 이상 이어 와야 해요.", pending: "이미 보낸 제안이 있어요.", theyNeedGold: "상대에게 엽전이 모자라요.",
     theyNoGood: "상대에게 그 특산물이 없어요.", noGood: "그 특산물이 없어요.", alreadyWar: "이미 전쟁 중이에요.",
     truce: "휴전 중에는 선전포고할 수 없어요.", tutorialPeace: "배우기 판에서는 8턴까지 전쟁이 없어요.",
-    notPeace: "평화 상태에서만 할 수 있어요.", dailyUsed: "오늘의 탐구는 턴마다 한 번이에요.", boostUsed: "이 기술은 이미 문제를 풀었어요.",
+    notPeace: "평화 상태에서만 할 수 있어요.", dailyUsed: "오늘의 탐구는 턴마다 한 번이에요.", boostUsed: "이 기술은 이미 퀴즈를 풀었어요.",
     boostWait: "조금 뒤에 다시 풀 수 있어요.", notResearching: "연구 중인 기술이 없어요.", unreachable: "그곳까지 갈 수 없어요.",
     cannotEnter: "그 고을에는 들어갈 수 없어요.", civilian: "상인은 싸울 수 없어요.", cannotCapture: "이 부대는 고을을 차지할 수 없어요.",
     cannotAttack: "그곳은 공격할 수 없어요.", gameOver: "판이 끝났어요.", eliminated: "깃발이 내려진 세력이에요.",
@@ -359,6 +359,7 @@ K.define("a2main", function (K) {
 
   function enterGame(resumed) {
     C.screen = "game";
+    C.propGone = {};
     var scr = document.getElementById("a2-screen");
     scr.hidden = true;
     scr.textContent = "";
@@ -795,6 +796,10 @@ K.define("a2main", function (K) {
         case "proposalSent":
           if (H(e.to) && e.to !== C.st.cur) N.proposals(e.to, true);
           break;
+        case "proposalExpired":
+          // 답하지 않고 지나간 제안 — 외교 판 그 세력 줄에 "지난 턴 제안은 지나갔어요"(09 검수 #26)
+          if (H(e.to)) { C.propGone = C.propGone || {}; C.propGone[e.to + ":" + e.from] = C.st.turn; }
+          break;
         case "routeOpened":
           if (H(e.f)) {
             var rmsg = T23("news.route_open", { from: C.cname(e.from), to: C.cname(e.to), gold: e.gold }, C.cname(e.from) + " → " + C.cname(e.to) + " 무역로가 열렸어요 · 매 턴 엽전 +" + e.gold) +
@@ -895,7 +900,7 @@ K.define("a2main", function (K) {
     if (!r.ok) { syncMap(false); return r; }
     if (C.unitById(uid)) {
       // 확인 쪽지 없음(4.5.5): 길과 남은 턴이 지도·카드에 보임 → 읽기 글만
-      if (pl.ok) C.ui.live("상인이 " + K.josa(C.cname(to), "으로") + " 떠났어요. " + (pl.eta === 0 ? "이번 턴에 닿아요." : pl.eta + "턴 뒤에 닿아요. 턴마다 저절로 걸어가요."));
+      if (pl.ok) C.ui.live("상인이 " + K.josa(C.cname(to), "으로") + " 떠났어요. " + (pl.eta === 0 ? "이번 턴에 닿아요." : pl.eta + "턴 뒤에 닿아요. 턴마다 저절로 이동해요."));
       C.selectUnit(uid);
     } else { C.clearSel(); C.sheets.close(); }
     syncMap(false);

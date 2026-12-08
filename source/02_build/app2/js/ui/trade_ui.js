@@ -116,7 +116,7 @@ K.define("a2trade", function (K) {
     /* 추천 무역로 */
     var rec = el("section", { class: "a2-pn-sec", "aria-label": "추천 무역로" }, el("h3", { class: "a2-pn-h", text: "추천 무역로" }));
     if (!best.length) {
-      rec.appendChild(el("p", { class: "a2-pn-empty", text: !F.techs[4] ? "「" + C.techName(4) + "」을 연구하면 상인을 만들 수 있어요." : X.active.length >= X.cap ? "무역로 한도가 꽉 찼어요. 장터나 무역항을 지으면 한도가 늘어요." : "지금 열 수 있는 무역로가 없어요. 고을을 넓히거나 상인 길을 넓혀 봐요." }));
+      rec.appendChild(el("p", { class: "a2-pn-empty", text: !F.techs[4] ? "상인을 만들 수 있게 되면 여기에 추천 무역로가 보여요." : X.active.length >= X.cap ? "무역로를 더 낼 수 있게 되면 여기에 추천 무역로가 보여요." : "지금 열 수 있는 무역로가 없어요. 고을을 넓히거나 상인 길을 넓혀 봐요." }));
     } else {
       var ul = el("ul", { class: "a2-tr-rows" });
       best.slice(0, S.shown).forEach(function (b) { ul.appendChild(recRow(b, X)); });
@@ -181,7 +181,7 @@ K.define("a2trade", function (K) {
     });
     var rules = el("details", { class: "a2-pn-rules" }, el("summary", { text: "규칙 보기" }),
       el("p", { text: "한 번 낸 무역로는 싸우지 않는 한 끊기지 않아요. 도착 고을 주인이 바뀌면 번 엽전을 그 세력과 나눠요. 그 세력과 전쟁이 나거나 출발 고을을 잃으면 끊겨요." }),
-      el("p", { text: "무역로를 낼 수 있는 수 = 기본 1 + 장터 수 + 무역항 수" + (C.fid(f) === "cheongryong" ? " + 청룡 1" : "") + ". 지금 " + X.active.length + "/" + X.cap + "." }),
+      el("p", { text: "무역로를 낼 수 있는 수 = 기본 1 + 장터 수 + 포구·무역항 수" + (C.fid(f) === "cheongryong" ? " + 청룡 세력 1" : "") + (F.techs[12] ? " + 「" + C.techName(12) + "」 1" : "") + ". 지금 " + X.active.length + "/" + X.cap + "." }),
       tiers);
     if (S.rules) rules.open = true;
     rules.addEventListener("toggle", function () { S.rules = rules.open; });
@@ -212,8 +212,8 @@ K.define("a2trade", function (K) {
     if (X.active.length >= X.cap) {
       var sg = C.E.suggest(st, f, "build", 6).filter(function (s) { return s.id === "market" || s.id === "port"; })[0];
       var city = sg ? sg.city : F.capital;
-      box.append(el("p", { class: "a2-tr-cta__t", text: "장터나 무역항을 지으면 한도가 늘어요. 지금 " + X.active.length + "/" + X.cap + "." }),
-        C.ui.btn({ kind: "primary", icon: "f-market", label: sg ? C.cname(city) + "에서 " + C.facName(sg.id, sg.level || 1) + " 보기" : "공사에서 장터 보기", class: "a2-tr-cta__b", onClick: function () { C.openOver("queue", { city: city }); } }));
+      box.append(el("p", { class: "a2-tr-cta__t", text: "무역로가 꽉 찼어요(" + X.active.length + "/" + X.cap + "). 장터나 포구를 지으면 더 열 수 있어요." }),
+        C.ui.btn({ kind: "primary", icon: "f-market", label: sg ? C.cname(city) + "에 " + C.facName(sg.id, sg.level || 1) + " 지으러 가기" : "공사에서 장터 지으러 가기", class: "a2-tr-cta__b", onClick: function () { C.openOver("queue", { city: city }); } }));
       return box;
     }
     var home = best[0] ? best[0].home : F.capital;
@@ -282,7 +282,7 @@ K.define("a2trade", function (K) {
     var st = C.st, f = C.viewer;
     var mono = C.E.monopolyStatus(st);
     var have = C.E.goodsOf(st, f);
-    root.appendChild(el("p", { class: "a2-pn-rule", text: "산지의 60% 이상을 가지면 그 특산물을 독점해요(엽전 +3). 산지가 1곳뿐인 특산물은 그 고을을 가지고 그 특산물로 무역로를 2개 이상 열면 독점이에요." }));
+    root.appendChild(el("p", { class: "a2-pn-rule", text: "한 특산물 산지(나는 고을)의 60% 이상을 가지면 독점이 되어 매 턴 엽전을 3 더 받아요. 산지가 1곳뿐인 특산물은 그 고을을 가지고 그 특산물로 무역로를 2개 이상 열면 독점이에요." }));
     var ids = Object.keys(mono);
     function mineN(g) { var m = mono[g]; return m.have ? m.have[f] || 0 : 0; }
     var mineList = ids.filter(function (g) { return mono[g].owner === f; });
@@ -295,7 +295,7 @@ K.define("a2trade", function (K) {
       var sub = m.single ? (m.routes != null ? "산지 1곳 · 그 특산물로 무역로 " + (m.routes || 0) + "/2" : "산지 1곳") : "산지 " + (m.total || 0) + "곳 중 우리 " + n + "곳 · " + need + "곳이면 독점";
       return el("li", { class: "a2-mn-row" },
         el("span", { class: "a2-mn-row__ic" }, kind === "mine" ? C.seal(f, 20) : kind === "other" ? C.seal(m.owner, 20) : I.node(CAT_ICON[gd.cat] || "f-market", 20)),
-        el("span", { class: "a2-mn-row__m" }, el("span", { class: "a2-mn-row__n", text: C.goodName(g) + (gd.grade ? " · " + gd.grade : "") }), el("span", { class: "a2-mn-row__s k-muted", text: kind === "other" ? C.fname(m.owner) + "의 독점 · " + sub : sub })));
+        el("span", { class: "a2-mn-row__m" }, el("span", { class: "a2-mn-row__n", text: C.goodName(g) + (gd.grade ? " · " + ({ "사치": "귀한 물건(문화)", "전략": "전략 물자(부대)" }[gd.grade] || gd.grade) : "") }), el("span", { class: "a2-mn-row__s k-muted", text: kind === "other" ? C.fname(m.owner) + "의 독점 · " + sub : sub })));
     }
     function sec(title, list, kind, empty) {
       var s = el("section", { class: "a2-pn-sec" }, el("h3", { class: "a2-pn-h", text: title + " " + list.length }));

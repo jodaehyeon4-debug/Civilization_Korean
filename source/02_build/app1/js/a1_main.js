@@ -174,41 +174,45 @@ K.define("a1main", function (K) {
     var h = document.getElementById("a1-hud");
     hud.menu = ui.btn({ kind: "icon", icon: "menu", label: "메뉴", onClick: openMenu });
     hud.brand = el("span", { class: "a1-hud__brand", text: "국토 답사첩" });
-    // 수치마다 누르면 한 줄 설명(처음 보는 아이도 읽게). 넓은 화면은 지식·도장에 글자 이름을 같이 보임(.a1-hud__lab)
+    // 수치마다 누르면 한 줄 설명(처음 보는 아이도 읽게). 발걸음·지식·도장은 늘 글자 이름을 같이 보임(.a1-hud__lab) —
+    // 좁은 화면은 이름을 숫자 위 작은 줄로 쌓는다(검수 4·5). 날은 값("2일째")이 이름을 겸함
     function stat(cls, icon, lab, showLab, extra, info) {
       var b = el("button", { type: "button", class: "a1-hud__item" + (cls ? " " + cls : "") }, I.node(icon, 20),
-        el("span", { class: "a1-hud__lab" + (showLab ? "" : " k-vh"), text: lab }), extra);
+        el("span", { class: "a1-hud__t" }, el("span", { class: "a1-hud__lab" + (showLab ? "" : " k-vh"), text: lab }), extra));
       b.addEventListener("click", function () { C.note(info.msg(), { icon: icon, ms: 5000, sub: info.sub }); });
       return b;
     }
-    hud.day = stat("", "day", "날", false, el("span", { class: "k-num a1-hud__v" }), {
-      msg: function () { return "답사 " + C.S.day + "일째 — 지금까지 " + C.S.day + "일 동안 " + C.A.count(C.S) + "곳이에요."; }, sub: "[하루 마치기]를 누르면 다음 날이 되고 발걸음이 다시 채워져요. 적은 날에 많이 다닐수록 수첩 기록이 좋아져요." });
-    hud.steps = stat("a1-hud__steps", "step", "발걸음", false, el("span", { class: "a1-dots", "aria-hidden": "true" }), {
-      msg: function () { return "오늘 발걸음이 " + C.A.stepsLeft(C.S) + " 남았어요(하루 " + C.A.stepsMax(C.S) + ")."; }, sub: "이웃 고을로 답사를 갈 때 써요. 고을 위 네모 숫자가 드는 발걸음이에요." });
+    hud.day = stat("a1-hud__day", "calendar", "날", false, el("span", { class: "k-num a1-hud__v" }), {
+      msg: function () { return "답사 " + C.S.day + "일째예요. 지금까지 " + C.A.count(C.S) + "곳에 도장을 찍었어요."; }, sub: "[하루 마치기]를 누르면 다음 날이 되고 발걸음이 다시 채워져요. 적은 날에 많이 다닐수록 답사 수첩 기록이 좋아져요." });
+    hud.steps = stat("a1-hud__steps", "step", "발걸음", true, el("span", { class: "k-num a1-hud__v" }), {
+      msg: function () { return "오늘 남은 발걸음은 " + C.A.stepsLeft(C.S) + "걸음이에요(하루 " + C.A.stepsMax(C.S) + "걸음)."; }, sub: "이웃 고을로 답사를 갈 때 써요. 지도에서 고을 이름 아래 [1걸음]처럼 적힌 만큼 들어요." });
     hud.know = stat("", "knowledge", "지식", true, el("span", { class: "k-num a1-hud__v" }), {
       msg: function () { return "지식 " + C.A.knowledge(C.S) + " — 문제를 맞히고 임무를 끝내면 모여요."; }, sub: "모은 지식으로 교통을 다음 단계로 바꿀 수 있어요." });
     hud.stamp = stat("", "seal", "도장", true, el("span", { class: "k-num a1-hud__v" }), {
-      msg: function () { return "도장 찍은 고을 " + C.A.count(C.S) + " / " + C.D.U + "곳이에요."; }, sub: "답사에 성공한 고을마다 도장이 찍히고 지도에 색이 칠해져요." });
+      msg: function () { return "도장을 찍은 고을은 " + C.D.U + "곳 가운데 " + C.A.count(C.S) + "곳이에요."; }, sub: "답사에 성공한 고을마다 도장이 찍히고 지도에 색이 칠해져요." });
     var stats = el("div", { class: "a1-hud__stats", role: "group", "aria-label": "오늘의 상태" }, hud.day, hud.steps, hud.know, hud.stamp);
     h.append(hud.menu, hud.brand, stats);
 
-    // 오른쪽 막대: 레이어 · 수첩 · 내 위치 · 전국 보기 (+ 설정의 "버튼으로 조작"일 때 확대·축소)
+    // 오른쪽 막대: 지도 보기 · 답사 수첩 · 내 위치 · 전국 보기 (+ 설정의 "버튼으로 조작"일 때 확대·축소·기울기)
+    // 아이콘 아래에 짧은 이름을 늘 보인다(검수 6 — 안내의 [지도 보기]가 어느 버튼인지 글로 찾게)
     var rail = document.getElementById("a1-rail");
-    hud.rLayer = ui.btn({ kind: "icon", icon: "layer-terrain", label: "레이어", pressed: false, onClick: function () { K.require("a1layers").toggleBand(); } });
-    hud.rBook = ui.btn({ kind: "icon", icon: "notebook", label: "답사 수첩", onClick: function () { K.require("a1notebook").open(); } });
-    hud.rHome = ui.btn({ kind: "icon", icon: "locate", label: "내 위치로", onClick: function () { goHome(); } });
-    hud.rAll = ui.btn({ kind: "icon", icon: "zoom-out", label: "전국 보기", pressed: false, onClick: toggleAll });
-    hud.zIn = ui.btn({ kind: "icon", icon: "zoom-in", label: "확대", class: "a1-rail__zoom", onClick: function () { zoomBy(0.12); } });
-    hud.zOut = ui.btn({ kind: "icon", icon: "zoom-out", label: "축소", class: "a1-rail__zoom", onClick: function () { zoomBy(-0.12); } });
-    hud.tilt = ui.btn({ kind: "icon", icon: "tilt", label: "기울기 바꾸기", class: "a1-rail__zoom", onClick: function () { var v = C.MV.getView(); C.MV.setView({ tilt: v.tilt > 45 ? 32 : 55 }, 300); } });
+    function rb(icon, label, o) { o = o || {}; var b = ui.btn({ kind: "quiet", icon: icon, label: label, ariaLabel: label, pressed: o.pressed, class: "a1-rbtn" + (o.cls ? " " + o.cls : ""), onClick: o.onClick }); return b; }
+    hud.rLayer = rb("layer-terrain", "지도 보기", { pressed: false, onClick: function () { K.require("a1layers").toggleBand(); } });
+    hud.rBook = rb("notebook", "답사 수첩", { onClick: function () { K.require("a1notebook").open(); } });
+    hud.rHome = rb("locate", "내 위치", { onClick: function () { goHome(); } });
+    hud.rAll = rb("fit", "전국 보기", { pressed: false, onClick: toggleAll });
+    hud.zIn = rb("zoom-in", "확대", { cls: "a1-rail__zoom", onClick: function () { zoomBy(0.12); } });
+    hud.zOut = rb("zoom-out", "축소", { cls: "a1-rail__zoom", onClick: function () { zoomBy(-0.12); } });
+    hud.tilt = rb("tilt", "기울기", { cls: "a1-rail__zoom", onClick: function () { var v = C.MV.getView(); C.MV.setView({ tilt: v.tilt > 45 ? 32 : 55 }, 300); } });
     rail.append(hud.rLayer, hud.rBook, hud.rHome, hud.rAll, hud.zIn, hud.zOut, hud.tilt);
     syncRailZoom();
 
     // 아래 막대(64px): 오늘의 국토 문제 · 교통 · 하루 마치기
     var bot = document.getElementById("a1-bottom");
-    hud.concept = ui.btn({ kind: "quiet", icon: "help", label: "오늘의 문제", ariaLabel: "오늘의 국토 문제", onClick: function () { K.require("a1explore").openConcept(); } });
-    hud.trans = ui.btn({ kind: "quiet", icon: "layer-transport", label: "교통 1단계", onClick: function () { K.require("a1transport").open(); } });
-    hud.endDay = ui.btn({ kind: "secondary", icon: "day", label: "하루 마치기", onClick: function () { K.require("a1explore").endDay(); } });
+    // 왼쪽 둘도 테두리 있는 버튼으로(검수 39: 좁은 화면에서 두 글자가 한 문구처럼 붙어 보였음)
+    hud.concept = ui.btn({ kind: "secondary", icon: "help", label: "오늘의 문제", class: "a1-bbtn", onClick: function () { K.require("a1explore").openConcept(); } });
+    hud.trans = ui.btn({ kind: "secondary", icon: "layer-transport", label: "교통 1단계", class: "a1-bbtn", onClick: function () { K.require("a1transport").open(); } });
+    hud.endDay = ui.btn({ kind: "secondary", icon: "sunset", label: "하루 마치기", onClick: function () { K.require("a1explore").endDay(); } });
     bot.append(el("div", { class: "a1-bottom__l" }, hud.concept, hud.trans), hud.endDay);
 
     K.bus.on("map:view", K.debounce(syncAllBtn, 120));
@@ -223,6 +227,7 @@ K.define("a1main", function (K) {
     var far = C.MV.getView().zoom < 0.18;
     C.ui.setPressed(hud.rAll, far);
     C.ui.setLabel(hud.rAll, far ? "가까이 보기" : "전국 보기");
+    hud.rAll.setAttribute("aria-label", far ? "가까이 보기" : "전국 보기");
   }
   function toggleAll() {
     if (C.MV.getView().zoom < 0.18) goHome();
@@ -241,10 +246,8 @@ K.define("a1main", function (K) {
     if (!S || !hud.day) return;
     hud.day.querySelector(".a1-hud__v").textContent = S.day + "일째";
     var max = A.stepsMax(S), left = A.stepsLeft(S);
-    var dots = hud.steps.querySelector(".a1-dots");
-    dots.textContent = "";
-    for (var i = 0; i < max; i++) dots.appendChild(el("i", { class: i < left ? "is-on" : "" }));
-    hud.steps.querySelector(".a1-hud__lab").textContent = "발걸음 " + left + " / " + max;
+    hud.steps.querySelector(".a1-hud__v").textContent = left + "/" + max;
+    hud.steps.setAttribute("aria-label", "발걸음 " + left + " / " + max + " — 눌러서 설명 보기");
     hud.steps.title = "발걸음 " + left + " / " + max + " — 눌러서 설명 보기";
     hud.day.title = "날 — 눌러서 설명 보기";
     hud.know.querySelector(".a1-hud__v").textContent = String(A.knowledge(S));
@@ -304,13 +307,16 @@ K.define("a1main", function (K) {
 
   function startNew() {
     if (C.S) {
-      C.ui.confirm({ title: "새로 답사를 시작할까요?", message: "지금 답사 기록(날·발걸음·도장)이 처음으로 돌아가요. 수첩은 그대로 남아요.", ok: "새로 시작", cancel: "그만두기", danger: true })
+      C.ui.confirm({ title: "새로 답사를 시작할까요?", message: "지금 하던 답사(날짜·발걸음·지도에 찍은 도장)가 처음으로 돌아가요. 답사 수첩에 모은 기록은 그대로 남아요.", ok: "새로 시작", cancel: "그만두기", danger: true })
         .then(function (yes) { if (yes) pickHome(); });
     } else pickHome();
   }
 
   /* ---------------- 출발 고을 고르기 ---------------- */
   var RECO = ["11-서울", "21-부산", "25-대전", "24-광주", "22-대구", "35-남원시", "32-강릉시", "37-경주시"];
+  var RECO_NAME = { "24-광주": "호남 광주" };
+  var SIDO_SHORT = { "서울특별시": "서울", "부산광역시": "부산", "대구광역시": "대구", "인천광역시": "인천", "대전광역시": "대전", "울산광역시": "울산", "세종특별자치시": "세종",
+    "경기도": "경기", "강원특별자치도": "강원", "충청북도": "충북", "충청남도": "충남", "전북특별자치도": "전북", "전남광주통합특별시": "전남광주", "경상북도": "경북", "경상남도": "경남", "제주특별자치도": "제주" };
   function pickHome() {
     var ui = C.ui, D = C.D, MV = C.MV;
     document.getElementById("a1-title").hidden = true;
@@ -356,7 +362,9 @@ K.define("a1main", function (K) {
         listBox.textContent = "";
         var grid = el("div", { class: "a1-reco", role: "group", "aria-label": "추천 고을 8곳" });
         RECO.map(D.id).filter(function (x) { return x !== undefined; }).forEach(function (i) {
-          var b = ui.btn({ kind: "secondary", label: D.cities[i].name, onClick: function () { grid.querySelectorAll(".k-btn").forEach(function (x) { ui.setPressed(x, x === b); }); choose(i); } });
+          var nm = RECO_NAME[D.cities[i].key] || D.cities[i].name;   // "광주" → "호남 광주"(경기 광주시와 구분, 앱2와 같은 이름 — 총괄)
+          var b = ui.btn({ kind: "secondary", label: nm, ariaLabel: nm + " · " + D.cities[i].sido, onClick: function () { grid.querySelectorAll(".k-btn").forEach(function (x) { ui.setPressed(x, x === b); }); choose(i); } });
+          b.appendChild(el("span", { class: "a1-reco__sido", "aria-hidden": "true", text: SIDO_SHORT[D.cities[i].sido] || D.cities[i].sido }));
           b.setAttribute("aria-pressed", "false");
           grid.appendChild(b);
         });
@@ -472,9 +480,9 @@ K.define("a1main", function (K) {
     var ui = C.ui;
     var items = [
       { id: "book", label: "답사 수첩", icon: "notebook", sub: "고을 도감 · 시·도 인장 · 임무 · 기록" },
-      { id: "mission", label: "임무 장부", icon: "mission", sub: "국토 지킴이 임무 20개" },
+      { id: "mission", label: "임무", icon: "mission", sub: "국토 지킴이 임무 20개" },
       { id: "trans", label: "교통 발달", icon: "layer-transport", sub: "지금 " + C.S.stage + "단계" },
-      { id: "layer", label: "지도 레이어", icon: "layer-terrain", sub: "위치와 영역 · 지형 · 하천 · 기후 · 인구 · 산업 · 교통" },
+      { id: "layer", label: "지도 보기", icon: "layer-terrain", sub: "위치와 영역 · 지형 · 하천 · 기후 · 인구 · 산업 · 교통" },
       { id: "search", label: "고을 찾기", icon: "search", sub: "이름으로 찾아 지도에서 열기" },
       { id: "settings", label: "설정", icon: "settings", sub: "글자 크기 · 가벼운 그래픽 · 소리" },
       { id: "tut", label: "안내 다시 보기", icon: "help" },
@@ -513,7 +521,7 @@ K.define("a1main", function (K) {
       if (!ids.length) { box.appendChild(ui.empty({ text: "찾는 고을이 없어요. 이름을 다시 확인해 주세요." })); return; }
       var l = ui.list({ label: "고을", items: ids.map(function (i) {
         var c = D.cities[i];
-        var meta = C.S && !C.teacher ? (C.S.stamped[i] ? "도장" : C.A.reachable(C.S).has(i) ? "발걸음 " + C.A.reachable(C.S).get(i).cost : "") : "";
+        var meta = C.S && !C.teacher ? (C.S.stamped[i] ? "도장 찍음" : C.A.reachable(C.S).has(i) ? C.A.reachable(C.S).get(i).cost + "걸음" : "") : "";
         return { id: i, label: c.name, sub: c.sido, meta: meta, icon: "seal" };
       }), onSelect: function (i) { dlg.close(); setTimeout(function () { if (onPick) onPick(i); else K.require("a1explore").select(i, { fly: true, snap: "peek" }); }, 170); } });
       box.appendChild(l.el);
@@ -532,14 +540,16 @@ K.define("a1main", function (K) {
     var lite = ui.toggle({ label: C.t("W1.setting_light", "가벼운 그래픽"), checked: !!C.settings.lite, onChange: setLite });
     var two = ui.toggle({ label: "평면(2D) 지도", checked: C.MV.mode === "2d", onChange: set2d });
     var quiet = C.audio.quietToggle();
+    var ql = quiet.el.querySelector(".k-switch__label"); if (ql) ql.textContent = "교실 조용히(효과음 끄기)";   // 괄호 앞 띄어쓰기 통일(검수 48) — 공통 audio.js는 그대로
     var music = K.require("a1music").toggle();
     var btns = ui.toggle({ label: "버튼으로 지도 조작(확대·축소·기울기)", checked: !!C.settings.buttons, onChange: function (v) { C.settings.buttons = v; saveSettings(); syncRailZoom(); } });
-    var clear = ui.btn({ kind: "secondary", label: C.t("W1.setting_clear", "저장 기록 지우기"), icon: "close", onClick: function () {
+    // 되돌릴 수 없는 버튼: 휴지통 + 간주(오류)색 테두리·글자로 일반 버튼과 구분(검수 42)
+    var clear = ui.btn({ kind: "secondary", label: C.t("W1.setting_clear", "저장 기록 지우기"), icon: "trash", class: "a1-danger", onClick: function () {
       ui.confirm({ title: "저장 기록을 지울까요?", message: C.t("W1.setting_clear_hint", "답사 기록이 모두 사라져요."), ok: "지우기", cancel: "그만두기", danger: true }).then(function (yes) {
         if (!yes) return;
         store.del(KEY.save);
         C.S = null;
-        C.note("답사 기록을 지웠어요. 수첩은 남아 있어요.", { kind: "ok" });
+        C.note("하던 답사를 지웠어요. 답사 수첩은 그대로 남아 있어요.", { kind: "ok" });
         if (dlg) dlg.close();
         if (C.screen !== "title") showTitle(); else showTitle();
       });
@@ -548,8 +558,7 @@ K.define("a1main", function (K) {
     var body = el("div", { class: "a1-settings" },
       el("section", {}, lite.el, el("p", { class: "a1-hint", text: C.t("W1.setting_light_hint", "") }), two.el, quiet.el, music.el, el("p", { class: "a1-hint", text: C.t("W1.setting_music_hint", "") }), size.el, btns.el),
       el("section", { class: "a1-settings__danger" }, clear, el("p", { class: "a1-hint", text: C.t("W1.setting_clear_hint", "") })),
-      saveNote,
-      el("p", { class: "a1-hint k-ui" }, "지도: " + (C.MV.mode === "3d" ? "3D" : "평면") + " · 그래픽: " + (C.settings.lite ? "가벼움" : "보통") + (C.settings.benchFps ? " · 처음 잰 속도 초당 " + C.settings.benchFps + "장" : "")));
+      saveNote);   // 개발용 진단 줄(지도 3D · 잰 속도)은 학생 화면에서 뺌(검수 48)
     var dlg = ui.dialog({ title: "설정", body: body, width: 480 });
   }
   C.openSettings = openSettings;

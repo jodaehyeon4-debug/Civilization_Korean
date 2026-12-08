@@ -37,7 +37,7 @@ K.define("a2nextact", function (K) {
   var COUNTED = { merchant: 1, unit: 1 };   // 라벨에 "1/2"처럼 세는 종류(4.2.2)
   var LONG_MS = 600;
 
-  var root, undoB, mainB, labEl, subEl, moreB, fastB, sealB, svgEl, icEl, drawer;
+  var root, undoB, mainB, labEl, subEl, moreB, fastB, sealB, svgEl, icEl, capEl, drawer;
   var drawerOpen = false, sealFace = null, lastModel = null, memo = { key: null, st: null, m: null };
 
   function T(path, vars) { return C.t(path, "", vars); }
@@ -63,13 +63,8 @@ K.define("a2nextact", function (K) {
     if (it.mk) q.mk = it.mk;
     return q;
   }
-  function techTurns(id) {
-    var st = C.st, f = C.viewer;
-    var t = C.E.techTree(st, f).filter(function (x) { return x.id === id; })[0];
-    var sci = (C.E.income(st, f).net || {}).sci || 0;
-    if (!t || sci <= 0) return null;
-    return Math.max(1, Math.ceil((t.cost - t.prog) / sci));
-  }
+  // 기술 판·탭 판과 같은 계산(쌓아 둔 과학 포함 — 09 검수 #33: 인장 "3턴" vs 기술 판 "2턴")
+  function techTurns(id) { return K.require("eng.ux").techTurns(C.st, C.viewer, id); }
   /** 같은 종류 안에서 지금 고른 부대 다음 대상(없으면 고른 곳에서 가까운 것) */
   function pickItem(kind, items) {
     if (!items || !items.length) return { i: 0, item: null };
@@ -251,7 +246,9 @@ K.define("a2nextact", function (K) {
     sealB = el("button", { type: "button", class: "a2-next__seal" });
     svgEl = el("span", { class: "a2-next__svgwrap" });
     icEl = el("span", { class: "a2-next__ic", "aria-hidden": "true" });
-    sealB.append(svgEl, icEl);
+    // 인장 아래 보이는 이름(09 검수 #16): 할 일이 있으면 "다음 행동", 없으면 "다음 계절"(= 턴 넘기기). 좁은 판(M)은 "다음"
+    capEl = el("span", { class: "a2-next__cap", "aria-hidden": "true" }, el("span", { class: "a2-next__capl" }), el("span", { class: "a2-next__caps" }));
+    sealB.append(svgEl, icEl, capEl);
     attachLongPress(sealB, function () { press(); });
     root.append(undoB, body, sealB);
     if (drawer) {
@@ -323,6 +320,11 @@ K.define("a2nextact", function (K) {
     root.classList.toggle("has-n", hasRows && !moreB.hidden && nMust > 0);
     fastB.hidden = !(m.mode === "ai" && !C.skipAI);
     root.classList.toggle("has-fast", !fastB.hidden);
+    // 인장 이름
+    var mineEnd = m.mode === "mine" && m.kind === "end";
+    capEl.firstChild.textContent = m.mode !== "mine" ? "" : mineEnd ? (T("W22.label_short.end") || T("W22.label.end")) : C.t("WD.seal.must", "");
+    capEl.lastChild.textContent = m.mode !== "mine" ? "" : C.t("WD.seal.short", "");
+    sealB.classList.toggle("has-cap", m.mode === "mine");
     // 인장 안 아이콘
     icEl.textContent = "";
     if (m.mode === "mine" && m.icon) icEl.appendChild(I.node(m.icon, 32));

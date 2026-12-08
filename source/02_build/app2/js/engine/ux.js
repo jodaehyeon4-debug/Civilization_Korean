@@ -187,7 +187,7 @@ K.define("eng.ux", function (K) {
     policy: "policy", wonder: "wonder", route: "route", routes: "route", season: "season", event: "event", tech: "tech",
     trait: "bonus", difficulty: "bonus", deal: "deal", happy: "happy", floor: "floor" };
   function groupOf(tag) { return TAG_G[tag] || "event"; }
-  function pack(sum, total, list) {
+  function pack(sum, total, list, all) {
     var plus = [], minus = [];
     (list || Object.keys(sum).map(function (g) { return { g: g, v: sum[g] }; })).forEach(function (x) { if (x.v > 0) plus.push(x); else if (x.v < 0) minus.push(x); });
     plus.sort(function (a, b) { return b.v - a.v || (a.g < b.g ? -1 : a.g > b.g ? 1 : 0); });
@@ -197,9 +197,11 @@ K.define("eng.ux", function (K) {
       var rest = l.slice(3).reduce(function (s, x) { return s + x.v; }, 0);
       return l.slice(0, 3).concat([{ g: "etc", v: rest }]);
     }
-    return { total: total, plus: top(plus), minus: top(minus) };
+    return { total: total, plus: all ? plus : top(plus), minus: all ? minus : top(minus) };
   }
-  function incomeGroups(st, f) {
+  // o.all = 묶음을 4개(3 + 기타)로 줄이지 않음 — [내역 전체] 창이 자원 판과 같은 묶음을 다 보여 줄 때(09 검수 #29, 표시만)
+  function incomeGroups(st, f, o) {
+    var all = !!(o && o.all);
     var inc = L("eng.yields").income(st, f), out = {};
     var sums = {}; KEYS.forEach(function (k) { sums[k] = {}; });
     function add(k, g, v) { if (!v) return; sums[k][g] = (sums[k][g] || 0) + v; }
@@ -210,10 +212,10 @@ K.define("eng.ux", function (K) {
     KEYS.forEach(function (k) {
       // 0인 묶음(더하고 빼서 0)은 빼고, 합이 total과 같게
       Object.keys(sums[k]).forEach(function (g) { if (!sums[k][g]) delete sums[k][g]; });
-      out[k] = pack(sums[k], inc.net[k] != null ? inc.net[k] : inc.total[k]);
+      out[k] = pack(sums[k], inc.net[k] != null ? inc.net[k] : inc.total[k], null, all);
     });
     // 민심은 묶음 코드 대신 근거 글(src)을 그대로: {g:"happy", v, src}
-    out.happy = pack(null, inc.happy.value, (inc.happy.items || []).map(function (it) { return { g: "happy", v: it.v, src: it.src }; }));
+    out.happy = pack(null, inc.happy.value, (inc.happy.items || []).map(function (it) { return { g: "happy", v: it.v, src: it.src }; }), all);
     return out;
   }
 
@@ -238,6 +240,20 @@ K.define("eng.ux", function (K) {
     return o;
   }
 
+  /* techTurns(st, f, id, {boost?, sci?}) → 그 기술을 마치는 데 걸리는 턴(표시용, 09 검수 #33)
+   *   연구 중이 아닌 기술은 연구를 시작할 때 쌓아 둔 과학(F.sciBank)이 한꺼번에 들어가므로(tech.js addScience) 그만큼 뺀다.
+   *   boost = 퀴즈를 맞혀 비용의 BOOST.share만큼 앞당긴 경우. 매 턴 과학이 0 이하면 null. 인장 판·탭 판·기술 판이 모두 이것을 쓴다. */
+  function techTurns(st, f, id, o) {
+    o = o || {};
+    var F = st.factions[f], TE = L("eng.tech");
+    if (!F || F.techs[id]) return null;
+    var sci = o.sci != null ? o.sci : L("eng.yields").income(st, f).total.sci;
+    if (!(sci > 0)) return null;
+    var cost = TE.cost(st, f, id), prog = (F.prog[id] || 0) + (F.research === id ? 0 : (F.sciBank || 0));
+    if (o.boost) prog += Math.round(cost * ((RU.BOOST || {}).share || 0.4));
+    return Math.max(1, Math.ceil(Math.max(0, cost - prog) / sci));
+  }
+
   /* suggest(st, f, kind, n=2) → 추천 목록(점수 큰 순, 결정적)
    *   tech  : [{id, turns, plan?, why:[…]}]
    *   build : [{kind:"bld"|"unit", id, city, mk?, level?, turns, why:[…]}]
@@ -255,6 +271,8 @@ K.define("eng.ux", function (K) {
       var settleable = L("eng.apply").settleTargets(st, f).length > 0;
       TE.available(st, f).forEach(function (t) {
         var c = TE.cost(st, f, t), turns = Math.max(1, Math.ceil(Math.max(0, c - (F.prog[t] || 0)) / sci));
+        // 보여 주는 턴은 기술 판·탭 판과 같은 techTurns(쌓아 둔 과학 포함, 09 검수 #33). 순위 점수(v / turns)는 예전 값 그대로
+        var shown = techTurns(st, f, t, { sci: inc.total.sci }) || turns;
         var v = TECH_VAL[t] + 0.5, why = [], inPlan = plan.indexOf(t) >= 0;
         if (goal && GOAL_TECH[goal] && GOAL_TECH[goal].indexOf(t) >= 0) { v *= 1.5; why.push({ code: "goal" }); }
         if ((t === 2 || t === 13) && settleable) { v += 2; why.push({ code: "settleUp" }); }
@@ -265,9 +283,9 @@ K.define("eng.ux", function (K) {
         if (t === 5 && war && lc.border) { v += 4; why.push({ code: "defense", n: lc.border }); }
         if (RU.TECHS[t].era === F.era) v *= 1.15;
         if (inPlan) v *= 3;
-        why.push({ code: "soon", n: turns });
+        why.push({ code: "soon", n: shown });
         if (F.boost[t] == null) why.push({ code: "boost" });
-        var o = { id: t, turns: turns, v: v / turns, why: why };
+        var o = { id: t, turns: shown, v: v / turns, why: why };
         if (inPlan) o.plan = true;
         out.push(o);
       });
@@ -400,7 +418,7 @@ K.define("eng.ux", function (K) {
   /** 옛 이름 호환(D0): 새 행동은 apply.js H에 있으므로 아무것도 붙이지 않는다 */
   function install(handlers) { return handlers; }
 
-  return { nextActions: nextActions, buildPreview: buildPreview, incomeGroups: incomeGroups, suggest: suggest,
+  return { nextActions: nextActions, buildPreview: buildPreview, incomeGroups: incomeGroups, suggest: suggest, techTurns: techTurns,
            lessonGoal: lessonGoal, codex: codex, eventArea: eventArea, GOALS: GOALS,
            regionOfCity: function (c) { return L("eng.trade").regionOfCity(c); }, install: install };
 });

@@ -533,14 +533,8 @@ html:not(.a1--teacher) .a1-tband { display: none; }
 .a1-sheet.is-side .k-cs__peek .k-cs__nick { flex-basis: 100%; }
 .a1-sheet.is-side .a1-peek { width: 100%; justify-content: space-between; }
 
-/* 첫 안내가 가리키는 지도 도구(아이콘만 있는 버튼)에는 이름표를 붙여 준다 — "[레이어]"가 어느 버튼인지 글로도 보이게 */
-.a1-rail .a1-target { position: relative; overflow: visible; }
-.a1-rail .a1-target::after {
-  content: attr(aria-label); position: absolute; right: calc(100% + var(--sp-2)); top: 50%; transform: translateY(-50%);
-  padding: 2px var(--sp-2); white-space: nowrap; pointer-events: none;
-  background: var(--surface); color: var(--fg); border: 1.5px solid var(--fg); border-radius: var(--r-1);
-  font-family: var(--font-ui); font-size: var(--fs-cap); font-weight: 600; line-height: 1.4;
-}
+/* 첫 안내가 가리키는 지도 도구: 이제 버튼마다 이름이 보이므로 먹선 테두리만(아래 .a1-rail .a1-target) */
+.a1-rail .a1-target { position: relative; z-index: 1; outline-offset: -3px; }
 
 /* 송명(제목 서체)은 24px 이상에만(DESIGN 2장). 20px짜리 작은 제목은 UI 서체 600으로 */
 h4, .a1-inq__q, .a1-seals__n, .a1-trans__n { font-family: var(--font-ui); font-weight: 600; }
@@ -555,18 +549,14 @@ h4, .a1-inq__q, .a1-seals__n, .a1-trans__n { font-family: var(--font-ui); font-w
 .a1-hud__lab { font-weight: 500; color: var(--muted); }
 .a1-hud__stats { gap: var(--sp-2); }
 @media (max-width: 599px) {
-  /* 좁은 화면: 글자 이름은 화면 읽기에만(누르면 설명이 나옴) */
-  .a1-hud__lab { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* 좁은 화면: 글자 이름을 숫자 위 작은 줄로 쌓아 늘 보이게(검수 5 — 전에는 화면 읽기에만 있었음) */
   .a1-hud__stats { gap: var(--sp-1); }
 }
 @media (max-width: 359px) { .a1-hud__item { padding: 0 2px; } }
 
 /* 지도 위 발걸음 비용 숫자 앞에 짚신(발걸음) 그림 — 상단 띠 발걸음과 같은 그림 */
-.kmap-lb--cost.a1-cost { display: inline-flex; align-items: center; gap: 1px; padding-left: 2px; }
-.kmap-lb--cost.a1-cost::before {
-  content: ""; width: 0.8125rem; height: 0.8125rem; flex: none; background: currentColor;
-  -webkit-mask: var(--a1-step-mask) center / contain no-repeat; mask: var(--a1-step-mask) center / contain no-repeat;
-}
+/* (검수 7) 작은 짚신 그림이 숫자 8로 읽혀 "81·82"처럼 보였음 → 그림 없이 "1걸음" 글자로, 조금 크고 굵게 */
+.kmap-lb--cost.a1-cost { display: inline-block; font-size: 0.875rem; font-weight: 700; line-height: 1.25; padding: 0 0.3rem; min-width: 0; }
 :root { --a1-step-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3C16.5 3.2 17.5 6.5 16.6 10 16 12.5 16.8 15 16.4 18 16 20.4 14.2 21.5 12 21.5 9.6 21.5 8.2 20 8.4 17.6 8.7 14.8 7.4 12.4 7.6 9 7.8 5.5 9.4 2.8 13 3Z'/%3E%3Cpath d='M10 8H14.2M9.8 11.5H14.4'/%3E%3C/svg%3E"); }
 
 /* 수첩 특산물 빈 칸: 아이콘 없이 작은 점선 칸만 */
@@ -602,3 +592,114 @@ h4, .a1-inq__q, .a1-seals__n, .a1-trans__n { font-family: var(--font-ui); font-w
 .k-cs__title .k-cs__sido { min-width: 0; }
 .k-cs__title .k-cs__status { flex: none; white-space: nowrap; }
 @media (max-width: 420px) { .a1-sheet .k-cs__title .k-cs__sido { font-size: var(--fs-cap); } }
+
+
+/* =====================================================================
+   AGI(Gemini) 페이지 검수 고침(2026-12-08) — 10_agy_fix_app1.md
+   ===================================================================== */
+
+/* 상단 띠(검수 4·5·70): 발걸음·지식·도장은 이름 + 숫자. 넓은 화면은 한 줄, 좁은 화면은 이름을 숫자 위 작은 줄로 */
+.a1-hud__t { display: inline-flex; align-items: baseline; gap: var(--sp-1); }
+.a1-hud__v { font-weight: 600; }
+@media (max-width: 599px) {
+  .a1-hud__item { gap: 3px; padding: 0 3px; }
+  .a1-hud__t { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.12; }
+  .a1-hud__lab { font-size: var(--fs-cap); font-weight: 500; }
+  .a1-hud__v { font-size: var(--fs-body); }
+}
+@media (max-width: 359px) { .a1-hud__item > .k-ic { display: none; } }
+
+/* 오른쪽 지도 도구(검수 6·40): 아이콘 아래 이름을 늘 보이고, 화면 오른쪽 가장자리에 붙은 한 덩어리 막대로(떠 있는 네모 4개 → 붙은 판) */
+.a1-rail { right: 0; gap: 0; background: var(--surface); border: 1px solid var(--fg); border-right: 0; border-radius: var(--r-2) 0 0 var(--r-2); overflow: hidden; }
+.a1-rail .a1-rbtn {
+  --_bg: var(--surface);
+  flex-direction: column; justify-content: center; gap: 2px;
+  width: 4rem; min-height: 52px; padding: 5px 2px 4px; border-radius: 0;
+  font-size: var(--fs-cap); font-weight: 600; line-height: 1.15; white-space: nowrap; text-decoration: none;
+}
+.a1-rail .a1-rbtn > .k-ic { margin: 0; }
+.a1-rail .a1-rbtn + .a1-rbtn { border-top: 1px solid var(--border-soft); }
+.a1-rail .a1-rbtn[aria-pressed="true"] { --_bg: var(--pressed-bg); }
+.a1-rail .a1-rbtn[hidden] { display: none; }
+@media (hover: hover) { .a1-rail .a1-rbtn:hover:not([aria-pressed="true"]) { --_bg: var(--hover-bg); } }
+@media (min-width: 900px) { .a1-has-sheet .a1-rail { right: var(--side-w); } }
+@media (max-width: 599px) { .a1-rail .a1-rbtn { width: 3.75rem; min-height: 50px; } }
+
+/* 아래 막대(검수 39): 왼쪽 두 버튼도 테두리 버튼, 사이 10px */
+.a1-bottom__l { gap: 10px; overflow: visible; }
+.a1-bottom__l .a1-bbtn { padding: 0 var(--sp-3); }
+@media (max-width: 420px) {
+  .a1-bottom__l .a1-bbtn > .k-ic, .a1-bottom > .k-btn > .k-ic { display: none; }
+  .a1-bottom__l .a1-bbtn { padding: 0 var(--sp-2); white-space: normal; line-height: 1.15; }
+  .a1-bottom > .k-btn { padding: 0 var(--sp-3); }
+}
+
+/* 출발 고을 추천: 이름 아래 시·도 짧은 이름(광주 = 전남광주, 경기 광주시와 구분 — 검수 72) */
+.a1-reco .k-btn { flex-direction: column; gap: 0; min-height: 52px; line-height: 1.2; }
+.a1-reco__sido { font-size: var(--fs-cap); font-weight: 500; color: var(--muted); }
+
+/* 답사 수첩 머리(검수 41): 글자 있는 [지도로] + 이름 붙은 표지 인장 */
+.a1-page__back { padding: 0 var(--sp-3); margin-left: var(--sp-1); }
+.a1-cover { align-items: center; gap: 2px; }
+.a1-cover__t { font-size: var(--fs-cap); font-weight: 600; color: var(--muted); margin-right: var(--sp-1); white-space: nowrap; }
+@media (max-width: 420px) { .a1-cover > svg:nth-of-type(n+4) { display: none; } }
+.a1-nb__note { font-size: var(--fs-cap); color: var(--fg); line-height: 1.5; margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); }
+
+/* 기록 탭 특산물(검수 8): 모은 칸과 빈 칸을 같은 크기로, 빈 칸은 "?" + 또렷한 점선(대비 3:1 넘게) */
+.a1-goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--sp-1); }
+.a1-goods__i, .a1-goods__i:not(.is-on) { width: auto; min-height: 40px; padding: 0 var(--sp-2); }
+.a1-goods__i:not(.is-on) { justify-content: center; border: 1.5px dashed var(--muted); color: var(--muted); }
+.a1-goods__q { font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-body); }
+.a1-log__d { color: var(--fg); font-weight: 600; }
+.a1-log { font-size: var(--fs-body); gap: var(--sp-1); }
+
+/* 설정(검수 42·48): 되돌릴 수 없는 [저장 기록 지우기]는 간주(오류)색 테두리·글자 + 휴지통. 켬/끔 글자는 먹색 */
+.a1-settings .a1-danger { --_fg: var(--error); --_line: var(--error); --_bw: 2px; }
+@media (hover: hover) { .a1-settings .a1-danger:hover:not([aria-disabled="true"]) { --_bg: var(--hover-bg); } }
+.k-switch__state { color: var(--fg); font-weight: 600; }
+.a1-settings__danger .a1-hint { color: var(--fg); }
+
+/* 고을 카드(검수 43): "이 자리에 있는 까닭"을 본문 크기·먹색 글자의 옅은 상자로 */
+.k-cs__why { margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); font-size: var(--fs-body); line-height: 1.6; color: var(--fg); background: var(--sunken); border-radius: var(--r-1); }
+.k-goods__grade { color: var(--fg); }
+.k-cs__status { color: var(--fg); }
+.a1-terr__note { margin-top: var(--sp-1); }
+
+/* 수업 화면 차시 설명 띠: 몸만 스크롤, [문제 띄우기]는 아래에 고정. 아래로 더 있으면 끝 줄을 흐리게(검수 2) */
+.a1-tband { overflow: hidden; padding: 0; gap: 0; }
+.a1-tband__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+.a1-tband__body > * { flex: none; }
+.a1-tband__body.is-more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.75rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.75rem), transparent); }
+.a1-tband__act { position: static; flex: none; margin: 0; }
+/* 넓고 낮은 화면(1366×768 등 차시 줄이 위에 있는 경우): 띠를 왼쪽 세로 판으로 → 수업 질문까지 한 번에 보이고, 지도는 오른쪽 남은 칸에 맞춤(검수 1) */
+@media (min-width: 900px) and (max-height: 899px) {
+  .a1-tband { top: calc(var(--a1-thead-h, var(--hud-top)) + var(--a1-lessons-h, 49px)); bottom: 0; max-height: none; width: clamp(22rem, 34vw, calc(520px * var(--k-big, 1))); border-top: 0; border-radius: 0; }
+}
+@media (max-width: 899px) { .a1-tband { max-height: 40vh; } }
+/* 차시 줄 가로 스크롤 막대 숨김(손가락·[더 보기]로 넘김 — 검수 3) */
+.a1-lessons { scrollbar-width: none; }
+.a1-lessons::-webkit-scrollbar { display: none; }
+/* 휴대폰: 차시 6개를 한 줄 6칸(번호 + 이름)으로 다 보이고, 수업 도구 둘은 그 아래 한 줄(검수 3) */
+@media (max-width: 599px) {
+  .a1--teacher .a1-lessons { display: grid; grid-template-columns: minmax(0, 1fr); overflow: visible; }
+  .a1-lessons__list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .a1-lesson { flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 2px; white-space: normal; text-align: center; font-size: var(--fs-cap); line-height: 1.15; word-break: keep-all; }
+  .a1-lessons__list li:last-child .a1-lesson { border-right: 0; }
+  .a1-lesson__no { width: 24px; height: 24px; }
+  .a1-lessons__tools { display: grid; grid-template-columns: 1fr 1fr; border-left: 0; border-top: 1px solid var(--border-soft); }
+  .a1-lessons__tools .k-btn { justify-content: center; }
+  .a1--teacher .a1-lessons__more { display: none; }
+}
+/* 좁은 수업 화면: 지도 상자를 설명 띠 위까지만(가장 멀리 본 지도가 남은 칸에 맞게), 지도 도구는 숨김(차시가 카메라를 정함) — 검수 2 */
+@media (max-width: 899px) {
+  .a1--teacher .a1-map, .a1--teacher .a1-pins { bottom: var(--a1-tband-h, 0px); }
+}
+@media (max-width: 599px) { .a1--teacher .a1-rail { display: none; } }
+/* 화면 밖 섬 표식: 가장자리에 붙이고 화살표로 방향 */
+.a1-pin__ar { display: none; font-weight: 700; }
+.a1-pin.is-edge-l .a1-pin__ar--l, .a1-pin.is-edge-r .a1-pin__ar--r { display: inline; }
+.a1-pin.is-edge-l, .a1-pin.is-edge-r { margin-left: 0; background: var(--surface); border: 1.5px solid var(--fg); border-radius: var(--r-1); min-height: 36px; margin-top: -18px; text-shadow: none; }
+.a1-pin.is-edge-r { transform-origin: right center; }
+/* 지도 도구: 이름이 가장 긴 버튼("가까이 보기")에 맞춰 같은 폭 */
+.a1-rail .a1-rbtn { width: auto; min-width: 4rem; padding-left: 6px; padding-right: 6px; }
+@media (max-width: 599px) { .a1-rail .a1-rbtn { width: auto; min-width: 3.5rem; padding-left: 4px; padding-right: 4px; } }

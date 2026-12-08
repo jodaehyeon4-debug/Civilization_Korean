@@ -61,7 +61,7 @@ K.define("a1inquiry", function (K) {
       body.appendChild(el("div", { class: "a1-inq__act" }, ui.btn({ kind: "primary", label: "지도에서 증거 보기", icon: "next", onClick: function () { cur.step = "evidence"; L.setLayer(card.evidence[0].layer); render(); } })));
     } else if (cur.step === "evidence") {
       body.appendChild(stepper(1));
-      body.appendChild(el("p", { class: "a1-inq__lead", text: "레이어를 바꿔 가며 " + C.name(cur.u) + " 둘레를 살펴보세요." }));
+      body.appendChild(el("p", { class: "a1-inq__lead", text: "아래 증거를 눌러 지도 보기를 바꿔 가며 " + C.name(cur.u) + " 둘레를 살펴보세요." }));
       var row = el("div", { class: "a1-inq__ev" });
       card.evidence.forEach(function (ev, i) {
         var w = C.t("W3." + ev.layer, { title: ev.layer });
@@ -77,7 +77,7 @@ K.define("a1inquiry", function (K) {
     } else if (cur.step === "choose") {
       body.appendChild(stepper(2));
       body.appendChild(el("p", { class: "a1-inq__q", text: card.question }));
-      body.appendChild(el("p", { class: "a1-inq__lead", text: "알맞은 까닭을 모두 고르세요(1~3개)." }));
+      body.appendChild(el("p", { class: "a1-inq__lead", text: "알맞은 까닭을 모두 골라 보세요. 하나일 수도, 여러 개일 수도 있어요(세 개까지)." }));
       var grid = el("div", { class: "a1-factors", role: "group", "aria-label": "까닭 고르기" });
       C.A.FACTORS.forEach(function (f) {
         var on = cur.picked.indexOf(f) >= 0;
@@ -102,7 +102,7 @@ K.define("a1inquiry", function (K) {
       var good = r.exact;
       var res = el("div", { class: "k-explain " + (good ? "is-right" : "is-wrong") }, K.require("icons").node(good ? "check" : r.score ? "warn" : "close", 24),
         el("p", {}, el("span", { class: "k-explain__h", text: good ? "맞아요" : r.score ? "일부만 맞았어요" : "아니에요" }),
-          "정답 까닭: " + r.answer.join(", ") + (r.gain ? " · 지식 +" + r.gain : "")));
+          "알맞은 까닭: " + r.answer.join(", ") + (r.gain ? " · 지식 +" + r.gain : "")));
       body.appendChild(res);
       if (!good) body.appendChild(el("p", { class: "a1-inq__hint" }, el("b", { text: "다시 보기 " }), card.hint));
       var ex = el("div", { class: "a1-inq__exp" });
@@ -119,7 +119,7 @@ K.define("a1inquiry", function (K) {
     if (C.teacher || !S) cur.result = C.A.scoreCard(cur.key, cur.picked);
     else { cur.result = C.A.finishCard(S, cur.key, cur.picked); C.save(); C.refreshHud(); }
     C.audio.play(cur.result.exact ? "correct" : "wrong");
-    C.ui.live(cur.result.exact ? "맞아요. 탐구 카드를 모았어요." : "정답 까닭은 " + K.josa(cur.result.answer.join(", "), "이에요") + ".");
+    C.ui.live(cur.result.exact ? "맞아요. 탐구 카드를 모았어요." : "알맞은 까닭은 " + K.josa(cur.result.answer.join(", "), "이에요") + ".");
     cur.step = "explain";
     render();
     K.bus.emit("a1:card", { key: cur.key, score: cur.result.score });
@@ -131,7 +131,7 @@ K.define("a1inquiry", function (K) {
     var u = cur.u;
     cur = null;
     K.require("a1explore").select(u, { snap: "peek" });
-    C.note("탐구 카드를 수첩에 모았어요.", { kind: "ok", ms: 2400, action: { label: "수첩", onClick: function () { K.require("a1notebook").open("record"); } } });
+    C.note("탐구 카드를 답사 수첩에 모았어요.", { kind: "ok", ms: 2400, action: { label: "답사 수첩", onClick: function () { K.require("a1notebook").open("record"); } } });
   }
 
   return { open: open, pictureFor: pictureFor };

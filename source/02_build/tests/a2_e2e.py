@@ -616,7 +616,7 @@ async def do_trade(pg, run, label=None):
         if label and not run.did.get("queue_merchant"):
             await shot(pg, run, "queue_merchant")
             run.did["queue_merchant"] = 1
-        buy = pg.locator(".a2-qrow .k-btn--secondary", has_text="사기")
+        buy = pg.locator(".a2-qrow .k-btn--secondary", has_text="바로 짓기")
         n = await buy.count()
         for i in range(n):
             t = await buy.nth(i).get_attribute("aria-disabled")

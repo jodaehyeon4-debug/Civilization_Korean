@@ -8,6 +8,7 @@ K.define("a1notebook", function (K) {
   var el = K.el;
   var page = null, tabsApi = null;
 
+  var SIDO16 = "교과서에서는 17개 시·도로 배웠을 수 있어요. 2026년 7월 광주광역시와 전라남도가 합쳐져 지금은 16개예요.";
   function has(u) { return !!((C.S && C.S.stamped[u]) || C.book.towns[u]); }
   function sealHas(code) { return !!((C.S && C.S.seals[code]) || C.book.seals[code]); }
   function goodHas(g) { return !!((C.S && C.S.goods.indexOf(g) >= 0) || C.book.goods[g]); }
@@ -17,16 +18,19 @@ K.define("a1notebook", function (K) {
     page = document.getElementById("a1-page");
     page.textContent = "";
     var I = K.require("icons");
-    var sealsRow = el("div", { class: "a1-cover", "aria-label": "수첩 표지 인장" });
-    C.D.sidoOrder.forEach(function (code) { if (sealHas(code)) { var s = el("span", { title: C.A.sidoName(code) }); s.innerHTML = ui.stamp({ size: 24, label: C.A.sidoName(code) + " 인장" }); sealsRow.appendChild(s.firstChild); } });
-    var back = ui.btn({ kind: "icon", icon: "back", label: "지도로 돌아가기", onClick: close });
+    // 표지 인장: 이름 없는 주황 네모가 닫기 버튼처럼 보였음(검수 41) → "표지 인장 N" 글을 붙이고, 닫기는 글자 있는 [지도로] 하나
+    var nSeal = C.D.sidoOrder.filter(sealHas).length;
+    var sealsRow = el("div", { class: "a1-cover", role: "img", "aria-label": "수첩 표지에 찍힌 시·도 인장 " + nSeal + "개" },
+      el("span", { class: "a1-cover__t k-ui", "aria-hidden": "true", text: "표지 인장 " + nSeal }));
+    C.D.sidoOrder.forEach(function (code) { if (sealHas(code)) { var s = el("span", { title: C.A.sidoName(code) }); s.innerHTML = ui.stamp({ size: 24 }); sealsRow.appendChild(s.firstChild); } });
+    var back = ui.btn({ kind: "secondary", icon: "back", label: "지도로", ariaLabel: "지도로 돌아가기", class: "a1-page__back", onClick: close });
     var head = el("header", { class: "a1-page__head" }, back, el("h2", { class: "a1-page__h", text: "답사 수첩" }), sealsRow);
     tabsApi = ui.tabs({
       label: "수첩",
       active: tab || "towns",
       tabs: [
-        { id: "towns", label: "고을 도감", icon: "seal", render: towns },
-        { id: "seals", label: "시·도 인장", icon: "knowledge", render: seals },
+        { id: "towns", label: "고을 도감", icon: "knowledge", render: towns },   // 도감 = 책, 인장 = 도장(검수 41)
+        { id: "seals", label: "시·도 인장", icon: "seal", render: seals },
         { id: "missions", label: "임무", icon: "mission", render: missions },
         { id: "record", label: "기록", icon: "notebook", render: record },
       ],
@@ -58,6 +62,7 @@ K.define("a1notebook", function (K) {
     var n = 0; for (var u = 0; u < D.U; u++) if (has(u)) n++;
     var wrap = el("div", { class: "a1-towns" });
     wrap.appendChild(el("p", { class: "a1-nb__sum" }, "도장 찍은 고을 ", el("b", { class: "k-num", text: String(n) }), " / " + D.U));
+    wrap.appendChild(el("p", { class: "a1-nb__note k-ui", text: "시·도 16개로 묶었어요. " + SIDO16 }));
     if (!n) wrap.appendChild(ui.hexSlot(C.t("W1.empty_towns", "도장을 찍은 고을이 여기에 채워져요.")));
     D.sidoOrder.forEach(function (code) {
       var ids = D.sido[code];
@@ -87,7 +92,7 @@ K.define("a1notebook", function (K) {
   function townCard(u) {
     var D = C.D, city = D.cities[u];
     var CS = K.require("citysheet");
-    var node = CS.render(city, { app: "app1", goods: D.goods, terr: D.graph.terr[u], status: { stamped: true } });
+    var node = K.require("a1explore").terrNote(CS.render(city, { app: "app1", goods: D.goods, terr: D.graph.terr[u], status: { stamped: true } }), city, D.graph.terr[u]);
     var acts = [{ label: "지도에서 보기", kind: "primary", value: 1, onClick: function () { setTimeout(function () { close(); K.require("a1explore").select(u, { fly: true, snap: "peek" }); }, 170); } }];
     if (C.S && C.S.cardsOpen[city.key]) acts.unshift({ label: "탐구 카드", kind: "secondary", value: 2, onClick: function () { setTimeout(function () { close(); K.require("a1inquiry").open(city.key); }, 170); } });
     C.ui.dialog({ label: city.name + " 고을 카드", body: node, actions: acts, width: 520 });
@@ -102,6 +107,7 @@ K.define("a1notebook", function (K) {
     var got = D.sidoOrder.filter(sealHas).length;
     var best = C.book.sealBest || {};
     wrap.appendChild(el("p", { class: "a1-nb__sum" }, "모은 인장 ", el("b", { class: "k-num", text: String(got) }), " / " + D.sidoOrder.length));
+    wrap.appendChild(el("p", { class: "a1-nb__note k-ui", text: SIDO16 }));   // 총괄 결정: 16개 유지 + 교과서 17개와의 차이 안내(검수 9)
     wrap.appendChild(el("p", { class: "a1-hint", text: C.t("W1.empty_seals", "") + " " + C.t("W1.seal_effect", "") }));
     wrap.appendChild(el("p", { class: "a1-hint", text: C.t("W1.seal_record", "") }));
     var ul = el("ul", { class: "a1-seals__list" });
@@ -136,26 +142,31 @@ K.define("a1notebook", function (K) {
     return K.require("a1missions").ledger(C.S, C.D, { img: C.img, onMark: function (mk) { close(); setTimeout(function () { K.require("a1explore").openMark(mk); }, 180); } });
   }
 
-  /* ---- 기록: 특산물 45 · 탐구 카드 12 · 쪽지 ---- */
+  /* ---- 기록: 답사 기록(요약·최근 일지) → 탐구 카드 → 특산물 45 ----
+   * 탭 이름이 "기록"이라 답사 기록을 맨 위에(검수 8: 전에는 빈 특산물 칸 44개가 첫 화면을 다 차지해 기록이 화면 밖에 있었음) */
   function record() {
     var D = C.D, ui = C.ui, I = K.require("icons"), CS = K.require("citysheet");
     var wrap = el("div", { class: "a1-record" });
-    // 특산물(분류별)
-    var cats = [];
-    D.goods.forEach(function (g) { if (cats.indexOf(g.cat) < 0) cats.push(g.cat); });
-    var gotG = D.goods.filter(function (g) { return goodHas(g.id); }).length;
-    var gsec = el("section", { class: "a1-rec__sec" }, el("h3", { class: "a1-rec__h" }, "특산물", el("span", { class: "k-num k-muted", text: " " + gotG + " / " + D.goods.length })));
-    if (!gotG) gsec.appendChild(el("p", { class: "a1-hint", text: C.t("W1.empty_goods", "") }));
-    cats.forEach(function (cat) {
-      var ul = el("ul", { class: "a1-goods" });
-      D.goods.filter(function (g) { return g.cat === cat; }).forEach(function (g) {
-        var on = goodHas(g.id);
-        ul.appendChild(on ? el("li", { class: "a1-goods__i is-on" }, I.node(CS.GOODS_ICON[cat] || "f-market", 20), el("span", { text: g.name }))
-          : el("li", { class: "a1-goods__i", title: "아직 만나지 못한 특산물" }, el("span", { class: "k-vh", text: "아직 만나지 못한 특산물" })));   // 빈 칸은 점선만(같은 아이콘을 늘어놓지 않음)
+    // 답사 기록·최근 일지
+    if (C.S) {
+      var pool = []; C.S.order.forEach(function (u) { pool = pool.concat(K.require("quiz").forCity(D.cities[u])); });
+      var st = K.require("quiz").stats(C.S.hist, pool);
+      var fin = C.book.best && C.book.best.finish;
+      var dl = el("dl", { class: "k-dl" },
+        el("dt", { text: "답사한 날" }), el("dd", { text: C.S.day + "일째 · " + (C.S.ended ? (C.S.endedDay || C.S.day) + "일 만에 " + D.U + "곳 모두" : C.S.day + "일 동안 " + C.S.order.length + "곳(출발 고을 포함)") }),
+        fin ? el("dt", { text: "가장 빠른 완주" }) : null, fin ? el("dd", { text: fin + "일 만에 " + D.U + "곳" }) : null,
+        el("dt", { text: "시·도 인장" }), el("dd", { text: Object.keys(C.S.seals).length + "개 / " + D.sidoOrder.length + "개" }),
+        el("dt", { text: "답사 쪽지" }), el("dd", { text: st.attempts + "번 풀어서 " + st.correct + "번 맞힘" }),
+        el("dt", { text: "오늘의 문제" }), el("dd", { text: C.S.concept.n + "번 풀어서 " + C.S.concept.right + "번 맞힘" }),
+        el("dt", { text: "교통" }), el("dd", { text: C.S.stage + "단계 · " + C.t("W6." + C.S.stage + ".name", "") }),
+        el("dt", { text: "지식" }), el("dd", { text: "모은 지식 " + C.S.kEarned + " · 쓴 지식 " + C.S.kSpent }));
+      var log = el("ol", { class: "a1-log" });
+      C.S.log.slice(-12).reverse().forEach(function (x) {
+        var t = x.t === "도장" ? C.name(x.u) + " 도장 찍음" : x.t === "출발" ? C.name(x.u) + "에서 출발" : x.t === "교통" ? "교통 " + x.n + "단계 열림" : x.t === "인장" ? C.A.sidoName(x.c) + " 인장 찍음(" + x.n + "일 만에)" : "새로운 하루 시작";
+        log.appendChild(el("li", {}, el("span", { class: "k-num a1-log__d", text: x.d + "일째: " }), t));
       });
-      gsec.append(el("h4", { class: "a1-rec__cat", text: cat }), ul);
-    });
-    wrap.appendChild(gsec);
+      wrap.appendChild(el("section", { class: "a1-rec__sec" }, el("h3", { class: "a1-rec__h", text: "답사 기록" }), dl, el("h4", { class: "a1-rec__cat", text: "최근 일지" }), log));
+    }
     // 탐구 카드
     var csec = el("section", { class: "a1-rec__sec" }, el("h3", { class: "a1-rec__h", text: "탐구 카드" }));
     var opened = D.cardKeys.filter(function (k) { return C.S && C.S.cardsOpen[k]; });
@@ -178,26 +189,22 @@ K.define("a1notebook", function (K) {
     });
     csec.appendChild(cl);
     wrap.appendChild(csec);
-    // 쪽지·하루 기록
-    if (C.S) {
-      var pool = []; C.S.order.forEach(function (u) { pool = pool.concat(K.require("quiz").forCity(D.cities[u])); });
-      var st = K.require("quiz").stats(C.S.hist, pool);
-      var fin = C.book.best && C.book.best.finish;
-      var dl = el("dl", { class: "k-dl" },
-        el("dt", { text: "답사한 날" }), el("dd", { text: C.S.day + "일째 · " + (C.S.ended ? (C.S.endedDay || C.S.day) + "일 만에 " + D.U + "곳 모두" : C.S.day + "일 동안 " + C.S.order.length + "곳") }),
-        fin ? el("dt", { text: "가장 빠른 완주" }) : null, fin ? el("dd", { text: fin + "일 만에 " + D.U + "곳" }) : null,
-        el("dt", { text: "시·도 인장" }), el("dd", { text: Object.keys(C.S.seals).length + "개 / " + D.sidoOrder.length + "개" }),
-        el("dt", { text: "쪽지 푼 횟수" }), el("dd", { text: st.attempts + "번 (맞힘 " + st.correct + ")" }),
-        el("dt", { text: "오늘의 국토 문제" }), el("dd", { text: C.S.concept.n + "번 풂 · " + C.S.concept.right + "번 맞힘" }),
-        el("dt", { text: "교통" }), el("dd", { text: C.S.stage + "단계 · " + C.t("W6." + C.S.stage + ".name", "") }),
-        el("dt", { text: "지식" }), el("dd", { text: "모은 " + C.S.kEarned + " · 쓴 " + C.S.kSpent }));
-      var log = el("ol", { class: "a1-log" });
-      C.S.log.slice(-12).reverse().forEach(function (x) {
-        var t = x.t === "도장" ? C.name(x.u) + "에 도장" : x.t === "출발" ? C.name(x.u) + "에서 출발" : x.t === "교통" ? "교통 " + x.n + "단계 열림" : x.t === "인장" ? C.A.sidoName(x.c) + " 인장(" + x.n + "일 만에)" : "새날";
-        log.appendChild(el("li", {}, el("span", { class: "k-num k-muted", text: x.d + "일 " }), t));
+    // 특산물(분류별): 모은 칸과 빈 칸을 같은 크기로, 빈 칸은 "?" + 또렷한 점선(검수 8)
+    var cats = [];
+    D.goods.forEach(function (g) { if (cats.indexOf(g.cat) < 0) cats.push(g.cat); });
+    var gotG = D.goods.filter(function (g) { return goodHas(g.id); }).length;
+    var gsec = el("section", { class: "a1-rec__sec" }, el("h3", { class: "a1-rec__h" }, "특산물", el("span", { class: "k-num k-muted", text: " " + gotG + " / " + D.goods.length })));
+    gsec.appendChild(el("p", { class: "a1-hint", text: C.t("W1.empty_goods", "") }));
+    cats.forEach(function (cat) {
+      var ul = el("ul", { class: "a1-goods" });
+      D.goods.filter(function (g) { return g.cat === cat; }).forEach(function (g) {
+        var on = goodHas(g.id);
+        ul.appendChild(on ? el("li", { class: "a1-goods__i is-on" }, I.node(CS.GOODS_ICON[cat] || "f-market", 20), el("span", { text: g.name }))
+          : el("li", { class: "a1-goods__i", title: "아직 만나지 못한 특산물" }, el("span", { class: "a1-goods__q", "aria-hidden": "true", text: "?" }), el("span", { class: "k-vh", text: "아직 만나지 못한 특산물" })));
       });
-      wrap.appendChild(el("section", { class: "a1-rec__sec" }, el("h3", { class: "a1-rec__h", text: "답사 기록" }), dl, el("h4", { class: "a1-rec__cat", text: "최근 일지" }), log));
-    }
+      gsec.append(el("h4", { class: "a1-rec__cat", text: (CS.A1 && CS.A1.cat[cat]) || cat }), ul);
+    });
+    wrap.appendChild(gsec);
     return wrap;
   }
 

@@ -71,7 +71,7 @@ K.define("a2result", function (K) {
           C.ui.bar(Math.min(1, s.have / s.need), Rep().stepText(g.id, s.code))));
       });
       sec.appendChild(ul);
-      sec.appendChild(el("p", { class: "a2-vgoal__r k-muted", text: g.done ? T("W24." + g.id + ".done", "") : T("W24.goal_ui.reward", "목표를 이루면 인장 도장을 받아요. 점수와 자원은 바뀌지 않아요.") }));
+      sec.appendChild(el("p", { class: "a2-vgoal__r k-muted", text: g.done ? T("W24." + g.id + ".done", "") : T("W24.goal_ui.reward", "목표를 이루면 도장을 받아요. 점수와 자원은 바뀌지 않아요.") }));
       box.appendChild(sec);
     }
     if (!tut && st.phase !== "over") {
@@ -105,8 +105,15 @@ K.define("a2result", function (K) {
         // 30분 수업(18턴)은 기술 24개를 다 배울 수 없어 과학 승리가 닫혀 있음 → 막대 대신 회색 안내(08 검토 M5)
         var sm = R.VICTORY && R.VICTORY.scoreMode && R.VICTORY.scoreMode.lesson;
         grid.appendChild(el("section", { class: "a2-vic__row is-off" },
-          el("h3", { class: "a2-vic__h" }, I.node(C.VICT.science, 24), el("span", { text: "과학 승리 · 45분 수업·길게에서만" })),
+          el("h3", { class: "a2-vic__h" }, I.node(C.VICT.science, 24), el("span", { text: "과학 승리 · 45분 수업·긴 수업에서만" })),
           el("p", { class: "a2-vic__d k-muted", text: "30분 수업은 " + st.limits.turns + "턴이라 기술을 다 배울 수 없어요. 배운 기술은 점수에 들어가요" + (sm && sm.tech ? "(기술 1개 = " + sm.tech + "점)" : "") + "." })));
+        return;
+      }
+      if (tut && t[0] !== "score") {
+        // 배우기 판은 점수로만 승부(엔진이 다른 길 목표를 닿을 수 없는 값으로 막아 둠) → 막대·목표 숫자 대신 안내 글(09 검토 #35)
+        grid.appendChild(el("section", { class: "a2-vic__row is-off" },
+          el("h3", { class: "a2-vic__h" }, I.node(C.VICT[t[0]], 24), el("span", { text: t[1] + " 승리 · 본 판에서" })),
+          el("p", { class: "a2-vic__d k-muted", text: "배우기 판에서는 점수로만 승부를 가려요. 본 판에서는 " + GOAL[t[0]].replace("{need}", String((prog[C.viewer] || prog[fs[0]]).conquest.ownedNeed)) })));
         return;
       }
       var sec = el("section", { class: "a2-vic__row" },
@@ -152,7 +159,8 @@ K.define("a2result", function (K) {
     s.className = "a2-screen a2-result" + (win ? " is-win" : " is-lose");
     var type = w.type || "score";
     var title = win ? C.t("W19." + type + ".name", "승리") : C.t("W19.defeat.title", "이번 판은 졌어요");
-    var text = win ? C.t("W19." + type + ".text", "", { need: (C.E.victoryProgress(st, w.f).conquest || {}).ownedNeed || "" }) : (st.factions[me].alive ? C.t("W19.defeat.text", "") : C.t("W19.defeat.eliminated", ""));
+    // 졌을 때: 점수로 끝난 판은 "먼저 승리 조건을 이루었어요"가 아니라 점수 비교 글(09 검토 #31)
+    var text = win ? C.t("W19." + type + ".text", "", { need: (C.E.victoryProgress(st, w.f).conquest || {}).ownedNeed || "" }) : (st.factions[me].alive ? C.t(type === "score" ? "W19.defeat.score" : "W19.defeat.text", "") : C.t("W19.defeat.eliminated", ""));
     var img = C.img.a2_victory;
     var art = el("div", { class: "a2-result__art" }, img ? el("img", { src: img, alt: "" }) : null);
     var head = el("div", { class: "a2-result__head" },
@@ -182,7 +190,7 @@ K.define("a2result", function (K) {
       var ul = el("ul", { class: "a2-learn__cities" });
       mine.forEach(function (m) {
         var why = [];
-        C.RES.forEach(function (r) { if (m.y[r[0]] >= 3 && m.y.why && m.y.why[r[0]] && m.y.why[r[0]].length) why.push(r[1] + " " + m.y[r[0]] + " ← " + m.y.why[r[0]].join(", ").replace(/교통결절/g, "교통이 모이는 곳")); });
+        C.RES.forEach(function (r) { if (m.y[r[0]] >= 3 && m.y.why && m.y.why[r[0]] && m.y.why[r[0]].length) why.push(r[1] + " " + m.y[r[0]] + "(" + m.y.why[r[0]].join(", ").replace(/교통결절/g, "교통이 모이는 곳") + " 덕분)"); });
         ul.appendChild(el("li", {}, el("strong", { text: C.cname(m.i) }), el("span", { class: "k-muted", text: " " + (why.slice(0, 2).join(" / ") || "고르게 내는 고을") })));
       });
       learn.append(el("h3", { class: "a2-h", text: "우리 고을이 잘한 까닭" }), ul);
@@ -190,9 +198,9 @@ K.define("a2result", function (K) {
     var F = st.factions[me];
     var ql = F.quizLog || [];
     var right = ql.filter(function (q) { return q.ok; }).length;
-    learn.append(el("h3", { class: "a2-h", text: "국토 퀴즈" }), el("p", { text: "푼 문제 " + ql.length + "개 중 " + right + "개를 맞혔어요. 개척 퀴즈 " + ql.filter(function (q) { return q.kind === "settle"; }).length + "번, 기술 앞당기기 " + ql.filter(function (q) { return q.kind === "boost"; }).length + "번, 오늘의 탐구 " + ql.filter(function (q) { return q.kind === "daily"; }).length + "번." }));
+    learn.append(el("h3", { class: "a2-h", text: "국토 퀴즈" }), el("p", { text: "퀴즈 " + ql.length + "문제 중 " + right + "문제를 맞혔어요(개척 퀴즈 " + ql.filter(function (q) { return q.kind === "settle"; }).length + "번 · 연구 앞당기기 퀴즈 " + ql.filter(function (q) { return q.kind === "boost"; }).length + "번 · 오늘의 국토 탐구 " + ql.filter(function (q) { return q.kind === "daily"; }).length + "번)." }));
     var gd = Object.keys(C.E.goodsOf(st, me));
-    if (gd.length) learn.append(el("h3", { class: "a2-h", text: "쓴 특산물 " + gd.length + "종" }), el("p", { text: gd.map(C.goodName).join(", ") }));
+    if (gd.length) learn.append(el("h3", { class: "a2-h", text: "가진 특산물 " + gd.length + "가지" }), el("p", { text: gd.map(C.goodName).join(", ") }));
     var acts = el("div", { class: "a2-result__acts" },
       C.ui.btn({ kind: "primary", icon: "next", label: "다시 하기", onClick: function () { var k = C.kind === "tutorial" ? "solo" : C.kind; C.quitToTitle(); K.require("a2setup").showSetup(k === "hotseat" ? "hotseat" : "solo"); } }),
       C.ui.btn({ kind: "secondary", icon: "back", label: "타이틀로", onClick: function () { C.quitToTitle(); } }));

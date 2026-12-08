@@ -98,7 +98,7 @@ st = fresh();
   const ev2 = []; TR.refreshRoutes(st, ev2);
   const rt = st.routes.find(x => x.id === rid);
   ok(rt && rt.foreign, "통상 조약 없어도 평화면 무역로 유지, 외국 무역로로");
-  ok(E.income(st, 2).items.some(x => x.src === "외국 무역로 도착"), "새 주인도 엽전 +2");
+  ok(E.income(st, 2).items.some(x => x.src === "다른 세력 무역로 도착"), "새 주인도 엽전 +2");
   rr.st = "war"; TR.refreshRoutes(st, ev2);
   ok(!st.routes.some(x => x.id === rid) && ev2.some(e => e.type === "routeClosed" && e.why === "war"), "전쟁이 되면 끊김");
 }

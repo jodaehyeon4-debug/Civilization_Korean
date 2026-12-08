@@ -641,8 +641,8 @@ K.define("a2sheets", function (K) {
       out.push(line(C.cname(city) + " — 수비대가 모두 물러났어요. 들어가면 싸우지 않고 차지해요.", { icon: "war" }));
       return out;
     }
-    var main = T("preview.attack", "예상: 상대 −{dmin}~{dmax} · 우리 −{amin}~{amax}", { dmin: p.def.min, dmax: p.def.max, amin: p.ranged ? 0 : p.atk.min, amax: p.ranged ? 0 : p.atk.max })
-      + (p.captureLikely ? T("preview.attack_capture", " · 수비대 0이면 차지") : "");
+    var main = T("preview.attack", "예상 피해: 상대 {dmin}~{dmax} · 우리 {amin}~{amax}", { dmin: p.def.min, dmax: p.def.max, amin: p.ranged ? 0 : p.atk.min, amax: p.ranged ? 0 : p.atk.max })
+      + (p.captureLikely ? T("preview.attack_capture", " · 수비대가 0이 되면 차지해요") : "");
     out.push(line(C.cname(city) + " " + main, { icon: "war" }));
     var mods = (p.mods.atk || []).map(function (m) { return { src: m.src, v: m.v }; }).concat((p.mods.def || []).map(function (m) { return { src: m.src, v: -m.v }; }))
       .filter(function (m) { return m.v; }).sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }).slice(0, 2);
@@ -726,7 +726,7 @@ K.define("a2sheets", function (K) {
             var o2 = st.owner[t.city], on = t.city === cho;
             var b = el("button", { type: "button", class: "a2-dest__b a2-dest--atk" + (on ? " is-on" : ""), "aria-pressed": on ? "true" : "false" }, I.node(on ? "check" : "war", 20),
               el("span", { class: "a2-dest__n", text: C.cname(t.city) }),
-              el("span", { class: "a2-dest__g", text: (o2 >= 0 ? C.fname(o2) : "중립") + " · " + (t.kind === "unit" ? "부대" : t.kind === "capture" ? "차지 가능" : "수비대") + (t.via === "river" ? " · 강 건너기" : t.via === "amphib" ? " · 상륙" : "") }));
+              el("span", { class: "a2-dest__g", text: (o2 >= 0 ? C.fname(o2) : "주인 없는 고을") + " · " + (t.kind === "unit" ? "부대" : t.kind === "capture" ? "차지 가능" : "수비대") + (t.via === "river" ? " · 강 건너기" : t.via === "amphib" ? " · 상륙" : "") }));
             b.addEventListener("click", function () { pick.unit = u.id; pick.target = t.city; openUnit(u.id, { keep: true }); if (!card.side) snap("peek"); });
             al.appendChild(el("li", {}, b));
           });
@@ -774,10 +774,10 @@ K.define("a2sheets", function (K) {
     var st = C.st, f = u.f;
     if (why === "capacity") {
       var have = st.routes.filter(function (r) { return r.f === f && !r.off; }).length;
-      return T("preview.merchant_no_cap", "무역로 한도가 꽉 찼어요({have}/{cap}) — 장터나 무역항을 지어요", { have: have, cap: C.E.routeCapacity(st, f) });
+      return T("preview.merchant_no_cap", "무역로 한도가 꽉 찼어요({have}/{cap}) — 장터나 포구를 지어요", { have: have, cap: C.E.routeCapacity(st, f) });
     }
     if (why === "tooFar") return T("preview.merchant_no_far", "이 상인이 가기에는 너무 멀어요(최대 {n}고을)", { n: (C.E.rules.MERCHANTS[u.mk] || {}).maxDist || "" });
-    if (why === "needTreaty") return T("preview.merchant_no_treaty", "통상 조약과 「개항장」이 있어야 갈 수 있어요");
+    if (why === "needTreaty") return T("preview.merchant_no_treaty", "통상 조약과 「개항장」 기술이 있어야 갈 수 있어요");
     return C.why(why);
   }
   function merchantParts(u, my, lines, acts, more) {
@@ -852,10 +852,10 @@ K.define("a2sheets", function (K) {
           el("p", { class: "a2-combat__est", text: "수비대가 모두 물러났어요." }),
           el("p", { class: "a2-hint is-good" }, I.node("check", 20), el("span", { text: K.josa(C.unitName(u), "이") + " 들어가면 싸우지 않고 이 고을을 차지해요." })),
           p.via === "river" || p.via === "amphib" ? el("p", { class: "a2-hint", text: p.via === "river" ? "강을 건너 들어가요." : "배에서 내려 들어가요." }) : null),
-        actions: [{ label: "그만두기", kind: "secondary", value: false }, { label: "들어가기", kind: "primary", value: true, primary: true }]
+        actions: [{ label: "취소", kind: "secondary", value: false }, { label: "들어가기", kind: "primary", value: true, primary: true }]
       }).then(function (go) { if (go) C.attack(uid, city); return go; });
     }
-    var defName = p.kind === "unit" && p.defender ? C.unitName(p.defender) + " (" + C.fname(p.defender.f) + ")" : (o >= 0 ? C.fname(o) : "중립") + " 수비대";
+    var defName = p.kind === "unit" && p.defender ? C.unitName(p.defender) + " (" + C.fname(p.defender.f) + ")" : (o >= 0 ? C.fname(o) : "주인 없는 고을") + " 수비대";
     function mods(list) {
       if (!list || !list.length) return el("p", { class: "k-muted", text: "보정 없음" });
       var ul = el("ul", { class: "a2-mods" });
@@ -869,15 +869,15 @@ K.define("a2sheets", function (K) {
         el("div", { class: "a2-combat__vs", "aria-hidden": "true" }, I.node("war", 32)),
         el("div", { class: "a2-combat__side" }, el("p", { class: "a2-combat__who" }, o >= 0 ? C.seal(o, 20) : I.node("f-castle", 20), el("span", { text: defName })),
           hpTicks(Math.min(10, p.defHp), 10), el("p", { class: "k-num", text: "강도 " + p.defStr + " · 체력 " + p.defHp }), mods(p.mods.def))),
-      el("p", { class: "a2-combat__est" }, el("strong", { text: "예상: " }),
-        el("span", { text: "상대 −" + p.def.min + "~" + p.def.max }), el("span", { text: p.ranged ? " · 우리 피해 없음(원거리)" : " · 우리 −" + p.atk.min + "~" + p.atk.max })),
+      el("p", { class: "a2-combat__est" }, el("strong", { text: "예상 피해: " }),
+        el("span", { text: "상대 " + p.def.min + "~" + p.def.max }), el("span", { text: p.ranged ? " · 우리 피해 없음(원거리)" : " · 우리 " + p.atk.min + "~" + p.atk.max })),
       p.captureLikely ? el("p", { class: "a2-hint is-good" }, I.node("check", 20), el("span", { text: "이기면 이 고을을 차지할 수 있어요." })) : null,
       p.killLikely ? el("p", { class: "a2-hint is-good" }, I.node("check", 20), el("span", { text: "상대 부대를 물리칠 가능성이 커요." })) : null,
       p.atk.max >= p.atkHp ? el("p", { class: "a2-hint is-bad" }, I.node("warn", 20), el("span", { text: "우리 부대가 사라질 수 있어요." })) : null);
     return C.ui.dialog({
       title: C.cname(city) + " 공격",
       body: body,
-      actions: [{ label: "그만두기", kind: "secondary", value: false }, { label: "공격", kind: "primary", value: true, primary: true }]
+      actions: [{ label: "취소", kind: "secondary", value: false }, { label: "공격", kind: "primary", value: true, primary: true }]
     }).then(function (go) {
       if (go) { if (C.audio) C.audio.play("battle"); C.attack(uid, city); }
       return go;
@@ -925,9 +925,9 @@ K.define("a2sheets", function (K) {
     var sq = Q.shuffle(sq0, null);
     var qi = parseInt(String(sq0.id).split("#")[1], 10) || 0;
     quizDialog({
-      title: city.name + " 개척", sq: sq, meta: city.name + " 문제 · 맞히면 엽전 " + se.goldQuiz + "(반값)",
-      nextLabel: "개척하기", skip: "문제 없이 엽전 " + K.josa(se.gold, "으로") + " 개척",
-      lead: el("p", { class: "a2-hint", text: "식량 " + K.josa(se.food, "과") + " 엽전을 써서 이 고을을 우리 땅으로 만들어요." })
+      title: city.name + " 개척", sq: sq, meta: "개척 퀴즈 · 맞히면 엽전 " + se.goldQuiz + "(반값)",
+      nextLabel: "개척하기", skip: "퀴즈 안 풀고 엽전 " + K.josa(se.gold, "으로") + " 개척",
+      lead: el("p", { class: "a2-hint", text: "식량 " + K.josa(se.food, "과") + " 엽전 " + K.josa(se.gold, "을") + " 써서 이 고을을 우리 땅으로 만들어요. 퀴즈를 맞히면 엽전이 반값이에요." })
     }).then(function (res) {
       if (res == null) return;
       var a = { type: "settle", city: i };
@@ -970,7 +970,7 @@ K.define("a2sheets", function (K) {
     var qid = C.E.pickQuiz(C.st, C.viewer, "boost");
     var sq = conceptSq(qid);
     if (!sq) { C.note("풀 문제가 없어요."); return Promise.resolve(); }
-    return quizDialog({ title: C.techName(F.research) + " 앞당기기", sq: sq, meta: (C.DOMAIN[sq.domain] || "") + " · 맞히면 연구 40% 앞당김",
+    return quizDialog({ title: C.techName(F.research) + " 연구 앞당기기 퀴즈", sq: sq, meta: (C.DOMAIN[sq.domain] || "") + " · 맞히면 연구 40% 앞당김",
       lead: el("p", { class: "a2-hint", text: C.t("W13." + F.research + ".link", "") }) }).then(function (res) {
       if (!res || res === "skip") return;
       var r = C.act({ type: "quizAnswer", kind: "boost", qid: qid, choice: res.orig });
@@ -1040,6 +1040,19 @@ K.define("a2sheets", function (K) {
     });
   }
   C.dealText = dealText;
+  /** 제안 내용 줄: 통상 조약·동맹·휴전은 두 세력이 함께 맺는 약속이라 "받는 것/주는 것"이 아니라 "서로 맺는 약속"으로 적음(09 검토 #32) */
+  function dealRows(p) {
+    var MUT = { trade: 1, ally: 1, truce: 1 };
+    var mutual = (p.give || []).concat(p.get || []).filter(function (x) { return MUT[x.k]; });
+    var give = (p.give || []).filter(function (x) { return !MUT[x.k]; }), get = (p.get || []).filter(function (x) { return !MUT[x.k]; });
+    var dl = el("dl", { class: "k-dl" });
+    if (mutual.length) dl.append(el("dt", { text: "서로 맺는 약속" }), el("dd", { text: dealText(mutual).join(", ") }));
+    if (give.length || !mutual.length) dl.append(el("dt", { text: "우리가 받는 것" }), el("dd", { text: dealText(give).join(", ") || "없음" }));
+    if (get.length || !mutual.length) dl.append(el("dt", { text: "우리가 주는 것" }), el("dd", { text: dealText(get).join(", ") || "없음" }));
+    var box = el("div", {}, dl);
+    if (mutual.some(function (x) { return x.k === "trade"; })) box.appendChild(el("p", { class: "a2-hint", text: "통상 조약을 맺으면 사이가 가까워지고, 「개항장」 기술이 있으면 서로의 고을로 무역로를 낼 수 있어요." }));
+    return box;
+  }
   async function proposals() {
     while (C.st && C.myTurn()) {
       var p = C.st.proposals.find(function (x) { return x.to === C.viewer; });
@@ -1050,9 +1063,7 @@ K.define("a2sheets", function (K) {
         el("div", { class: "a2-prop__who" }, portrait(p.from, 96),
           el("div", {}, el("p", { class: "a2-prop__name", text: C.fname(p.from) + "의 " + C.leader(p.from) }),
             el("p", { class: "a2-line", text: "“" + C.t("W12." + C.fid(p.from) + ".lines." + line, "") + "”" }))),
-        el("dl", { class: "k-dl" },
-          el("dt", { text: "우리가 받는 것" }), el("dd", { text: dealText(p.give).join(", ") || "없음" }),
-          el("dt", { text: "우리가 주는 것" }), el("dd", { text: dealText(p.get).join(", ") || "없음" })));
+        dealRows(p));
       var ok = await C.ui.dialog({ title: "제안이 왔어요", body: body, dismissValue: false,
         actions: [{ label: "거절", kind: "secondary", value: false }, { label: "받아들이기", kind: "primary", value: true, primary: true }] });
       var r = C.act({ type: "respond", pid: p.id, accept: !!ok });
@@ -1088,22 +1099,22 @@ K.define("a2sheets", function (K) {
   /* ================================================================ 수입 내역 */
   function incomeDialog() {
     var st = C.st, f = C.viewer, inc = C.E.income(st, f), F = st.factions[f];
+    var GR = K.require("eng.ux").incomeGroups(st, f, { all: true });
     var body = el("div", { class: "a2-income" });
     var stock = { food: F.food, gold: F.gold, cult: F.cult };
     C.RES.forEach(function (r) {
-      var items = inc.items.filter(function (x) { return x.k === r[0]; });
+      // 자원 판(마우스 올림)과 같은 묶음(eng.ux incomeGroups)을 줄이지 않고 다 — 두 곳 합계·이름이 어긋나던 것(09 검수 #29)
+      var G = GR[r[0]] || { plus: [], minus: [] };
       var dl = el("dl", { class: "k-dl" });
-      items.forEach(function (x) { dl.append(el("dt", { text: x.src }), el("dd", { class: "k-num", text: C.fmt(x.v) })); });
-      if (r[0] === "food" && inc.upkeep.food) dl.append(el("dt", { text: "군량(부대)" }), el("dd", { class: "k-num", text: C.fmt(-inc.upkeep.food) }));
-      if (r[0] === "gold" && inc.upkeep.gold) dl.append(el("dt", { text: "부대 유지비" }), el("dd", { class: "k-num", text: C.fmt(-inc.upkeep.gold) }));
+      G.plus.concat(G.minus).forEach(function (x) { dl.append(el("dt", { text: C.t("W27.income.g." + x.g, "") || x.g }), el("dd", { class: "k-num", text: C.fmt(x.v) })); });
       body.appendChild(el("section", { class: "k-cs__sec" },
-        el("h4", { class: "k-cs__h" }, I.node(r[2], 20), el("span", { text: " " + r[1] + " 매 턴 " + C.fmt(inc.net[r[0]] || 0) + (stock[r[0]] != null ? " · 창고 " + Math.floor(stock[r[0]]) : "") })),
+        el("h4", { class: "k-cs__h" }, I.node(r[2], 20), el("span", { text: " " + r[1] + " 매 턴 " + C.fmt(inc.net[r[0]] || 0) + (stock[r[0]] != null ? " · 모아 둔 " + r[1] + " " + Math.floor(stock[r[0]]) : "") })),
         dl));
     });
     var hp = C.E.happiness(st, f);
     var hdl = el("dl", { class: "k-dl" });
     hp.items.forEach(function (x) { hdl.append(el("dt", { text: x.src }), el("dd", { class: "k-num", text: C.fmt(x.v) })); });
-    body.appendChild(el("section", { class: "k-cs__sec" }, el("h4", { class: "k-cs__h" }, I.node("morale", 20), el("span", { text: " 민심 " + hp.value + (hp.value < 0 ? " · 산출이 줄어요" : hp.value >= 6 ? " · 태평성대(엽전·문화 +10%)" : "") })), hdl));
+    body.appendChild(el("section", { class: "k-cs__sec" }, el("h4", { class: "k-cs__h" }, I.node("morale", 20), el("span", { text: " 민심 " + hp.value + (hp.value < 0 ? " · 모든 자원이 적게 나와요" : hp.value >= 6 ? " · 태평성대(엽전·문화 +10%)" : "") })), hdl));
     body.appendChild(el("p", { class: "a2-hint", text: "생산은 공사 대기열에, 과학은 연구 중인 기술에 바로 들어가요." }));
     C.ui.dialog({ title: "수입 내역", body: body, actions: [{ label: "닫기", kind: "secondary", value: true }] });
   }

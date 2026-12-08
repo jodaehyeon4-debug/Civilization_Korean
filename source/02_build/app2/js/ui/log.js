@@ -17,21 +17,21 @@ K.define("a2log", function (K) {
     var a2 = document.getElementById("a2");
     tab = document.getElementById("a2-log-tab");
     if (!tab) {
-      tab = el("button", { type: "button", id: "a2-log-tab", class: "a2-ldr-tab", "aria-controls": "a2-drawer-log", "aria-expanded": "false", "aria-label": LT("title", "전황 일지") + " 열기" },
+      tab = el("button", { type: "button", id: "a2-log-tab", class: "a2-ldr-tab", "aria-controls": "a2-drawer-log", "aria-expanded": "false", "aria-label": LT("title", "활동 일지") + " 열기" },
         I.node("notebook", 24), el("span", { class: "a2-ldr-tab__t", text: LT("tab", "일지") }));
       tab.addEventListener("click", function () { toggle(); });
       a2.appendChild(tab);
     }
     drawer = document.getElementById("a2-drawer-log");
     if (!drawer) {
-      drawer = el("section", { id: "a2-drawer-log", class: "a2-ldr", role: "region", "aria-label": LT("title", "전황 일지"), hidden: "" });
+      drawer = el("section", { id: "a2-drawer-log", class: "a2-ldr", role: "region", "aria-label": LT("title", "활동 일지"), hidden: "" });
       a2.appendChild(drawer);
     }
     drawer.textContent = "";
     fb.mine = C.ui.btn({ kind: "secondary", label: LT("mine", "우리 세력"), class: "a2-ldr__f", pressed: false, onClick: function () { setFilter(true); } });
     fb.all = C.ui.btn({ kind: "secondary", label: LT("all", "모두"), class: "a2-ldr__f", onClick: function () { setFilter(false); } });
     var head = el("div", { class: "a2-ldr__head" },
-      el("h2", { class: "a2-ldr__h" }, I.node("notebook", 20), el("span", { text: LT("title", "전황 일지") })),
+      el("h2", { class: "a2-ldr__h" }, I.node("notebook", 20), el("span", { text: LT("title", "활동 일지") })),
       C.ui.btn({ kind: "icon", icon: "close", label: "일지 닫기", class: "a2-ldr__close", onClick: function () { close(); } }));
     var filt = el("div", { class: "a2-ldr__filter", role: "group", "aria-label": "일지 거르기" }, fb.mine, fb.all);
     list = el("ol", { class: "a2-log__list a2-ldr__list", "aria-live": "off" });
@@ -98,7 +98,7 @@ K.define("a2log", function (K) {
       case "cityGained": return K.josa(who, "이") + " " + K.josa(C.cname(e.city), "을") + " " + (e.how === "culture" ? "문화로 끌어들였어요." : e.how === "newTown" ? "신도시로 얻었어요." : "개척했어요.");
       case "capture": return K.josa(who, "이") + " " + K.josa(C.cname(e.city), "을") + " 차지했어요" + (e.from >= 0 ? "(" + C.fname(e.from) + "에게서)" : "") + "." + (e.firstCapital ? " 첫 도읍이 넘어갔어요." : "");
       case "combat":
-        var tgt = e.target === "unit" ? (e.defF != null ? C.fname(e.defF) + " " : "") + (C.UT[e.defT] || "부대") : (e.owner >= 0 ? C.fname(e.owner) + " " : "중립 ") + "수비대";
+        var tgt = e.target === "unit" ? (e.defF != null ? C.fname(e.defF) + " " : "") + (C.UT[e.defT] || "부대") : (e.owner >= 0 ? C.fname(e.owner) + " " : "주인 없는 고을 ") + "수비대";
         return who + " " + K.josa((C.UT[e.ut] || "부대"), "이") + " " + C.cname(e.city) + "의 " + K.josa(tgt, "을") + " 공격: 상대 −" + e.defDmg + (e.atkDmg ? ", 공격 쪽 −" + e.atkDmg : "") + (e.defKilled ? " (물리침)" : "") + (e.atkKilled ? " (공격 부대 잃음)" : "");
       case "built": return K.josa(who, "이") + " " + C.cname(e.city) + "에 " + K.josa(C.facName(e.id, e.level), "을") + " 지었어요.";
       case "unitBuilt": return K.josa(who, "이") + " " + C.cname(e.city) + "에서 " + K.josa((e.ut === "merchant" ? C.t("W17.merchant." + e.mk + ".name", "상인") : C.UT[e.ut]), "을") + " 만들었어요.";
@@ -116,7 +116,7 @@ K.define("a2log", function (K) {
       case "routeClosed": return who + "의 " + C.cname(e.from) + " → " + C.cname(e.to) + " 무역로가 끊겼어요" + ({ war: "(전쟁)", homeLost: "(출발 고을을 잃음)", noTreaty: "(통상 조약 없는 세력의 고을이 됨)", eliminated: "" }[e.why] || "") + ".";
       case "event": var w = C.t("W14." + e.id, null); return "사건: " + (w && w.title ? w.title + " — " + w.situation : e.id);
       case "eventChoice": var w2 = C.t("W14." + e.id, null); return who + "의 선택: " + (w2 && w2.choices && w2.choices[e.choice] ? w2.choices[e.choice].label : "");
-      case "policy": return K.josa(who, "이") + " " + C.policyName(e.id) + " 정책을 채택했어요.";
+      case "policy": return K.josa(who, "이") + " " + C.policyName(e.id) + " 정책을 골랐어요.";
       case "dealDone": return K.josa(C.fname(e.from), "와") + " " + K.josa(C.fname(e.to), "이") + " 약속을 맺었어요: " + C.dealText((e.give || []).concat(e.get || [])).join(", ");
       case "contact": return K.josa(C.fname(e.a), "와") + " " + K.josa(C.fname(e.b), "이") + " 처음 만났어요.";
       case "eliminated": return C.fname(e.f) + "의 깃발이 내려졌어요.";
@@ -187,7 +187,7 @@ K.define("a2log", function (K) {
   function unstamp() { stamps.pop(); render(); }
 
   function renderOver(name, head, body) {
-    head.append(el("h2", { text: LT("title", "전황 일지") }), el("p", { class: "a2-over__sub", text: LT("sub", "우리가 볼 수 있는 일만 적혀요. 봉수와 동맹이 시야를 넓혀 줘요.") }));
+    head.append(el("h2", { text: LT("title", "활동 일지") }), el("p", { class: "a2-over__sub", text: LT("sub", "우리가 볼 수 있는 일만 적혀요. 봉수와 동맹이 시야를 넓혀 줘요.") }));
     var ol = el("ol", { class: "a2-log__list is-full" });
     fill(ol, 0);
     body.appendChild(ol);

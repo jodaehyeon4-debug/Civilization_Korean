@@ -8,6 +8,13 @@ K.define("a1teacher", function (K) {
   var el = K.el;
   var CAM = { 1: { lonlat: [127.9, 36.0], zoom: 0.06, tilt: 50 }, 2: { lonlat: [127.9, 36.4], zoom: 0.18, tilt: 38 }, 3: { lonlat: [127.8, 35.9], zoom: 0.1, tilt: 50 }, 4: "metro", 5: "southeast", 6: "center" };
   var cur = 1, hist = null;
+  /* 차시 지도 맞춤(검수 1·2): 1차시는 백령도·독도·제주·마라도 표식까지, 3차시(기후)는 본토와 제주가 차시 설명 띠·차시 줄·지도 도구에
+   * 가리지 않는 남은 칸 안에 다 들어오게 카메라 중심·확대를 잡는다(화면 투영으로 재서 맞춤 — 3D·2D 같은 방법, 공통 mapview는 그대로). */
+  var LAND = [[128.4, 38.6], [126.95, 38.25], [126.1, 37.6], [126.05, 36.7], [125.35, 34.65], [126.55, 33.2], [126.9, 33.45], [129.6, 36.05], [129.3, 35.3], [128.5, 34.7]];
+  var FIT = {
+    1: { pts: LAND.concat([[124.68, 37.97], [131.87, 37.24], [126.27, 33.12], [130.87, 37.5]]), pin: true },
+    3: { pts: LAND, pin: false },
+  };
 
   function enter() {
     var ui = C.ui;
@@ -50,7 +57,11 @@ K.define("a1teacher", function (K) {
     nav.appendChild(more);
     if (!nav._a1more) { nav._a1more = true; nav.addEventListener("scroll", K.debounce(syncMore, 60), { passive: true }); }
     measure();
-    if (!resizeOn) { resizeOn = true; K.bus.on("a1:resize", function () { if (C.teacher) measure(); }); K.bus.on("ui:textscale", function () { if (C.teacher) setTimeout(measure, 30); }); }
+    if (!resizeOn) {
+      resizeOn = true;
+      K.bus.on("a1:resize", function () { if (C.teacher) { measure(); setTimeout(function () { aim(cur); }, 40); } });
+      K.bus.on("ui:textscale", function () { if (C.teacher) setTimeout(function () { measure(); aim(cur); }, 30); });
+    }
     lesson(1);
   }
   var resizeOn = false;
@@ -61,6 +72,9 @@ K.define("a1teacher", function (K) {
     var nav = document.getElementById("a1-lessons");
     var row = getComputedStyle(nav).flexDirection === "row";
     document.documentElement.style.setProperty("--a1-lessons-h", (row ? nav.offsetHeight : 0) + "px");
+    // 좁은 화면: 지도 상자를 차시 설명 띠 위까지만(그래야 가장 멀리 본 지도가 남은 칸에 맞춰 그려짐 — 검수 2)
+    var band = document.getElementById("a1-tband");
+    document.documentElement.style.setProperty("--a1-tband-h", (band && !band.hidden ? band.offsetHeight : 0) + "px");
     syncMore();
   }
   function syncMore() {
@@ -72,6 +86,7 @@ K.define("a1teacher", function (K) {
 
   function lesson(n, keep) {
     cur = n;
+    C.pinEdge = n === 1;   // 화면 밖 섬 표식을 가장자리 화살표로 보이는 것은 1차시(위치와 영역)만
     var w = C.t("W9." + n, null);
     if (!w) return;
     document.querySelectorAll(".a1-lesson").forEach(function (b) {
@@ -82,9 +97,8 @@ K.define("a1teacher", function (K) {
     syncMore();
     var L = K.require("a1layers");
     if (!keep) {
-      L.setLayer(w.layer, null);   // 기후 차시도 "한 해"부터: 발문 1·2(어디가 더 따뜻한가, 비가 많은 곳)가 한 해 지도 내용이고, 계절풍은 [여름]·[겨울]로 넘겨 본다
+      L.setLayer(w.layer, null);   // 기후 차시도 "한 해"부터: 수업 질문 1·2(어디가 더 따뜻한가, 비가 많은 곳)가 한 해 지도 내용이고, 계절풍은 [여름]·[겨울]로 넘겨 본다
       C.MV.setCameraPreset(CAM[n], 0);
-      setTimeout(function () { L.shiftForPanel(document.getElementById("a1-tband").offsetWidth * 0.8 + 200, 400); }, 40);
     }
     var band = document.getElementById("a1-tband");
     band.textContent = "";
@@ -99,15 +113,103 @@ K.define("a1teacher", function (K) {
         onChange: function (v) { L.setLayer("climate", v === "year" ? null : v); lesson(n, true); } }).el;
       extra.classList.add("a1-season");
     }
-    band.append(
+    // 몸만 스크롤하고 [문제 띄우기]는 아래에 고정. 아래로 더 있으면 끝 줄을 흐리게 해 "잘린 글"이 아니라 "이어지는 글"로 보이게(검수 2)
+    var body = el("div", { class: "a1-tband__body" },
       el("div", { class: "a1-tband__head" }, el("span", { class: "a1-tband__no k-num", text: n + "차시" }), el("h3", { class: "a1-tband__h", text: w.title }), extra),
       el("p", { class: "a1-tband__goal" }, el("b", { text: "목표 " }), w.goal),
       lg,
       el("p", { class: "a1-tband__p", text: (C.season && lw[C.season] ? lw[C.season] : lw.body).join(" ") }),
-      el("h4", { class: "a1-tband__sub", text: "발문" }), asks,
+      el("h4", { class: "a1-tband__sub", text: "수업 질문" }), asks);   // 교사용 말 "발문" 대신(검수 55)
+    band.append(body,
       el("div", { class: "a1-tband__act" }, C.ui.btn({ kind: "primary", label: "문제 띄우기", icon: "help", onClick: function () { showQuiz(); } })));
+    var more = function () { body.classList.toggle("is-more", body.scrollHeight - body.clientHeight - body.scrollTop > 6); };
+    body.addEventListener("scroll", K.debounce(more, 30), { passive: true });
     band.hidden = false;
+    setTimeout(more, 30);
     K.require("a1explore").refreshPins();
+    measure();
+    if (!keep) setTimeout(function () { aim(n); }, 60);
+  }
+
+  /* 지도를 가리는 것(차시 설명 띠·차시 줄·지도 도구)을 뺀 남은 칸(지도 상자 좌표) */
+  function freeRect() {
+    var root = C.MV.root.getBoundingClientRect();
+    var band = document.getElementById("a1-tband"), nav = document.getElementById("a1-lessons"), rail = document.getElementById("a1-rail");
+    var br = band.hidden ? null : band.getBoundingClientRect();
+    var navCol = getComputedStyle(nav).flexDirection === "column" && getComputedStyle(nav).display !== "grid";
+    var nl = navCol ? nav.getBoundingClientRect().right : root.left;
+    var W = root.right, H = root.bottom, cand = [];
+    if (!br || !br.width) cand.push({ l: nl, t: root.top, r: W, b: H });
+    else {
+      cand.push({ l: Math.max(nl, br.right), t: root.top, r: W, b: H });          // 띠 오른쪽(넓은 화면)
+      cand.push({ l: nl, t: root.top, r: W, b: Math.min(H, br.top) });           // 띠 위쪽(좁은 화면 아래 시트)
+    }
+    var best = null, bs = -1;
+    cand.forEach(function (q) { var sc = Math.min(q.r - q.l, (q.b - q.t) * 1.05); if (sc > bs) { bs = sc; best = q; } });
+    var rr = rail && getComputedStyle(rail).display !== "none" ? rail.getBoundingClientRect() : null;
+    if (rr && rr.width && rr.left < best.r && rr.right > best.l && rr.bottom > best.t && rr.top < best.b) best.r = Math.min(best.r, rr.left - 4);
+    return { l: best.l - root.left, t: best.t - root.top, r: best.r - root.left, b: best.b - root.top };
+  }
+  function syncCam(R) { var t = R.three && R.three(); if (t && t.camera) t.camera.updateMatrixWorld(); }
+  /** 점들(경도·위도)이 rect(지도 상자 좌표) 안에 다 들어오는 가장 가까운 확대를 찾고 가운데를 맞춤 */
+  function fitTo(lls, rect, pin, force) {
+    var MV = C.MV, R = MV.renderer && MV.renderer();
+    if (!R || !R.project) return false;
+    var ws = lls.map(function (ll) { return MV.resolvePos({ lonlat: ll, y: 0.3 }); }).filter(Boolean);
+    if (!ws.length) return false;
+    // 표식(점 + 오른쪽 이름 + 위쪽 손잡이) 자리만큼 안쪽으로
+    var m = pin ? { l: 18, t: 44, r: 64, b: 16 } : { l: 12, t: 12, r: 12, b: 12 };
+    var tg = { l: rect.l + m.l, t: rect.t + m.t, r: rect.r - m.r, b: rect.b - m.b };
+    if (tg.r - tg.l < 80 || tg.b - tg.t < 80) return false;
+    var v0 = MV.getView(), tilt = v0.tilt;
+    var cx = 0, cz = 0;
+    ws.forEach(function (w) { cx += w.x; cz += w.z; }); cx /= ws.length; cz /= ws.length;
+    function box() {
+      var b = { l: 1e9, t: 1e9, r: -1e9, b: -1e9 };
+      ws.forEach(function (w) { var p = R.project(w); b.l = Math.min(b.l, p.x); b.r = Math.max(b.r, p.x); b.t = Math.min(b.t, p.y); b.b = Math.max(b.b, p.y); });
+      return b;
+    }
+    function centre(z) {
+      for (var k = 0; k < 4; k++) {
+        R.setView({ x: cx, z: cz, zoom: z, tilt: tilt, yaw: 0 }, 0); syncCam(R);
+        var bb = box();
+        var sx = (tg.l + tg.r) / 2 - (bb.l + bb.r) / 2, sy = (tg.t + tg.b) / 2 - (bb.t + bb.b) / 2;
+        if (Math.abs(sx) < 0.5 && Math.abs(sy) < 0.5) return bb;
+        var p0 = R.project({ x: cx, y: 0, z: cz }), px = R.project({ x: cx + 1, y: 0, z: cz }), pz = R.project({ x: cx, y: 0, z: cz + 1 });
+        var a = px.x - p0.x, b = pz.x - p0.x, c = px.y - p0.y, d = pz.y - p0.y, det = a * d - b * c;
+        if (Math.abs(det) < 1e-9) break;
+        cx -= (d * sx - b * sy) / det;
+        cz -= (-c * sx + a * sy) / det;
+      }
+      R.setView({ x: cx, z: cz, zoom: z, tilt: tilt, yaw: 0 }, 0); syncCam(R);
+      return box();
+    }
+    function fits(bb) { return bb.r - bb.l <= tg.r - tg.l + 0.5 && bb.b - bb.t <= tg.b - tg.t + 0.5; }
+    var lo = 0, hi = 0.7, best = null;
+    var ok = fits(centre(0));
+    best = { zoom: 0, x: cx, z: cz };
+    if (ok) {
+      for (var i = 0; i < 9; i++) {
+        var mid = (lo + hi) / 2;
+        if (fits(centre(mid))) { lo = mid; best = { zoom: mid, x: cx, z: cz }; } else hi = mid;
+      }
+    }
+    if (ok || force) MV.setView({ x: best.x, z: best.z, zoom: best.zoom, tilt: tilt, yaw: 0 }, 0);
+    else MV.setView(v0, 0);
+    return ok;
+  }
+  /** 차시 카메라: 맞춤 차시는 남은 칸에 맞추고, 나머지는 정한 자리에서 넓은 화면만 띠 폭만큼 비켜 줌 */
+  function aim(n) {
+    if (!C.teacher) return;
+    var f = FIT[n];
+    if (f) {
+      // 섬까지 다 못 넣는 좁은 화면(가장 멀리 봐도 폭이 모자람): 본토·제주를 맞추고, 화면 밖 섬 표식은 가장자리에 화살표로(a1_explore.placePins)
+      var rc = freeRect();
+      if (fitTo(f.pts, rc, f.pin) || fitTo(LAND, rc, false, true)) { K.require("a1explore").refreshPins(); return; }
+    }
+    C.MV.setCameraPreset(CAM[n], 0);
+    var band = document.getElementById("a1-tband");
+    if (window.innerWidth >= 900 && band && !band.hidden) K.require("a1layers").shiftForPanel(band.getBoundingClientRect().right, 0);
   }
 
   /* 문제 띄우기: 보기 3개를 크게, [정답 공개] 전까지 정답 숨김, 해설 한 줄 */
@@ -165,13 +267,13 @@ K.define("a1teacher", function (K) {
       var c = D.cities[u];
       var terr = CS.terrain(D.graph.terr[u], { app: "app1" });
       var dl = el("dl", { class: "k-dl" },
-        el("dt", { text: "기후" }), el("dd", { text: c.climateZone + " · " + ({ 3: "비 많음", 2: "비 보통", 1: "비 적음" }[c.rainClass]) + (c.snowy ? " · 눈 많음" : "") + " · 어림 기온 한 해 " + K.require("a1layers").tempOf(u).toFixed(1) + "℃, 1월 " + K.require("a1layers").tempOf(u, "winter").toFixed(1) + "℃, 8월 낮 " + K.require("a1layers").tempOf(u, "summer").toFixed(1) + "℃" }),
+        el("dt", { text: "기후" }), el("dd", { text: CS.zoneName(c.climateZone) + " 지역 · " + ({ 3: "비 많음", 2: "비 보통", 1: "비 적음" }[c.rainClass]) + (c.snowy ? " · 눈 많음" : "") + " · 어림 기온 한 해 " + K.require("a1layers").tempOf(u).toFixed(1) + "℃, 1월 " + K.require("a1layers").tempOf(u, "winter").toFixed(1) + "℃, 8월 낮 " + K.require("a1layers").tempOf(u, "summer").toFixed(1) + "℃" }),
         el("dt", { text: "인구" }), el("dd", { text: CS.POP[(c.popClass || 1) - 1] }),
-        el("dt", { text: "산업" }), el("dd", { text: (c.industry || []).slice(0, 4).join(" · ") }),
+        el("dt", { text: "산업" }), el("dd", { text: (c.industry || []).slice(0, 4).map(function (x) { return CS.A1.ind[x] || x; }).join(" · ") }),
         el("dt", { text: "바다" }), el("dd", { text: c.sea ? c.sea : "닿지 않음" }));
       var tt = CS.title(c, { app: "app1", status: { stamped: true } });
       var se = tt.querySelector(".k-cs__status"); if (se) se.remove();
-      return el("section", { class: "a1-cmp__col" }, tt, CS.nickname(c), terr, dl, CS.goods(c, { goods: D.goods }));
+      return el("section", { class: "a1-cmp__col" }, tt, CS.nickname(c), K.require("a1explore").terrNote(el("div", {}, terr), c, D.graph.terr[u]), dl, CS.goods(c, { goods: D.goods, app: "app1" }));
     }
     C.MV.highlight([a, b], "select");
     C.ui.dialog({ title: "고을 비교", body: el("div", { class: "a1-cmp" }, col(a), col(b)), width: 900 }).then(function () { C.MV.highlight(null); });
@@ -186,6 +288,7 @@ K.define("a1teacher", function (K) {
 
   function exit() {
     C.teacher = false;
+    C.pinEdge = false;
     K.require("a1layers").setLayer(null);
     K.require("a1explore").closeSheet();
     document.getElementById("a1-tband").hidden = true;
@@ -196,5 +299,5 @@ K.define("a1teacher", function (K) {
     C.showTitle();
   }
 
-  return { enter: enter, exit: exit, lesson: lesson, showQuiz: showQuiz, compare: compare, showCompare: showCompare, randomPick: randomPick };
+  return { enter: enter, exit: exit, lesson: lesson, aim: aim, freeRect: freeRect, showQuiz: showQuiz, compare: compare, showCompare: showCompare, randomPick: randomPick };
 });

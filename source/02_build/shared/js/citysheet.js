@@ -31,6 +31,14 @@ K.define("citysheet", (K) => {
     ktx: "KTX(고속 철도) 정차역", airport: "공항", port: "무역항", hub: "철도·고속도로가 크게 만나요",
     island: "섬이라 배로 가요", bridge: "다리로 육지와 이어진 섬"
   };
+  // 앱1(opts.app === "app1")에서만 쓰는 쉬운 말 — 앱2 화면은 그대로
+  const A1 = {
+    rain: { 3: "비가 많은 편이에요", 2: "비가 알맞게 내려요", 1: "비가 적은 편이에요" },
+    ind: { "교통결절": "교통의 중심지", "항만물류": "항구·물류", "바이오": "바이오(생명 과학)", "역사문화": "역사·문화", "밭농사·과수": "밭농사·과일 농사" },
+    cat: { "농산": "농산물", "수산": "수산물", "광물·임산": "광물·임산물", "공예": "공예품", "첨단": "첨단 산업" },
+  };
+  const GRADE_NAME = { "사치": "귀한 물건(문화)", "전략": "전략 물자(부대)" };
+  const zoneName = (z) => String(z).replace(/(.)내륙$/, "$1 내륙");
   const GOODS_ICON = { "농산": "food", "과일": "goods-fruit", "수산": "goods-fish", "광물·임산": "goods-ore", "공예": "goods-craft", "공산품": "layer-industry", "첨단": "goods-tech" };
   const YIELDS = [["food", "식량", "food"], ["prod", "생산", "prod"], ["gold", "엽전", "gold"], ["cult", "문화", "culture"], ["sci", "과학", "science"]];
   // 지형 막대 색: 3D 지도의 지형색 계열(앱1 밝게, 앱2는 같은 색상각에서 밝기·채도를 낮춰 물러나게)
@@ -106,7 +114,10 @@ K.define("citysheet", (K) => {
     for (const id of city.goods || []) {
       const g = map[id];
       const li = el("li", {}, I.node(g ? GOODS_ICON[g.cat] || "f-market" : "f-market", 24), el("span", { text: g ? g.name : id }));
-      if (g && g.grade && g.grade !== "일반") li.appendChild(el("span", { class: "k-goods__grade", text: g.grade }));
+      // 앱1은 게임 등급("사치"·"전략") 대신 분류 이름(답사 수첩과 같은 말)
+      if (opts && opts.app === "app1") { if (g && g.cat) li.appendChild(el("span", { class: "k-goods__grade", text: A1.cat[g.cat] || g.cat })); }
+      // 앱2: 등급 이름을 도감·독점 화면과 같게("사치" → "귀한 물건(문화)", "전략" → "전략 물자(부대)", 2026-12-08 총괄)
+      else if (g && g.grade && g.grade !== "일반") li.appendChild(el("span", { class: "k-goods__grade", text: GRADE_NAME[g.grade] || g.grade }));
       ul.appendChild(li);
     }
     for (const t of city.goodsExtra || []) ul.appendChild(el("li", {}, I.node("f-market", 24), el("span", { text: t })));
@@ -145,7 +156,12 @@ K.define("citysheet", (K) => {
       x += w;
       parts.push({ t, v });
     }
-    const desc = parts.map((p) => p.t.name + " " + ratio(p.v) + "%").join(", ");
+    // 반올림 합이 100이 되게(예: 부산 38+63=101 → 37+63): 내림한 뒤 나머지가 큰 것부터 1씩 더함
+    const fl = parts.map((p) => Math.floor(p.v * 100 + 1e-9));
+    let left = 100 - fl.reduce((a, b) => a + b, 0);
+    parts.map((p, i) => [p.v * 100 - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach((q) => { if (left > 0) { fl[q[1]]++; left--; } });
+    parts.forEach((p, i) => { p.pct = fl[i]; });
+    const desc = parts.map((p) => p.t.name + " " + p.pct + "%").join(", ");
     const wrap = el("section", { class: "k-cs__sec k-terr" });
     wrap.appendChild(el("h4", { class: "k-cs__h", text: "땅의 생김새" }));
     const box = el("div", { class: "k-terr__bar" });
@@ -155,7 +171,7 @@ K.define("citysheet", (K) => {
     for (const p of parts) {
       const li = el("li");
       li.innerHTML = swatch(id, p.t, dark);
-      li.appendChild(el("span", { text: p.t.name + " " + ratio(p.v) + "%" }));
+      li.appendChild(el("span", { text: p.t.name + " " + p.pct + "%" }));
       lg.appendChild(li);
     }
     wrap.appendChild(lg);
@@ -172,6 +188,7 @@ K.define("citysheet", (K) => {
   /* ---- 정의 목록: 명소 · 유산 · 축제 · 기후 · 인구 · 산업 · 교통 · 연구 ---- */
   function facts(city, opts) {
     const dl = el("dl", { class: "k-dl" });
+    const a1 = !!(opts && opts.app === "app1");
     const rows = [];                              // 같은 제목(예: 세계유산 둘)은 한 줄로 모음
     const row = (t, d) => {
       if (d == null || d === "" || (Array.isArray(d) && !d.length)) return;
@@ -182,16 +199,16 @@ K.define("citysheet", (K) => {
     for (const s of city.sights || []) row(s.kind, s.name);
     for (const h of city.heritage || []) row(h.unesco ? "세계유산" : "문화유산", h.name);
     row("축제", city.festival);
-    row("땅", city.landform);
+    row(a1 ? "주요 지형" : "땅", city.landform);
     row("강", city.rivers);
     row("바다", city.sea ? city.sea + "에 닿아요" : "바다에 닿지 않아요");
     const cl = [];
-    if (city.climateZone) cl.push(city.climateZone + " 지역");
-    if (city.rainClass) cl.push(RAIN[city.rainClass]);
+    if (city.climateZone) cl.push(a1 ? zoneName(city.climateZone) + " 지역" : city.climateZone + " 지역");
+    if (city.rainClass) cl.push(a1 ? A1.rain[city.rainClass] : RAIN[city.rainClass]);
     if (city.snowy) cl.push("겨울에 눈이 많아요");
-    row("기후", cl.join(", "));
+    row("기후", a1 ? cl.join(" · ") : cl.join(", "));
     row("인구", city.popClass ? POP[city.popClass - 1] : "");
-    row("산업", (city.industry || []).slice(0, 4));
+    row("산업", (city.industry || []).slice(0, 4).map((x) => (a1 && A1.ind[x]) || x));
     row("교통", (city.transport || []).map((t) => TRANSPORT[t] || t));
     row("연구", city.science);
     for (const [t, list] of rows) dl.append(el("dt", { text: t }), el("dd", { text: list.join(" · ") }));
@@ -239,5 +256,5 @@ K.define("citysheet", (K) => {
     return root;
   }
 
-  return { render, parts, peek, title, nickname, yields, goods, terrain, story, facts, POP, GOODS_ICON };
+  return { render, parts, peek, title, nickname, yields, goods, terrain, story, facts, POP, GOODS_ICON, A1, zoneName };
 });

@@ -662,3 +662,177 @@
 /* F4: 30분 수업 판의 과학 승리 줄 — 막대 없이 회색 안내(08 검토 M5) */
 .a2-vic__row.is-off .a2-vic__h { color: var(--muted); font-weight: 600; }
 .a2-vic__row.is-off .a2-vic__h .k-ic { opacity: 0.7; }
+
+/* ===================================================================================================================
+ * AF2D — AGI 페이지 검수(09_agy_pages_review.md) 디자인 고침 · 10_agy_fix_app2_design.md
+ * 앱2만(이 파일은 앱2 빌드에만 들어감). 새 면은 기존 규칙대로 불투명·가장자리·그림자 0.
+ * =================================================================================================================== */
+
+/* ---- #15 · #21 상단 자원: 이름이 보이게 -------------------------------------------------------------------- */
+/* W(≥ 1100): [아이콘 보유 +N] 아래 둘째 줄에 자원 이름(폭은 그대로 — 이름이 숫자보다 짧음) */
+@media (min-width: 1100px) {
+  .a2-hud .a2-res {
+    display: inline-grid; grid-template-columns: auto auto auto; grid-template-areas: "ic v d" "l l l";
+    column-gap: 3px; row-gap: 0; align-content: center; align-items: baseline; justify-content: center; justify-items: center;
+  }
+  .a2-hud .a2-res__ic { grid-area: ic; align-self: center; }
+  .a2-hud .a2-res__v { grid-area: v; }
+  .a2-hud .a2-res__d { grid-area: d; justify-self: start; }
+  .a2-hud .a2-res__l { display: block; grid-area: l; margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.1; color: var(--muted-hi); }
+  .a2-hud .a2-res--happy { grid-template-columns: auto auto; grid-template-areas: "ic v" "l l"; }
+}
+/* 세로 태블릿(600~899): 칸이 넓어 민심만 단위 대신 이름을 옆에 */
+@media (min-width: 600px) and (max-width: 899px) {
+  .a2-hud .a2-res--happy .a2-res__l { display: inline; color: var(--muted-hi); }
+}
+/* N(< 600): 둘째 줄 = 엽전·식량·문화는 +N, 생산·과학은 "매 턴", 민심은 "민심" — 세 칸만 "/턴" 조각이 따로 떨어지거나 기준선이 어긋나던 것 */
+@media (max-width: 599px) {
+  .a2-hud .a2-res.is-per .a2-res__d { white-space: nowrap; color: var(--muted-hi); font-weight: 500; }
+  .a2-hud .a2-res--happy .a2-res__l { display: block; flex-basis: 100%; order: 9; margin: 0; text-align: center; font-size: 1rem; font-weight: 500; line-height: 1.1; color: var(--muted-hi); }
+}
+
+/* ---- #73 상대 세력 배지: 인장 + 세력 이름 / 관계 ------------------------------------------------------------ */
+.a2-opp { padding: 2px var(--sp-2) 0; }
+.a2-opp__top { display: inline-flex; align-items: center; gap: 4px; }
+.a2-opp__top .k-seal { width: 20px; height: 20px; flex: none; }
+.a2-opp__n { font-size: 1rem; font-weight: 600; line-height: 1.15; color: var(--fg); white-space: nowrap; }
+.a2-opp.is-none .a2-opp__n { color: var(--muted-hi); }
+.a2--chalk .a2-opp__top .k-seal { width: 28px; height: 28px; }
+
+/* ---- #56 [메뉴]·[설정]: 아이콘 아래 보이는 이름 ------------------------------------------------------------- */
+.a2-hud__btxt { display: block; font-size: 1rem; font-weight: 600; line-height: 1; color: var(--fg); white-space: nowrap; pointer-events: none; }
+.a2-hud .a2-hud__menu.k-btn--icon, .a2-hud .a2-hud__set.k-btn--icon { flex-direction: column; gap: 2px; }
+.a2-hud .a2-hud__menu .k-ic, .a2-hud .a2-hud__set .k-ic { width: 22px; height: 22px; }
+.a2--chalk .a2-hud__btxt { display: none; }
+
+/* ---- #56 지도 도구: [렌즈]처럼 아이콘 + 두 글자 이름 · #58 오른쪽 판이 열리면 판 왼쪽으로 비켜 섬 ---------- */
+.a2-rail .a2-rail__b { flex-direction: column; gap: 0; height: auto; min-height: var(--tap); padding: 3px 0; }
+.a2-rail .a2-rail__b .k-ic { width: 22px; height: 22px; margin: 0; }
+.a2-rail__lbl { font-size: 1rem; font-weight: 600; line-height: 1; color: var(--fg); white-space: nowrap; pointer-events: none; }
+.a2-rail__daily.is-done .a2-rail__lbl { color: var(--muted-hi); }
+@media (min-width: 600px) {
+  .a2.is-game:has(.a2-over.a2-panel:not([hidden])) .a2-rail { right: calc(min(680px, 52vw) * var(--k-big, 1) + var(--sp-2)); }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .a2.is-game:has(.a2-over.a2-panel:not([hidden])) .a2-rail { right: calc(60vw + var(--sp-2)); }
+}
+@media (max-width: 1099px) and (orientation: portrait) {
+  .a2.is-game:has(.a2-over.a2-panel:not([hidden])) .a2-rail { right: var(--sp-2); }
+}
+
+/* ---- #16 다음 행동 인장: 아이콘 아래 이름("다음 행동" / "다음 계절", M은 "다음") · 꺼진 되돌리기 글자 대비 ----- */
+.a2-next__cap { display: none; }
+.a2-next__seal.has-cap .a2-next__cap {
+  position: absolute; left: 0; right: 0; bottom: 5px; display: block; text-align: center; pointer-events: none;
+  font-size: 1rem; font-weight: 600; line-height: 1.1; color: var(--fg); white-space: nowrap;
+}
+.a2-next__caps { display: none; }
+.a2-next__seal.has-cap .a2-next__svgwrap { width: calc(min(var(--next-seal), var(--next-h)) - 30px); height: calc(min(var(--next-seal), var(--next-h)) - 30px); margin-bottom: 20px; }
+.a2-next__seal.has-cap .a2-next__ic { bottom: 20px; }
+.a2-next__seal.has-cap .a2-next__ic .k-ic { width: 22px; height: 22px; }
+.a2-next.is-end .a2-next__cap { color: var(--fg); }
+@media (min-width: 600px) and (max-width: 1099px) {
+  .a2-next__capl { display: none; }
+  .a2-next__caps { display: inline; }
+  .a2-next__seal.has-cap .a2-next__svgwrap { width: calc(min(var(--next-seal), var(--hud-bottom)) - 26px); height: calc(min(var(--next-seal), var(--hud-bottom)) - 26px); margin-bottom: 18px; }
+  .a2-next__seal.has-cap .a2-next__ic { bottom: 18px; }
+  .a2-next__seal.has-cap .a2-next__ic .k-ic { width: 18px; height: 18px; }
+  .a2-next__seal.has-cap .a2-next__cap { bottom: 3px; }
+}
+.a2--chalk .a2-next__seal.has-cap .a2-next__cap { font-size: var(--fs-cap); }
+.a2-next__undo[aria-disabled="true"] { color: var(--muted-hi); }
+.a2-next__undo[aria-disabled="true"] .k-ic { opacity: 1; }
+.a2-next__undo[aria-disabled="true"] .a2-next__ut1 { color: var(--muted-hi); }
+
+/* ---- #21 N 탭 판: 할 일 점을 글자 앞이 아니라 아이콘 오른쪽 위 배지로(글자 가운데 맞춤 유지) ---------------- */
+@media (max-width: 599px) {
+  .a2-tab .a2-tab__dot { position: absolute; top: 6px; left: calc(50% + 7px); width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+  .a2-tab__name { gap: 0; }
+}
+/* 탭 둘째 줄("정책 2칸 빔"·"미접촉 3") 대비 올림(#58) */
+.a2-tab__sub { color: var(--muted-hi); }
+
+/* ---- #17 혼자 하기: 화면 높이 768 안에 AI 난이도·출발 자리까지 · 시작 바 요약 ----------------------------- */
+@media (min-width: 1000px) and (max-height: 900px) {
+  .a2-setup__in { gap: var(--sp-3); padding-top: var(--sp-2); }
+  .a2-setup .a2-fcard__pic { aspect-ratio: auto; height: calc(84px * var(--k-big, 1)); }
+  .a2-setup .a2-fcard__body { padding: var(--sp-2) var(--sp-3); }
+  .a2-setup .a2-pick__opt { padding: var(--sp-2) var(--sp-3); }
+  .a2-setup .a2-setup__foot { padding: var(--sp-2) 0; }
+}
+.a2-fcard__t { word-break: keep-all; }
+.a2-setup__foot { align-items: center; gap: var(--sp-3); }
+.a2-setup__sum {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: 1 1 auto; min-width: 0; min-height: var(--tap);
+  display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 2px var(--sp-2); padding: 0 var(--sp-2);
+  border-radius: var(--r-1); font-size: max(1rem, var(--fs-body)); line-height: 1.35; color: var(--fg); word-break: keep-all;
+}
+.a2-setup__sum:focus-visible { box-shadow: var(--focus); }
+@media (hover: hover) { .a2-setup__sum:hover { background: var(--raised); } }
+.a2-setup__sumc { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.a2-setup__go { flex: none; }
+
+/* ---- #18 · #22 기술 카드: 효과 설명 3줄까지(말줄임 없앰) ------------------------------------------------- */
+.a2-tcard__et { -webkit-line-clamp: 3; word-break: keep-all; }
+
+/* ---- #19 공사 미리보기 줄: 오른쪽 판에 가려 끝 글자가 잘리지 않게 판 왼쪽 안에서 줄바꿈 · 판 아래 끝 선 ------ */
+@media (min-width: 600px) {
+  .a2.is-game:has(.a2-over.a2-panel:not([hidden])) .a2-lensbar { max-width: calc(100% - min(680px, 52vw) * var(--k-big, 1) - 8px); }
+  .a2.is-game:has(.a2-over.a2-panel:not([hidden])) .a2-lensbar__h { white-space: normal; }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .a2.is-game:has(.a2-over.a2-panel:not([hidden])) .a2-lensbar { max-width: calc(40vw - 8px); }
+}
+@media (min-width: 1100px) {
+  .a2.is-game .a2-over.a2-panel { border-bottom: 1px solid var(--border); }
+  .a2-panel .a2-over__body { padding-bottom: var(--sp-6, 32px); }
+}
+
+/* ---- #20 도움말 등 대화상자: 상단바·아래 판 사이 안에 · 접이식 제목 화살표 · 본문과 단추 줄 사이 선 ------------- */
+:root[data-app="app2"]:has(.a2.is-game) .k-scrim {
+  padding-top: calc(var(--hud-top) + var(--sp-2)); padding-bottom: calc(var(--hud-bottom, 64px) + var(--sp-2));
+}
+@media (min-width: 1100px) {
+  :root[data-app="app2"]:has(.a2.is-game) .k-scrim { padding-bottom: calc(var(--next-h) + var(--sp-2)); }
+}
+.k-dialog:has(.a2-help) .k-dialog__actions { border-top: 1px solid var(--border-soft); padding-top: var(--sp-3); }
+.a2-help__d > summary { list-style: none; justify-content: space-between; gap: var(--sp-2); min-height: var(--tap); }
+.a2-help__d > summary::-webkit-details-marker { display: none; }
+.a2-help__d > summary::after {
+  content: ""; flex: none; width: 9px; height: 9px; margin-right: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--dur-2) var(--ease-out);
+}
+.a2-help__d[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.a2-help__d ul { padding-bottom: var(--sp-2); }
+
+/* ---- #24 · #58 특산물 도감: 산지·규칙 글 16px · 밝은 회색 · 다른 권역에서 얻은 도장 안내 --------------------- */
+.a2-cx-row__s, .a2-cx-top__r, .a2-cx-desc { font-size: max(1rem, var(--fs-cap)); color: var(--muted-hi); }
+.a2-cx-note { display: flex; align-items: flex-start; gap: var(--sp-1); margin: var(--sp-2) 0 0; font-size: max(1rem, var(--fs-cap)); line-height: 1.45; color: var(--fg); word-break: keep-all; }
+.a2-cx-note .k-ic { flex: none; color: var(--muted-hi); margin-top: 2px; }
+
+/* ---- #59 공사 순서: 사기 미리보기는 셋째 줄(엽전 아이콘) ------------------------------------------------- */
+.a2-qrow__buy { display: flex; align-items: center; gap: 4px; margin: 0; font-size: max(1rem, var(--fs-cap)); line-height: 1.35; color: var(--fg); }
+.a2-qrow__buy .k-ic { width: 16px; height: 16px; flex: none; color: var(--res-gold); }
+.a2-qrow__buy.is-no { color: var(--muted-hi); }
+
+/* ---- #26 외교 판: 받은 제안 칸 · 지나간 제안 안내 --------------------------------------------------------- */
+.a2-dp-in {
+  grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--sp-1); margin: var(--sp-1) 0 0; padding: var(--sp-2) var(--sp-3);
+  background: var(--raised); border: 2px solid var(--accent); border-radius: var(--r-2);
+}
+.a2-dp-in__t { display: flex; align-items: center; gap: var(--sp-1); margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.35; }
+.a2-dp-in__t .k-ic { flex: none; color: var(--accent); }
+.a2-dp-in__d { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); margin: 0; font-size: max(1rem, var(--fs-body)); line-height: 1.45; word-break: keep-all; }
+.a2-dp-in__acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: flex-end; }
+.a2-dp-in__acts .k-btn { min-height: var(--tap); }
+.a2-dp-row__gone { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: var(--sp-1); margin: 0; font-size: max(1rem, var(--fs-body)); line-height: 1.45; color: var(--fg); word-break: keep-all; }
+.a2-dp-row__gone .k-ic { flex: none; color: var(--muted-hi); margin-top: 2px; }
+/* 지도 도구 맨 위 [렌즈] 이름이 길어져(문장 담당 "지도 보기") 48px 칸에서 두 줄이 될 때 칸이 글을 감싸게 */
+.a2-lens .a2-lens__btn { height: auto; min-height: var(--tap); padding: 4px 0; }
+.a2-lens__lbl { text-align: center; line-height: 1.05; }
+/* 칠판 모드는 상단바 자리가 모자라 자원 이름을 접는 원래 규칙 유지(이름은 탭 판·aria-label) — 위 W 규칙이 덮던 것 */
+.a2--chalk .a2-hud .a2-res__l, .a2.a2--chalk .a2-hud .a2-res__l { display: none; }
+.a2--chalk .a2-hud .a2-res { grid-template-areas: "ic v d"; }
+.a2--chalk .a2-hud .a2-res--happy { grid-template-areas: "ic v"; }
+/* 칠판 모드 최소 글자(cap 20px, C-9): 새로 붙인 이름 글도 칠판에서 같이 커지게 */
+.a2-opp__n, .a2-rail__lbl, .a2-hud .a2-res__l { font-size: max(1rem, var(--fs-cap)); }

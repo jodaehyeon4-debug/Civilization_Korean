@@ -10,15 +10,16 @@ K.define("a2setup", function (K) {
   var I = K.require("icons");
   var FAC = ["hyeonmu", "cheongryong", "baekho", "jujak"];
   var PERSONA = { hyeonmu: "과학·수비형", cheongryong: "무역형", baekho: "공격형", jujak: "문화형" };
-  var TRAIT = { hyeonmu: "연구소 비용 −25%, 성곽 방어 +1", cheongryong: "무역로 용량 +1, 바닷길 무역로 엽전 +1",
-    baekho: "부대 생산 −15%, 고을을 차지하면 엽전 +10", jujak: "문화 +15%, 축제 비용 −30%" };
+  var TRAIT = { hyeonmu: "연구소 비용 −25%, 성곽 방어 +1", cheongryong: "무역로 한도 +1, 바닷길 무역로 엽전 +1",
+    baekho: "부대 만드는 비용 −15%, 고을을 차지하면 엽전 +10", jujak: "문화 +15%, 축제 비용 −30%" };
   var HOME = { sabang: ["서울", "강릉", "광주", "부산"], inland: ["원주", "안동", "전주", "진주"], random: ["무작위", "무작위", "무작위", "무작위"] };
 
   function homeName(preset, i) {   // 출발 고을은 엔진 규칙(E.rules.PRESETS)에서 읽음
     var P = C.E && C.E.rules.PRESETS[preset];
     if (!P) return HOME[preset] ? HOME[preset][i] : "무작위";
     var k = P[i], c = C.D.cities.find(function (x) { return x.key === k; });
-    return c ? c.name : k.split("-")[1];
+    // 옛 광주광역시 자리(24-광주)는 경기 광주시와 헷갈리지 않게 "호남 광주"로 적음(글만)
+    return c ? (c.key === "24-광주" ? "호남 광주" : c.name) : k.split("-")[1];
   }
   function presetLabel(preset, def) {
     var P = C.E && C.E.rules.PRESETS[preset];
@@ -26,13 +27,15 @@ K.define("a2setup", function (K) {
     return def.split("(")[0] + "(" + P.map(function (k, i) { return homeName(preset, i).replace(/(시|군)$/, ""); }).join("·") + ")";
   }
   function T(path, def, vars) { return C.t(path, def, vars); }
+  /** "엽전 +1"의 "+1"만 다음 줄로 떨어지지 않게 수치 앞 띄어쓰기를 줄바꿈 없는 칸으로(09 검수 #17) */
+  function glueNum(s) { return String(s || "").replace(/ ([+\u2212\-]?\d)/g, "\u00a0$1"); }
   function Rep() { return K.require("a2report"); }
 
   /* ================================================================ 수업 시간 · 수업 목표 고르기 (카드형 라디오) */
   var TIME_DEF = {
     lesson: { title: "30분 수업", turns: 18, desc: "한 수업 시간에 끝나요. 승부가 빨리 나요." },
     quick: { title: "45분 수업", turns: 30, desc: "수업 한 시간을 넉넉히 써요. 지금까지의 빠른 판이에요." },
-    standard: { title: "길게", turns: 45, desc: "여러 번에 나눠 천천히 키워요." }
+    standard: { title: "긴 수업", turns: 45, desc: "여러 시간에 걸쳐 이어서 해요." }
   };
   function modeTurns(m) {
     var M = C.E && C.E.rules && C.E.rules.MODES && C.E.rules.MODES[m];
@@ -85,7 +88,7 @@ K.define("a2setup", function (K) {
       var S = C.t("W24." + id + ".steps", {});
       var ul = el("ul", { class: "a2-goald__steps" }, Object.keys(S).map(function (k) { return el("li", {}, I.node("check", 20), el("span", { text: S[k] })); }));
       detail.append(ul, el("p", { class: "a2-goald__t k-muted", text: T("W24." + id + ".teacher", "") }),
-        el("p", { class: "a2-goald__r k-muted", text: T("W24.goal_ui.reward", "목표를 이루면 인장 도장을 받아요. 점수와 자원은 바뀌지 않아요.") }));
+        el("p", { class: "a2-goald__r k-muted", text: T("W24.goal_ui.reward", "목표를 이루면 도장을 받아요. 점수와 자원은 바뀌지 않아요.") }));
     }
     var opts = [{ value: "", title: T("W24.goal_ui.none", "고르지 않음") }].concat(Rep().goalIds().map(function (id) { return { value: id, title: Rep().goalName(id) }; }));
     var ch = pickCards({ legend: T("W24.goal_ui.label", "수업 초점 목표"), value: "", options: opts, cls: "a2-pick--goal", onChange: function (v) {
@@ -206,7 +209,7 @@ K.define("a2setup", function (K) {
           el("div", { class: "a2-fcard__body" },
             el("h3", { class: "a2-fcard__n", text: C.FNAME[f] }),
             el("p", { class: "a2-fcard__l k-muted", text: C.t("W12." + f + ".leader", "") + " · " + PERSONA[f] + " · " + homeName(cfg.preset, i) }),
-            el("p", { class: "a2-fcard__t", text: TRAIT[f] })));
+            el("p", { class: "a2-fcard__t", text: glueNum(TRAIT[f]) })));
         if (kind === "solo") {
           var b = el("button", { type: "button", class: "a2-fcard__pick", role: "radio", "aria-checked": String(human), "aria-label": C.FNAME[f] + " 고르기" },
             I.node(human ? "check" : "next", 20), el("span", { text: human ? "내 세력" : "이 세력으로" }));
@@ -233,7 +236,7 @@ K.define("a2setup", function (K) {
     var time = timeChoice({ value: cfg.mode, onChange: function (v) { cfg.mode = v; drawTimeHint(); } });
     var timeHint = el("p", { class: "a2-setup__hint k-muted" });
     function drawTimeHint() {
-      timeHint.textContent = cfg.mode === "lesson" ? "이 판에서는 AI 차례를 결과만 보여 줘요. 움직임을 보려면 설정에서 AI 차례 연출을 빠르게로 바꿔요." : "";
+      timeHint.textContent = cfg.mode === "lesson" ? "30분 수업에서는 AI 차례의 결과만 보여 줘요. 움직이는 모습을 보려면 판에서 [설정] → [AI 차례 보여 주기]를 [빠르게]로 바꿔요." : "";
       timeHint.hidden = !timeHint.textContent;
     }
     drawTimeHint();
@@ -244,10 +247,23 @@ K.define("a2setup", function (K) {
     var place = ui.choice({ legend: "출발 자리", value: "sabang", options: [{ value: "sabang", label: presetLabel("sabang", "사방(서울·강릉·광주·부산)") }, { value: "inland", label: presetLabel("inland", "내륙(원주·안동·전주·진주)") }, { value: "random", label: "무작위" }],
       onChange: function (v) { cfg.preset = v; drawCards(); } });
     var err = el("p", { class: "a2-setup__err", role: "alert", hidden: true });
+    // 시작 바 왼쪽 요약(09 검수 #17): 아래로 내려야 보이던 AI 난이도·출발 자리를 시작 전에 늘 보이게. 누르면 그 칸으로
+    var opts = el("div", { class: "a2-setup__opts" }, diff.el, place.el);
+    var sumB = el("button", { type: "button", class: "a2-setup__sum" });
+    sumB.addEventListener("click", function () {
+      try { opts.scrollIntoView({ block: "center", behavior: K.reducedMotion && K.reducedMotion() ? "auto" : "smooth" }); } catch (e) {}
+      var c = opts.querySelector("input:checked"); if (c) setTimeout(function () { c.focus({ preventScroll: true }); }, 250);
+    });
+    function pickedText(fs) { var c = fs.querySelector("input:checked"), l = c && c.closest("label"); return l ? l.textContent.trim().split("(")[0] : ""; }
+    function drawSum() {
+      sumB.textContent = "";
+      sumB.append(el("span", { class: "a2-setup__sumt", text: T("WD.setup.sum", "", { diff: pickedText(diff.el), place: pickedText(place.el) }) }),
+        el("span", { class: "a2-setup__sumc" }, el("span", { text: T("WD.setup.change", "") }), I.node("chevron-down", 20)));
+    }
     var start = ui.btn({ kind: "primary", icon: "next", label: "시작", class: "a2-setup__go", onClick: function () {
       var humans = cfg.seats.filter(function (x) { return x.kind === "human"; }).length;
       if (kind === "hotseat" && humans < 2) { err.hidden = false; err.textContent = "한 기기로 함께 하려면 사람 자리가 둘 이상이어야 해요."; return; }
-      if (cfg.mode === "lesson" && cfg.difficulty === "hard") { err.hidden = false; err.textContent = "30분 수업은 쉬움이나 보통으로 해요. 어려움은 45분 수업이나 길게에서 골라요."; return; }
+      if (cfg.mode === "lesson" && cfg.difficulty === "hard") { err.hidden = false; err.textContent = "30분 수업은 쉬움이나 보통으로 해요. 어려움은 45분 수업이나 긴 수업에서 골라요."; return; }
       // 30분 수업: AI 연출 기본 "결과만"은 C.aiSpeed()가 그 판에서만 적용(설정을 바꿔 저장하지 않음)
       C.startGame({ kind: kind, mode: cfg.mode, difficulty: cfg.difficulty, preset: cfg.preset, lessonGoal: cfg.goal || null,
         seats: cfg.seats.map(function (x) { return x.kind === "human" ? { faction: x.faction, kind: "human", name: x.name } : { faction: x.faction, kind: "ai" }; }) });
@@ -263,23 +279,25 @@ K.define("a2setup", function (K) {
         cards,
         el("div", { class: "a2-setup__time" }, time.el),
         el("div", { class: "a2-setup__goal" }, goal.el),
-        el("div", { class: "a2-setup__opts" }, diff.el, place.el),
+        opts,
         err,
-        el("div", { class: "a2-setup__foot" }, start)));
+        el("div", { class: "a2-setup__foot" }, sumB, start)));
+    drawSum();
+    [diff.el, place.el].forEach(function (x) { x.addEventListener("change", drawSum); });
     setTimeout(function () { start.focus({ preventScroll: true }); }, 40);
   }
 
   /* ================================================================ 설정 */
   function settingsDialog() {
     var ui = C.ui, S = C.settings;
-    var chalk = ui.toggle({ label: T("W27.chalk.toggle", "칠판 모드") + " — 교실 뒤에서도 읽히게", checked: !!S.chalk, onChange: function (v) { chalkAskedSet(); chalkSet(v); } });
-    var chalkBox = el("div", { class: "a2-set__chalk" }, chalk.el, el("p", { class: "a2-set__d k-muted", text: T("W27.chalk.desc", "교실 뒤에서도 읽히게 글자와 테두리를 크게 해요.") }));
+    var chalk = ui.toggle({ label: T("W27.chalk.toggle", "칠판 모드"), checked: !!S.chalk, onChange: function (v) { chalkAskedSet(); chalkSet(v); } });
+    var chalkBox = el("div", { class: "a2-set__chalk" }, chalk.el, el("p", { class: "a2-set__d k-muted", text: T("W27.chalk.desc", "교실 뒤에서도 잘 보이게 글자와 테두리를 크게 해요.") }));
     var text = ui.choice({ legend: "글자 크기", value: String(S.text || 1), options: [{ value: "1", label: "보통" }, { value: "1.15", label: "크게" }, { value: "1.3", label: "더 크게" }],
       onChange: function (v) { S.text = +v; C.applySettings(); } });
-    var lite = ui.toggle({ label: "가벼운 그래픽(크롬북)", checked: !!S.lite, onChange: function (v) { S.lite = v; C.applySettings(); if (v) C.note(C.t("W21.lite_on", "가벼운 모드를 켰어요.")); } });
-    var flat = ui.toggle({ label: "평면(2D) 지도", checked: !!S.mode2d, onChange: function (v) { S.mode2d = v; C.applySettings(); if (v) C.note(C.t("W21.fallback_2d", "평면 지도로 보고 있어요.")); } });
-    var quiet = ui.toggle({ label: "교실 조용히(효과음 끄기)", checked: !!S.quiet, onChange: function (v) { S.quiet = v; C.applySettings(); } });
-    var speed = ui.choice({ legend: "AI 차례 연출", value: S.speed || "normal", options: [{ value: "normal", label: "보통" }, { value: "fast", label: "빠르게" }, { value: "result", label: "결과만" }],
+    var lite = ui.toggle({ label: "화면 가볍게 보기(느린 기기·크롬북)", checked: !!S.lite, onChange: function (v) { S.lite = v; C.applySettings(); if (v) C.note(C.t("W21.lite_on", "가벼운 모드를 켰어요.")); } });
+    var flat = ui.toggle({ label: "평면 지도로 보기(입체 효과 끄기)", checked: !!S.mode2d, onChange: function (v) { S.mode2d = v; C.applySettings(); if (v) C.note(C.t("W21.fallback_2d", "평면 지도로 보고 있어요.")); } });
+    var quiet = ui.toggle({ label: "효과음 끄기(교실용)", checked: !!S.quiet, onChange: function (v) { S.quiet = v; C.applySettings(); } });
+    var speed = ui.choice({ legend: "AI 차례 보여 주기", value: S.speed || "normal", options: [{ value: "normal", label: C.st && C.st.mode === "lesson" ? "보통(30분 수업은 결과만)" : "보통" }, { value: "fast", label: "빠르게" }, { value: "result", label: "결과만" }],
       onChange: function (v) { S.speed = v; C.applySettings(); } });
     ui.dialog({ title: "설정", body: [chalkBox, text.el, lite.el, flat.el, quiet.el, speed.el,
       el("div", { class: "a2-set__keys" }, ui.btn({ kind: "secondary", icon: "help", label: T("W27.keys.title", "단축키") + " 보기", onClick: function () { helpDialog("keys"); } }))],
@@ -305,11 +323,11 @@ K.define("a2setup", function (K) {
       box.appendChild(d);
     });
     var turnLines = ["턴이 시작되면 위쪽 자원 옆에 한 턴 수입이 +N으로 보여요. 자원을 눌러 내역을 봐요.", "고을을 눌러 개척하거나 공사를 넣고, 부대를 골라 옮기거나 공격해요.",
-      "개척은 한 턴에 여러 번 할 수 있어요(30분·45분 수업은 2번, 길게는 1번, 역참·경부고속도로를 연구하면 한 번씩 늘어요). 한 번에 식량 10과 엽전이 들어요.",
+      "개척은 한 턴에 30분·45분 수업은 2번, 긴 수업은 1번 할 수 있어요. 「역참」과 「경부고속도로」를 연구하면 한 번씩 늘어요. 한 번에 식량 10과 엽전이 들어요.",
       "문화가 모이면 개척과 따로 [문화 개척]을 턴마다 한 번 할 수 있어요.",
-      "오른쪽 아래 인장 판이 지금 할 일을 글로 알려 줘요. 누르면 그 일로 가요. 할 일이 없으면 다음 계절로 넘어가요.",
-      "왼쪽 아래 [기술] [무역] [외교] [공사] [문화]에서 연구를 고르고, 상인과 무역로, 세력 사이 일을 살펴요.",
-      "실수했으면 인장 판의 되돌리기로 이번 턴 행동을 되돌릴 수 있어요."].map(function (l) { return el("li", { text: l }); });
+      "오른쪽 아래 다음 행동 버튼이 지금 할 일을 글로 알려 줘요. 누르면 그 일로 가요. 할 일이 없으면 다음 계절로 넘어가요. [남은 일]을 누르면 이번 턴 할 일 목록이 열려요.",
+      "왼쪽 아래 [기술]에서 연구를 고르고, [무역]에서 상인과 무역로를, [외교]에서 다른 세력과의 사이를, [공사]에서 지을 것을, [문화]에서 정책과 세계유산을 살펴요.",
+      "실수했으면 오른쪽 아래 [되돌리기]로 이번 턴에 한 행동을 되돌릴 수 있어요."].map(function (l) { return el("li", { text: l }); });
     var turn = el("details", { class: "a2-help__d" }, el("summary", { text: "한 턴에 하는 일" }), el("ul", {}, turnLines));
     box.appendChild(turn);
     var kt = K_TABLE();

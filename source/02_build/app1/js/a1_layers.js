@@ -264,7 +264,7 @@ K.define("a1layers", function (K) {
     ensureBand();
     var ui = C.ui, I = K.require("icons");
     band.textContent = "";
-    var tabs = el("div", { class: "a1-band__tabs", role: "toolbar", "aria-label": "레이어 고르기" });
+    var tabs = el("div", { class: "a1-band__tabs", role: "toolbar", "aria-label": "지도 보기 고르기" });
     ORDER.forEach(function (n) {
       var b = el("button", { type: "button", class: "a1-ltab", "aria-pressed": String(C.layer === n), "data-layer": n }, I.node(META[n].icon, 24), el("span", { text: META[n].short }));
       b.addEventListener("click", function () { setLayer(C.layer === n ? null : n); bandState.reveal = false; renderBand(); });
@@ -273,7 +273,7 @@ K.define("a1layers", function (K) {
     var head = el("div", { class: "a1-band__head" });
     var seasonRow = null;
     var w = C.layer ? C.t("W3." + C.layer, null) : null;
-    head.appendChild(el("h3", { class: "a1-band__h", text: w ? w.title : "지도 레이어" }));
+    head.appendChild(el("h3", { class: "a1-band__h", text: w ? w.title : "지도 보기" }));
     if (C.layer === "climate") {
       var ch = ui.choice({ legend: "계절", value: C.season || "year", options: [{ value: "year", label: "한 해" }, { value: "summer", label: "여름" }, { value: "winter", label: "겨울" }],
         onChange: function (v) { setLayer("climate", v === "year" ? null : v); C.season = v === "year" ? null : v; renderBand(); } });
@@ -281,27 +281,27 @@ K.define("a1layers", function (K) {
       seasonRow = ch.el;
     }
     var fold = ui.btn({ kind: "icon", icon: bandState.collapsed ? "chevron-up" : "chevron-down", label: bandState.collapsed ? "읽는 법 펼치기" : "읽는 법 접기", onClick: function () { bandState.collapsed = !bandState.collapsed; renderBand(); } });
-    var close = ui.btn({ kind: "icon", icon: "close", label: "레이어 끄고 닫기", onClick: function () { closeBand(); } });
+    var close = ui.btn({ kind: "icon", icon: "close", label: "지도 보기 끄고 닫기", onClick: function () { closeBand(); } });
     head.append(el("span", { class: "a1-band__sp" }));
     if (C.layer) head.append(fold);      // DOM append는 null을 글자 "null"로 붙인다
     head.append(close);
     band.append(tabs, head);
     if (seasonRow) band.appendChild(seasonRow);
     if (!C.layer) {
-      band.appendChild(el("p", { class: "a1-band__p a1-band__empty" }, "위에서 레이어를 하나 고르면 같은 지도가 지형, 기후, 인구로 달리 보여요."));
+      band.appendChild(el("p", { class: "a1-band__p a1-band__empty" }, "위에서 하나를 고르면 같은 지도가 지형, 기후, 인구에 따라 다르게 보여요."));
     } else if (!bandState.collapsed && w) {
       var lg = el("ul", { class: "a1-legend", "aria-label": "범례" });
       legendItems(C.layer, C.season).forEach(function (it) { var li = el("li"); li.innerHTML = it[0]; li.appendChild(el("span", { text: it[1] })); lg.appendChild(li); });
       var lines = C.layer === "climate" && C.season && w[C.season] ? w[C.season] : w.body;
       var body = el("div", { class: "a1-band__body" }, lg);
       lines.forEach(function (s) { body.appendChild(el("p", { class: "a1-band__p", text: s })); });
-      if (C.layer === "climate") body.appendChild(el("p", { class: "a1-band__note k-ui", text: C.season === "summer" ? "기온 색은 한여름 낮 기온을 위도, 높이, 바다와의 거리로 셈한 어림값이에요(관측값 아님)." : C.season === "winter" ? "기온 색은 한겨울 평균 기온을 위도, 높이, 바다로 셈한 어림값이에요(관측값 아님)." : "기온 색은 위도, 높이, 바다로 셈한 한 해 평균 기온의 어림값이에요(관측값 아님)." }));
-      var ask = el("div", { class: "a1-ask" }, el("p", { class: "a1-ask__q" }, el("b", { text: "찾아보기 " }), w.ask));
+      if (C.layer === "climate") body.appendChild(el("p", { class: "a1-band__note k-ui", text: (C.season === "summer" ? "기온 색은 한여름 낮 기온을" : C.season === "winter" ? "기온 색은 한겨울 평균 기온을" : "기온 색은 한 해 평균 기온을") + " 위도와 땅의 높이, 바다와의 거리로 어림한 값이에요. 실제로 잰 값과는 조금 다를 수 있어요." }));
+      var ask = el("div", { class: "a1-ask" }, el("p", { class: "a1-ask__q" }, el("b", { text: "찾아보기: " }), w.ask));
       if (bandState.reveal) ask.appendChild(el("p", { class: "a1-ask__a", text: w.answer }));
       else ask.appendChild(ui.btn({ kind: "quiet", label: "답 보기", icon: "chevron-down", onClick: function () { bandState.reveal = true; renderBand(); } }));
       body.appendChild(ask);
-      if (C.layer === "area" && C.S && !C.S.missions.m_sea_area && C.screen === "map") body.appendChild(el("p", { class: "a1-band__note k-ui", text: "임무: 바닷가를 두른 옅은 띠(영해)를 세 곳 눌러 보세요. 지금 " + C.S.seaTaps.length + " / 3" }));
-      if (C.layer === "pop" && C.S && !C.S.missions.m_pop_compare && C.screen === "map") body.appendChild(el("p", { class: "a1-band__note k-ui", text: "임무: 사람이 많은 곳(진한 색) 다섯, 적은 곳(옅은 색) 다섯을 눌러 보세요. 지금 " + C.S.popTaps.hi.length + " · " + C.S.popTaps.lo.length }));
+      if (C.layer === "area" && C.S && !C.S.missions.m_sea_area && C.screen === "map") body.appendChild(el("p", { class: "a1-band__note k-ui", text: "임무: 바닷가를 두른 옅은 띠(영해)를 세 곳 눌러 보세요. (누른 곳 " + C.S.seaTaps.length + "/3)" }));
+      if (C.layer === "pop" && C.S && !C.S.missions.m_pop_compare && C.screen === "map") body.appendChild(el("p", { class: "a1-band__note k-ui", text: "임무: 사람이 많은 곳(진한 색) 다섯 곳, 적은 곳(옅은 색) 다섯 곳을 눌러 보세요. (많은 곳 " + Math.min(5, C.S.popTaps.hi.length) + "/5 · 적은 곳 " + Math.min(5, C.S.popTaps.lo.length) + "/5)" }));
       band.appendChild(body);
     }
     band.classList.toggle("is-collapsed", bandState.collapsed);
@@ -310,7 +310,7 @@ K.define("a1layers", function (K) {
   function openBand(name) {
     // 쪽지(퀴즈)를 푸는 중에는 열지 않는다 — 열면 시트가 닫혀 문제가 사라진 것처럼 보임(04 검토 3-6)
     if (C.screen === "map" && K.require("a1explore").quizOpen()) {
-      C.note("쪽지를 먼저 풀어 주세요.", { kind: "info", ms: 3000, sub: "답을 확인하고 시트를 닫으면 레이어를 켤 수 있어요." });
+      C.note("쪽지를 먼저 풀어 주세요.", { kind: "info", ms: 3000, sub: "답을 확인하고 시트를 닫으면 지도 보기를 켤 수 있어요." });
       return;
     }
     ensureBand();

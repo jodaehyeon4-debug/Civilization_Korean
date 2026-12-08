@@ -114,7 +114,7 @@ K.define("eng.trade", function (K) {
       if (tr.seaRouteGold) add(tr.seaRouteGold, "청룡 고유 특성");
     }
     if (F.techs[20]) add(TD.techAll20, "KTX 고속철도");
-    if (st.bld[to].orchard && st.owner[to] === f) add(RU.FAC.orchard.routeBonus, "과수원·특작밭");
+    if (st.bld[to].orchard && st.owner[to] === f) add(RU.FAC.orchard.routeBonus, "과수원·약초밭");
     return { gold: g, sci: sci, items: items, foreign: foreign };
   }
   var _gh = { st: null, seq: -1, f: -1, v: null };

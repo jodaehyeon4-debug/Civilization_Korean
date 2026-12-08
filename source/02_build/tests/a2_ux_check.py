@@ -544,7 +544,7 @@ async def quiz_do(s, how):
     try: await s.pg.wait_for_selector(".k-scrim .k-quiz", timeout=3500)
     except Exception: return False
     if how == "skip":
-        b = s.pg.locator(".k-scrim .k-btn", has_text="문제 없이")
+        b = s.pg.locator(".k-scrim .k-btn", has_text="퀴즈 안 풀고")
         if await b.count(): await b.first.click(); await s.pg.wait_for_timeout(300); return True
         await s.pg.keyboard.press("Escape"); return False
     q = await s.js("() => document.querySelector('.k-scrim .k-quiz__q').textContent")
@@ -855,7 +855,8 @@ async def c16_check(browser, screen):
         t = await s.js("() => (document.querySelector('.a2-panel, #a2-over') || document.body).textContent.replace(/\\s+/g,' ')")
         await s.close_panels(); await s.open_tab("trade"); await s.pg.wait_for_timeout(400)
         tt = await s.js("() => (document.querySelector('.a2-panel, #a2-over') || document.body).textContent.replace(/\\s+/g,' ')")
-        REC.case("C-15", screen, "무역 한도 꽉 참 안내(한도·장터·무역항 문구)", bool(re.search(r"한도", tt)) and bool(re.search(r"장터|무역항", tt)), "문구 " + ("있음" if re.search(r"한도", tt) else "없음"))
+        # 문장 담당(10_agy_fix_app2_text #64)이 "무역로가 꽉 찼어요(1/1). 장터나 포구를 지으면…"으로 바꿈 → "한도" 또는 "꽉 찼" 둘 다 인정
+        REC.case("C-15", screen, "무역 한도 꽉 참 안내(한도·장터·무역항 문구)", bool(re.search(r"한도|꽉\s*찼", tt)) and bool(re.search(r"장터|무역항|포구", tt)), "문구 " + ("있음" if re.search(r"한도|꽉\s*찼", tt) else "없음"))
     finally: await s.close()
 
 # ------------------------------------------------------------------ C-21 되돌리기
@@ -948,11 +949,11 @@ async def c41_check(browser, screen):
         # 3D·2D 모두 같은 렌즈 상태(개척 렌즈 켠 뒤)에서 찍어 비교(E2 고침: 예전엔 3D만 렌즈 켜기 전이라 개척 후보 배너가 달랐음)
         await s.pg.keyboard.press("2"); await s.pg.wait_for_timeout(500)
         b3, l3 = await snap()
-        lens3 = await s.js("() => ({on: !!document.querySelector('.a2-lens-opt[data-lens=settle][aria-checked=true], .a2-lens-opt[data-lens=settle][aria-pressed=true], .a2-lens-opt[data-lens=settle].is-on'), bar: /렌즈:\\s*개척/.test(document.body.innerText)})")
+        lens3 = await s.js("() => ({on: !!document.querySelector('.a2-lens-opt[data-lens=settle][aria-checked=true], .a2-lens-opt[data-lens=settle][aria-pressed=true], .a2-lens-opt[data-lens=settle].is-on'), bar: /(렌즈|지도 보기):\\s*개척/.test(document.body.innerText)})")
         await s.js("() => { const C=K.require('a2ctx'); C.MV.setMode('2d'); C.syncMap(true); }"); await s.pg.wait_for_timeout(900)
         mode = await s.js("() => K.require('a2ctx').MV.mode")
         b2, l2 = await snap()
-        lens2 = await s.js("() => ({on: !!document.querySelector('.a2-lens-opt[data-lens=settle][aria-checked=true], .a2-lens-opt[data-lens=settle][aria-pressed=true], .a2-lens-opt[data-lens=settle].is-on'), bar: /렌즈:\\s*개척/.test(document.body.innerText)})")
+        lens2 = await s.js("() => ({on: !!document.querySelector('.a2-lens-opt[data-lens=settle][aria-checked=true], .a2-lens-opt[data-lens=settle][aria-pressed=true], .a2-lens-opt[data-lens=settle].is-on'), bar: /(렌즈|지도 보기):\\s*개척/.test(document.body.innerText)})")
         common = set(b3) & set(b2)
         REC.case("C-41", screen, "2D로 바뀜", mode == "2d", f"mode={mode}")
         REC.case("C-41", screen, "2D에도 배너가 있다", len(b2) > 0, f"3D {len(b3)}개 / 2D {len(b2)}개")
@@ -1117,7 +1118,7 @@ async def c43_check(browser, screen):
         closed = await s.js("() => !K.require('a2ctx').over && !(document.querySelector('.a2-panel') && document.querySelector('.a2-panel').getBoundingClientRect().width > 2)")
         REC.case("C-43", screen, "E = 다음 행동(판 열림) / Esc = 닫기", opened and closed, f"열림 {opened} 닫힘 {closed}")
         await kp("2"); await s.pg.wait_for_timeout(500)
-        lens = await s.js("() => /렌즈:\\s*개척/.test(document.body.innerText) || !!document.querySelector('.a2-lens-opt[data-lens=settle][aria-checked=true], .a2-lens-opt[data-lens=settle][aria-pressed=true], .a2-lens-opt[data-lens=settle].is-on')")
+        lens = await s.js("() => /(렌즈|지도 보기):\\s*개척/.test(document.body.innerText) || !!document.querySelector('.a2-lens-opt[data-lens=settle][aria-checked=true], .a2-lens-opt[data-lens=settle][aria-pressed=true], .a2-lens-opt[data-lens=settle].is-on')")
         REC.case("C-43", screen, "2 = 개척 렌즈", lens, "")
         await kp("0"); await s.pg.wait_for_timeout(200)
         await kp("."); await s.pg.wait_for_timeout(300)

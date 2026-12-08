@@ -62,7 +62,7 @@ K.define("eng.events", function (K) {
     ev_foliage:        { season: ["autumn"], minEra: 1, desc: "관광 고을 엽전 +2(이번 턴)" },
     ev_chuseok:        { season: ["autumn"], minEra: 1, desc: "교통결절 고을 엽전 +2, 모든 세력 민심 +1(이번 턴)" },
     ev_rail_open:      { season: ["autumn"], minEra: 2, desc: "교통결절 고을 엽전 +2(이번 턴)" },
-    ev_new_town:       { season: ["autumn"], minEra: 3, desc: "인구 등급 4 이상 고을 곁 중립 고을 하나를 비용 없이 얻음(세력마다 1곳)" },
+    ev_new_town:       { season: ["autumn"], minEra: 3, desc: "인구 등급 4 이상 고을 곁 주인 없는 고을 하나를 비용 없이 얻음(세력마다 1곳)" },
     ev_coal_to_oil:    { season: ["autumn"], minEra: 3, choice: true, desc: "석탄 고을이 있는 세력 선택: 엽전 −6·문화 +2·3턴 동안 엽전 +1 / 석탄 광산 생산 −1(이번 턴)" },
     ev_heavy_snow:     { season: ["winter"], minEra: 1, desc: "영동·산 고을에서 출발하는 부대 이동 −1(이번 턴)" },
     ev_cold_wave:      { season: ["winter"], minEra: 1, choice: true, desc: "산 고을이 있는 세력 선택: 엽전 −6 / 산 고을 생산 −1(이번 턴)" },

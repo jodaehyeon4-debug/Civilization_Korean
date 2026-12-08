@@ -73,7 +73,7 @@ K.define("a2diplo", function (K) {
     });
     body.appendChild(list);
     var rules = el("details", { class: "a2-pn-rules" }, el("summary", { text: "규칙 보기" }),
-      el("p", { text: "평화 → 통상 조약 → (통상 5턴 + 우호 8) 동맹 순서예요. 선전포고하면 통상이 깨져요. 통상 조약이 있어야 다른 세력 고을과 무역로를 낼 수 있어요." }));
+      el("p", { text: "평화 → 통상 조약 → 동맹 순서예요(동맹은 통상 조약 5턴 이상 + 우호 8 이상). 선전포고하면 통상이 깨져요. 다른 세력 고을과 무역로를 내려면 그 세력과 통상 조약(또는 동맹)을 맺고 「개항장」 기술을 연구해야 해요. 전쟁 중에는 안 돼요." }));
     if (S.rules) rules.open = true;
     rules.addEventListener("toggle", function () { S.rules = rules.open; });
     body.appendChild(rules);
@@ -96,7 +96,7 @@ K.define("a2diplo", function (K) {
     }
     if (!ds.contact) {
       row.classList.add("is-unmet");
-      idBox.appendChild(el("p", { class: "a2-dp-row__lead", text: "아직 못 만났어요 — 서로 고을이 둘레 " + range + "고을 안에 들어오면 만나요." }));
+      idBox.appendChild(el("p", { class: "a2-dp-row__lead", text: "아직 못 만났어요 — 우리 고을에서 " + range + "고을 안에 그 세력 고을이 있거나, 우리 부대가 그 세력 고을·부대 바로 옆에 가면 만나요." }));
       row.append(pt, idBox);
       return row;
     }
@@ -127,9 +127,14 @@ K.define("a2diplo", function (K) {
       var leg = C.legal().diplomacy.find(function (x) { return x.f === o; });
       var pending = st.proposals.some(function (p) { return p.from === me && p.to === o; });
       var acts = el("div", { class: "a2-dp-row__acts" });
+      // 이 세력이 보낸 제안(09 검수 #26): 소식에서 본 제안을 여기서도 [거절]/[받아들이기]. 답하지 않고 지나간 제안은 그렇다고 알림
+      var inc = st.proposals.filter(function (p) { return p.from === o && p.to === me; })[0];
+      if (inc) row.appendChild(incomingBox(o, inc));
+      else if (C.propGone && C.propGone[me + ":" + o] != null && C.propGone[me + ":" + o] >= st.turn - 1)
+        row.appendChild(el("p", { class: "a2-dp-row__gone" }, I.node("help", 20), el("span", { text: C.t("WD.diplo.expired", "") })));
       var prim = null;
       if (atWar) prim = { label: "휴전 제안", icon: "truce", give: [], get: [{ k: "truce" }], ok: true, why: "" };
-      else if (!ds.trade && ds.st === "peace") prim = { label: "통상 조약 제안", icon: "gold", give: [], get: [{ k: "trade" }], ok: true, why: "" };
+      else if (!ds.trade && ds.st === "peace" && !(inc && dealKind(inc) === "trade")) prim = { label: "통상 조약 제안", icon: "gold", give: [], get: [{ k: "trade" }], ok: true, why: "" };
       else if (!ds.trade && ds.st === "truce") prim = null;
       else if (ds.trade && !ds.ally) prim = { label: "동맹 제안", icon: "alliance", give: [], get: [{ k: "ally" }], ok: ds.tradeTurns >= 5, why: C.t("W22.preview.diplo_no_trade_turns", "통상 조약을 {n}턴 넘게 이어야 해요", { n: 5 }) };
       if (prim) {
@@ -151,7 +156,7 @@ K.define("a2diplo", function (K) {
         }
       }
       acts.appendChild(C.ui.btn({ kind: "secondary", icon: "f-market", label: "거래", onClick: function () { dealDialog(o); }, disabled: atWar, reason: C.why("atWar") }));
-      var more = el("button", { type: "button", class: "k-btn k-btn--quiet a2-dp-more", "aria-expanded": String(!!S.more[o]) }, el("span", { text: "더" }), I.node(S.more[o] ? "chevron-up" : "chevron-down", 20));
+      var more = el("button", { type: "button", class: "k-btn k-btn--quiet a2-dp-more", "aria-expanded": String(!!S.more[o]) }, el("span", { text: "더 보기" }), I.node(S.more[o] ? "chevron-up" : "chevron-down", 20));
       acts.appendChild(more);
       row.appendChild(acts);
       var box = el("div", { class: "a2-dp-row__more", hidden: !S.more[o] });
@@ -169,6 +174,32 @@ K.define("a2diplo", function (K) {
     return row;
   }
 
+  function dealKind(p) {
+    var ks = (p.give || []).concat(p.get || []).map(function (x) { return x.k; });
+    return ks.indexOf("truce") >= 0 ? "truce" : ks.indexOf("ally") >= 0 ? "ally" : ks.indexOf("trade") >= 0 ? "trade" : "swap";
+  }
+  /** 받은 제안 한 칸: 무엇을 받고 주는지 + [거절] [받아들이기] — 답은 sheets.proposals와 같은 respond 행동 */
+  function incomingBox(o, p) {
+    var DT = C.dealText || function () { return []; };
+    var none = "—";
+    var box = el("div", { class: "a2-dp-in", role: "group", "aria-label": C.t("W23.decide.proposal", "", { name: C.fname(o), deal: C.t("W22.deal." + dealKind(p), "") }) },
+      el("p", { class: "a2-dp-in__t" }, I.node("peace", 20), el("span", { text: C.t("W23.decide.proposal", "", { name: C.fname(o), deal: C.t("W22.deal." + dealKind(p), "") }) })),
+      el("p", { class: "a2-dp-in__d" }, el("span", { text: C.t("WD.diplo.get", "", { list: DT(p.give).join(", ") || none }) }), el("span", { text: C.t("WD.diplo.give", "", { list: DT(p.get).join(", ") || none }) })));
+    function answer(ok) {
+      var r = C.act({ type: "respond", pid: p.id, accept: ok });
+      if (!r || !r.ok) return;
+      var okA = ok && r.accept !== false;
+      var t = okA ? C.t("WD.diplo.accepted", "", { name: C.fname(o) }) : ok && r.why ? C.why(r.why) : C.t("WD.diplo.refused", "", { name: C.fname(o) });
+      S.msg[o] = { turn: C.st.turn, ok: okA, text: t };
+      C.ui.live(t);
+      K.bus.emit("a2:over-refresh", C.over);
+    }
+    box.appendChild(el("div", { class: "a2-dp-in__acts" },
+      C.ui.btn({ kind: "secondary", label: C.t("WD.diplo.refuse", ""), onClick: function () { answer(false); } }),
+      C.ui.btn({ kind: "primary", label: C.t("WD.diplo.accept", ""), onClick: function () { answer(true); } })));
+    return box;
+  }
+
   function send(o, give, get, label) {
     var r = C.act({ type: "propose", to: o, give: give, get: get }, { quiet: true });
     if (!r.ok) {
@@ -184,7 +215,7 @@ K.define("a2diplo", function (K) {
     K.bus.emit("a2:over-refresh", "diplo");
   }
   function declare(o, ds) {
-    C.ui.confirm({ title: C.fname(o) + "에 선전포고", danger: true, ok: "선전포고", cancel: "그만두기",
+    C.ui.confirm({ title: C.fname(o) + "에 선전포고", danger: true, ok: "선전포고", cancel: "취소",
       message: (ds.trade ? "통상 조약이 깨지고 우호가 내려가요. " : "우호가 내려가요. ") + (ds.ally ? "동맹을 깨면 모든 세력의 우호가 6 떨어져요. " : "") + "그 세력 고을로 낸 무역로는 끊겨요. 되돌릴 수 없어요." }).then(function (y) {
       if (!y) return;
       var r = C.act({ type: "declareWar", to: o });
@@ -212,12 +243,12 @@ K.define("a2diplo", function (K) {
     var getGoods = Object.keys(theirs).filter(function (g) { return !mine[g]; });
     var verdict = el("p", { class: "a2-deal__v", role: "status" });
     var body = el("div", { class: "a2-deal" },
-      el("div", { class: "a2-deal__who" }, C.portrait(o, 64), el("p", { text: C.fname(o) + "의 " + K.josa(C.leader(o), "와") + " 거래해요. 특산물 사용권은 빌려줘도 우리도 그대로 가져요." })),
+      el("div", { class: "a2-deal__who" }, C.portrait(o, 64), el("p", { text: C.fname(o) + "의 " + K.josa(C.leader(o), "와") + " 거래해요. 특산물을 나눠 써도 우리 특산물은 그대로 남아요." })),
       el("div", { class: "a2-deal__cols" },
         el("fieldset", { class: "a2-deal__col" }, el("legend", { text: "우리가 주는 것" }),
-          num("엽전 한 번에", "gGold", Math.floor(F.gold)), num("10턴 동안 매 턴 엽전", "gGpt", 20), goodSel("특산물 사용권", "gGood", giveGoods)),
+          num("한 번에 주는 엽전", "gGold", Math.floor(F.gold)), num("10턴 동안 매 턴 주는 엽전", "gGpt", 20), goodSel("특산물 나눠 쓰기(10턴)", "gGood", giveGoods)),
         el("fieldset", { class: "a2-deal__col" }, el("legend", { text: "우리가 받는 것" }),
-          num("엽전 한 번에", "tGold", Math.floor(O.gold)), num("10턴 동안 매 턴 엽전", "tGpt", 20), goodSel("특산물 사용권", "tGood", getGoods))),
+          num("한 번에 받는 엽전", "tGold", Math.floor(O.gold)), num("10턴 동안 매 턴 받는 엽전", "tGpt", 20), goodSel("특산물 나눠 쓰기(10턴)", "tGood", getGoods))),
       verdict);
     function lists() {
       var give = [], get = [];
@@ -238,7 +269,7 @@ K.define("a2diplo", function (K) {
       verdict.append(I.node(ev.accept ? "check" : "warn", 20), el("span", { text: ev.accept ? " 받아들일 것 같아요." : " 이대로는 어려워 보여요. 더 주거나 덜 받아 보세요." }));
     }
     upd();
-    C.ui.dialog({ title: "거래", body: body, actions: [{ label: "그만두기", kind: "secondary", value: null },
+    C.ui.dialog({ title: "거래", body: body, actions: [{ label: "취소", kind: "secondary", value: null },
       { label: "제안 보내기", kind: "primary", primary: true, onClick: function () { var l = lists(); if (!l.give.length && !l.get.length) { C.note(C.why("empty"), { kind: "warn" }); return false; } send(o, l.give, l.get); } }] });
   }
 

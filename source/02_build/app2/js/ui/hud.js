@@ -22,7 +22,9 @@ K.define("a2hud", function (K) {
   var hud, rail, tabsEl, tip, resEls = {}, tabs = {}, oppBox, newsB, whoEl, whenEl, menuB;
   var newsCount = 0, tipFor = null, tipPinned = false;
   var RES6 = [["food", "식량", "food"], ["prod", "생산", "prod"], ["gold", "엽전", "gold"], ["cult", "문화", "culture"], ["sci", "과학", "science"], ["happy", "민심", "morale"]];
-  var PER = { prod: 1, sci: 1 };   // 쌓이지 않고 매 턴 쓰이는 자원: 보유량 대신 "N/턴"
+  var PER = { prod: 1, sci: 1 };
+  var NARROW = window.matchMedia("(max-width: 599px)");   // N: 생산·과학 둘째 줄 "/턴" → "매 턴"(한 칸에 둘이 겹치지 않게 글 하나만 둠)
+  if (NARROW.addEventListener) NARROW.addEventListener("change", function () { try { render(); } catch (e) {} });   // 쌓이지 않고 매 턴 쓰이는 자원: 보유량 대신 "N/턴"
   var GNAME = { tech: "기술", deal: "거래", etc: "기타" };
   var TABS = [["tech", "science", "기술"], ["trade", "gold", "무역"], ["diplo", "peace", "외교"], ["queue", "prod", "공사"], ["culture", "culture", "문화"]];
 
@@ -46,6 +48,7 @@ K.define("a2hud", function (K) {
     /* ---- 상단바 ---- */
     hud.textContent = "";
     menuB = ui.btn({ kind: "icon", icon: "menu", label: "메뉴", class: "a2-hud__menu", onClick: openMenu });
+    menuB.appendChild(el("span", { class: "a2-hud__btxt", "aria-hidden": "true", text: menuB.getAttribute("aria-label") || "" }));   // 아이콘 아래 보이는 이름(09 검수 #56)
     whoEl = el("div", { class: "a2-hud__who" });
     whenEl = el("div", { class: "a2-hud__when" });
     var res = el("div", { class: "a2-hud__res", role: "group", "aria-label": "자원" });
@@ -53,7 +56,8 @@ K.define("a2hud", function (K) {
       var v = el("span", { class: "a2-res__v k-num" });
       var d = el("span", { class: "a2-res__d k-num" });
       var ic = el("span", { class: "a2-res__ic" }, I.node(r[2], 20));
-      var b = el("button", { type: "button", class: "a2-res a2-res--" + r[0], "data-res": r[0], "aria-expanded": "false", "aria-controls": "a2-restip" },
+      // 이름(.a2-res__l): 넓은 화면은 숫자 아래 둘째 줄, 좁은 화면은 민심만(단위 대신). 생산·과학의 "/턴"은 좁은 화면(N) 둘째 줄에서 "매 턴"(09 검수 #15·#21)
+      var b = el("button", { type: "button", class: "a2-res a2-res--" + r[0] + (PER[r[0]] ? " is-per" : ""), "data-res": r[0], "aria-expanded": "false", "aria-controls": "a2-restip" },
         ic, el("span", { class: "a2-res__l", text: r[1] }), v, d);
       b.addEventListener("mouseenter", function () { if (!tipPinned) openTip(r[0], false); });
       b.addEventListener("mouseleave", function () { if (!tipPinned) setTimeout(function () { if (!tipPinned && tip && !tip.matches(":hover")) closeTip(); }, 80); });
@@ -74,6 +78,7 @@ K.define("a2hud", function (K) {
     });
     var vic = ui.btn({ kind: "quiet", icon: "score", label: "승리 현황", class: "a2-hud__vic", onClick: function () { C.openOver("victory"); } });
     var set = ui.btn({ kind: "icon", icon: "settings", label: "설정", class: "a2-hud__set", onClick: function () { K.require("a2setup").settingsDialog(); } });
+    set.appendChild(el("span", { class: "a2-hud__btxt", "aria-hidden": "true", text: set.getAttribute("aria-label") || "" }));
     hud.append(menuB, whoEl, whenEl, res, oppBox, el("div", { class: "a2-hud__right" }, newsB, vic, set));
 
     tip = document.getElementById("a2-restip");
@@ -117,6 +122,14 @@ K.define("a2hud", function (K) {
       ui.btn({ kind: "icon", icon: "knowledge", label: "오늘의 국토 탐구", class: "a2-rail__daily", onClick: function () { K.require("a2sheets").dailyQuiz(); } })
     );
     rail._all = allBtn;
+    // 지도 도구 이름(09 검수 #56): [렌즈]처럼 아이콘 아래 짧은 글(두 글자, 48px 칸 그대로). 전체 이름은 aria-label·title
+    Array.prototype.forEach.call(rail.querySelectorAll(":scope > .k-btn--icon"), function (b, i) {
+      var key = ["all", "home", "daily"][i];
+      if (!key) return;
+      b.classList.add("a2-rail__b");
+      b.title = b.getAttribute("aria-label") || "";
+      b.appendChild(el("span", { class: "a2-rail__lbl", "aria-hidden": "true", text: C.t("WD.rail." + key, "") }));
+    });
 
     NA().build();
     attachKeys();
@@ -141,7 +154,7 @@ K.define("a2hud", function (K) {
     var name = RES6.filter(function (r) { return r[0] === k; })[0][1];
     tip.textContent = "";
     var head;
-    if (k === "happy") head = name + " " + C.fmt(C.E.happiness(st, f).value);
+    if (k === "happy") head = name + " " + C.E.happiness(st, f).value;   // 민심은 한 턴 수입이 아니라 지금 값 — 상단바·수입 내역과 같게 "+" 없이
     else if (PER[k]) head = name + " " + C.fmt(G.total) + "/턴";
     else head = T("W27.income.head", { res: name, total: Math.floor(F[k]), net: C.fmt(G.total) }) || (name + " " + Math.floor(F[k]) + "  " + C.fmt(G.total) + "/턴");
     tip.append(el("p", { class: "a2-tip__h a2-tip--" + k }, I.node(RES6.filter(function (r) { return r[0] === k; })[0][2], 20), el("span", { text: head })));
@@ -199,11 +212,11 @@ K.define("a2hud", function (K) {
         e.b.classList.toggle("is-neg", n < 0);
         e.b.classList.toggle("is-gold", n >= 6);
         resIcon(e.ic, "morale", n < 0);
-        aria = "민심 " + n + (n < 0 ? ", 낮아서 산출이 줄어요" : n >= 6 ? ", 태평성대" : "");
+        aria = "민심 " + n + (n < 0 ? ", 낮아서 모든 자원이 적게 나와요" : n >= 6 ? ", 태평성대" : "");
       } else if (PER[k]) {
         n = net[k] || 0;
         e.v.textContent = String(n);
-        e.d.textContent = "/턴";
+        e.d.textContent = NARROW.matches ? (C.t("WD.res.per", "") || "/턴") : "/턴";
         e.b.classList.toggle("is-neg", n < 0);
         aria = r[1] + " 매 턴 " + n;
       } else {
@@ -225,7 +238,7 @@ K.define("a2hud", function (K) {
       var ds = C.E.diploStatus(st, f, o);
       var sname = C.STNAME[ds.st] || "";
       var b = el("button", { type: "button", class: "a2-opp is-" + ds.st, "data-f": String(o), "aria-label": C.fname(o) + " · " + sname + " — 외교 보기" },
-        C.seal(o, 28), el("span", { class: "a2-opp__st", text: sname }));
+        el("span", { class: "a2-opp__top" }, C.seal(o, 20), el("span", { class: "a2-opp__n", text: C.fname(o) })), el("span", { class: "a2-opp__st", text: sname }));   // 세력 이름 함께(09 검수 #73)
       b.addEventListener("click", function () { C.openOver("diplo", { f: o }); });
       oppBox.appendChild(b);
     });
@@ -270,14 +283,16 @@ K.define("a2hud", function (K) {
     // 기술
     if (F.research) {
       var tt = C.E.techTree(st, f).filter(function (t) { return t.id === F.research; })[0];
-      var tturn = turnsTo(tt.cost - tt.prog, net.sci || 0);
+      var tn = K.require("eng.ux").techTurns(st, f, F.research), tturn = tn == null ? "—" : tn + "턴";   // 인장·기술 판과 같은 계산(#33)
       set("tech", C.techName(F.research) + " " + tturn, tt.prog / Math.max(1, tt.cost), false, [C.techName(F.research), tturn]);
     } else set("tech", T("W22.label.research"), null, must.research);
     // 무역
     var cap = C.E.routeCapacity(st, f), mine = st.routes.filter(function (r) { return r.f === f && !r.off; });
     var rg = 0;
     mine.forEach(function (r) { try { rg += (C.E.routeValue(st, r).gold || 0); } catch (e) {} });
-    set("trade", mine.length + "/" + cap + (rg ? " · " + C.fmt(rg) : ""), null, must.merchant, [mine.length + "/" + cap]);
+    // 무역로 수 · 엽전 +N/턴 — 단위 없이 "+9"만 있던 것(09 검수 #56). 칸이 좁으면 "엽전 +9" → "+9" → 무역로 수만
+    var gName = RES6[2][1];
+    set("trade", mine.length + "/" + cap + (rg ? " · " + gName + " " + C.fmt(rg) : ""), null, must.merchant, rg ? [mine.length + "/" + cap + " · " + C.fmt(rg), mine.length + "/" + cap] : [mine.length + "/" + cap]);
     // 외교
     var props = st.proposals.filter(function (p) { return p.to === f; }).length;
     var cnt = {};
@@ -289,12 +304,12 @@ K.define("a2hud", function (K) {
     // 공사
     var q = F.queue[0];
     if (q) { var qturn = turnsTo(q.cost - q.prog, net.prod || 0); set("queue", C.itemName(q) + " " + qturn, q.prog / Math.max(1, q.cost), false, [C.itemName(q), qturn]); }
-    else set("queue", "대기열 빔", null, must.queue);
+    else set("queue", "대기열 비어 있음", null, must.queue);
     // 문화(정책·유산)
     var slots = 0;
     try { slots = C.legal().policySlots || 0; } catch (e) { slots = 0; }
     var empty = Math.max(0, slots - F.policies.length);
-    set("culture", empty ? "정책 " + empty + "칸 빔" : "문화 " + Math.floor(F.cult), null, soft.policy);
+    set("culture", empty ? "빈 정책 칸 " + empty : "문화 " + Math.floor(F.cult), null, soft.policy);
   }
 
   /* ================================================================ 턴 시작·AI·키 */
@@ -355,7 +370,7 @@ K.define("a2hud", function (K) {
         }
         [
           ["score", "승리 현황", function () { C.openOver("victory"); }],
-          ["notebook", "전황 일지", function () { C.openOver("log"); }],
+          ["notebook", C.t("W23.log.title", "활동 일지"), function () { C.openOver("log"); }],
           ["culture", "정책과 유산", function () { C.openOver("culture"); }],
           ["help", "도움말", function () { K.require("a2setup").helpDialog(); }],
           // 교사 [마무리](G1 endAt): 이번 계절이 끝나면 점수로 마무리(B2 · 배우기 판·온라인 손님 제외)

@@ -54,7 +54,7 @@ K.define("a2lobby", function (K) {
           ui.choice({ legend: "출발 자리", value: preset, options: [{ value: "sabang", label: "사방" }, { value: "inland", label: "내륙" }, { value: "random", label: "무작위" }], onChange: function (v) { preset = v; } }).el,
           err,
           ui.btn({ kind: "primary", icon: "next", label: "방 만들기", onClick: function () {
-            if (mode === "lesson" && diff === "hard") { err.hidden = false; err.textContent = "30분 수업은 쉬움이나 보통으로 해요. 어려움은 45분 수업이나 길게에서 골라요."; return; }
+            if (mode === "lesson" && diff === "hard") { err.hidden = false; err.textContent = "30분 수업은 쉬움이나 보통으로 해요. 어려움은 45분 수업이나 긴 수업에서 골라요."; return; }
             host(nameF.value() || "선생님", { gameMode: mode, preset: preset, difficulty: diff, lessonGoal: goal || null });
           } })),
         el("section", { class: "a2-col" }, el("h3", { class: "a2-h", text: "코드로 들어가기" }), codeF.el,

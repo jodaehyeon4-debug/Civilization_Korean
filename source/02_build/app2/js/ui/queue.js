@@ -51,7 +51,7 @@ K.define("a2queue", function (K) {
     return "공 " + (R.atk + b) + " · 방 " + (R.def + b) + " · 이동 " + R.mv + (R.ranged ? " · 원거리" : "") + (R.naval ? " · 바닷길" : "");
   }
   function projDesc(id) {
-    if (id === "festival") return "문화 +6 바로, 민심 +2 · 같은 고을은 8턴에 한 번";
+    if (id === "festival") { var P = C.E.rules.PROJECTS.festival; return "문화 +" + P.cult + " 바로 · " + P.turns + "턴 동안 민심 +" + P.happy + " · 같은 고을은 " + P.cooldown + "턴 뒤에 다시"; }
     if (id === "satellite") return "과학 승리의 마지막 단계";
     if (id === "expo") return "경제 승리의 마지막 단계 · 엽전을 내면 바로 열려요";
     return "";
@@ -112,7 +112,7 @@ K.define("a2queue", function (K) {
 
     /* ---- 머리 ---- */
     var rules = el("details", { class: "a2-qp__rules" }, el("summary", {}, I.node("help", 20), el("span", { text: "규칙 보기" })),
-      el("p", { text: "생산은 첫 칸에 모두 들어가고, 남으면 다음 칸으로 넘어가요. 엽전으로 사면 남은 생산 1당 엽전 2가 들어요. 유산과 인공위성은 살 수 없어요." }));
+      el("p", { text: "생산은 짓는 순서 맨 위(1번) 공사에 먼저 들어가고, 남으면 다음 공사로 넘어가요. [바로 짓기]는 남은 생산 1당 엽전 2를 내고 바로 끝내요. 유산과 인공위성은 바로 지을 수 없어요." }));
     head.append(el("h2", { text: "공사" }),
       el("div", { class: "a2-qp__headrow" }, el("p", { class: "a2-over__sub" }, I.node("prod", 20), el("span", { text: "매 턴 생산 " + prod + " · 대기열 " + F.queue.length + "/" + QMAX })), rules));
 
@@ -126,19 +126,24 @@ K.define("a2queue", function (K) {
       var turns = prod > 0 ? Math.max(1, Math.ceil(cum / prod)) : null;
       var pct = Math.round(q.prog / Math.max(1, q.cost) * 100);
       var sub = C.cname(q.city) + " · " + q.prog + "/" + q.cost;
-      if (price != null) sub += " · " + (F.gold >= price ? T("preview.buy", "엽전 {gold} → {gold2} · 지금 완공", { gold: Math.floor(F.gold), gold2: Math.floor(F.gold - price) }) : T("preview.buy_no", "엽전이 {n} 모자라요", { n: Math.ceil(price - F.gold) }));
+      // 사기 미리보기는 고을·진행 줄과 떼어 [사기] 버튼 쪽 셋째 줄로(09 검수 #59: "지금 완공"과 "3턴"이 한 줄에 붙어 헷갈림)
+      var buyLine = price == null ? null : F.gold >= price
+        ? C.t("WD.queue.buy_line", "", { gold: Math.floor(F.gold), gold2: Math.floor(F.gold - price) })
+        : T("preview.buy_no", "엽전이 {n} 모자라요", { n: Math.ceil(price - F.gold) });
       var row = el("li", { class: "a2-qrow" },
         el("span", { class: "a2-qrow__no k-num", text: String(idx + 1) }),
         I.node(C.itemIcon(q), 24),
         el("div", { class: "a2-qrow__main" },
           el("p", { class: "a2-qrow__t", text: C.itemName(q) }),
           el("p", { class: "a2-qrow__s", text: sub }),
+          buyLine ? el("p", { class: "a2-qrow__buy" + (F.gold >= price ? "" : " is-no") }, I.node("gold", 20), el("span", { text: buyLine })) : null,
           el("div", { class: "a2-qrow__bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(q.cost), "aria-valuenow": String(q.prog), "aria-label": C.itemName(q) + " 진행" }, el("i", { style: "width:" + pct + "%" }))),
         el("p", { class: "a2-qrow__eta k-num", text: pct + "% · " + (turns != null ? turns + "턴" : "멈춤") }),
         el("div", { class: "a2-qrow__acts" },
-          C.ui.btn({ kind: "icon", icon: "chevron-up", label: "앞으로", disabled: !my || idx === 0, onClick: function () { C.act({ type: "queueMove", idx: idx, dir: -1 }); } }),
-          C.ui.btn({ kind: "icon", icon: "chevron-down", label: "뒤로", disabled: !my || idx === F.queue.length - 1, onClick: function () { C.act({ type: "queueMove", idx: idx, dir: 1 }); } }),
-          price != null ? C.ui.btn({ kind: "secondary", icon: "gold", label: "사기 " + price, disabled: !my || F.gold < price, reason: "엽전이 모자라요",
+          // 대기열이 1개면 순서 화살표를 감춤(09 검수 #59)
+          F.queue.length > 1 ? C.ui.btn({ kind: "icon", icon: "chevron-up", label: "앞으로", disabled: !my || idx === 0, onClick: function () { C.act({ type: "queueMove", idx: idx, dir: -1 }); } }) : null,
+          F.queue.length > 1 ? C.ui.btn({ kind: "icon", icon: "chevron-down", label: "뒤로", disabled: !my || idx === F.queue.length - 1, onClick: function () { C.act({ type: "queueMove", idx: idx, dir: 1 }); } }) : null,
+          price != null ? C.ui.btn({ kind: "secondary", icon: "gold", label: "바로 짓기 " + price, disabled: !my || F.gold < price, reason: "엽전이 모자라요",
             onClick: function () { var r = C.act({ type: "buy", idx: idx }); if (r.ok) C.ui.live(K.josa(C.itemName(q), "을") + " 엽전 " + K.josa(price, "으로") + " 바로 지었어요."); } }) : null,
           C.ui.btn({ kind: "icon", icon: "close", label: "빼기", disabled: !my, onClick: function () {
             var r = C.act({ type: "queueRemove", idx: idx });
@@ -170,7 +175,7 @@ K.define("a2queue", function (K) {
     var si = C.sheets.slotInfo(pickCity);
     var cyc = el("div", { class: "a2-cycle a2-qp__cycle" },
       C.ui.btn({ kind: "icon", icon: "back", label: "이전 고을", class: "a2-cycle__prev", disabled: list.length < 2, onClick: function () { go(-1); } }),
-      el("span", { class: "a2-cycle__t" }, sel, el("span", { class: "a2-cycle__i k-num", text: (ci + 1) + "/" + list.length })),
+      el("span", { class: "a2-cycle__t" }, sel, el("span", { class: "a2-cycle__i k-num", text: "고을 " + (ci + 1) + "/" + list.length })),
       C.ui.btn({ kind: "icon", icon: "next", label: "다음 고을", class: "a2-cycle__next", disabled: list.length < 2, onClick: function () { go(1); } }));
     var free = C.ui.btn({ kind: "quiet", icon: onlyFree ? "check" : "f-market", label: "빈 칸 있는 고을만", pressed: onlyFree, onClick: function () { onlyFree = !onlyFree; C.openOver("queue", { city: pickCity }); } });
     var slotP = el("p", { class: "a2-qp__slots" + (si.full ? " is-full" : "") }, I.node(si.full ? "lock" : "f-market", 20),

@@ -93,7 +93,7 @@ K.define("a2news", function (K) {
     var txt = el("span", { class: "a2-note__t" });
     if (it.quote) txt.append(el("span", { class: "a2-note__who", text: it.text }), el("span", { class: "a2-note__q", text: "“" + it.quote + "”" }));
     else txt.textContent = it.text;
-    var main = el("button", { type: "button", class: "a2-note__main", "aria-label": it.text + (it.quote ? " " + it.quote : "") + (it.cat !== "info" ? " — 소식함에서 보기" : "") }, lead, txt);
+    var main = el("button", { type: "button", class: "a2-note__main", "aria-label": it.text + (it.quote ? " " + it.quote : "") + (it.cat !== "info" ? " — 소식에서 보기" : "") }, lead, txt);
     main.addEventListener("click", function () {
       if (it.cat === "info") { if (it.act) { close(); it.act.onClick(); } else close(); return; }
       close(); openBox(it.id);

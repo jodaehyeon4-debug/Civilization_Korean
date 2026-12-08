@@ -21,7 +21,7 @@ K.define("a2report", function (K) {
   var GOAL_DEF = { exchange: "지역 간 교류", terrain: "지형과 생활", industry: "산업과 교통" };
   var REASONS = ["plain", "port", "goods", "mountain", "road", "wonder"];
   var ACTIONS = ["settle", "route", "build"];
-  var REASON_DEF = { plain: "평야가 넓어서", port: "항구가 있어서", goods: "특산물이 달라서", mountain: "산이 많아 생산이 많아서", road: "길이 이어져서", wonder: "세계유산이 있어서" };
+  var REASON_DEF = { plain: "평야가 넓어서", port: "항구가 있어서", goods: "특산물이 달라서", mountain: "산이 많아 자원이 풍부해서", road: "길이 이어져서", wonder: "세계유산이 있어서" };
   var ACTION_DEF = { settle: ["개척했어요", "까지 땅을 넓혔어요."], route: ["무역로를 이었어요", "까지 무역로를 이었어요."], build: ["시설을 지었어요", "에 시설을 지었어요."] };
 
   function T(path, def, vars) { return C.t(path, def, vars); }
@@ -219,7 +219,7 @@ K.define("a2report", function (K) {
     var n = countsOf(own), ul = el("ul", { class: "a2-rp__cnt" });
     for (var f = 0; f < 4; f++) {
       if (!C.st.factions[f]) continue;
-      ul.appendChild(el("li", { class: f === C.viewer ? "is-me" : "" }, C.seal(f, 18, C.fname(f)), el("span", { class: "k-num", text: String(n[f]) })));
+      ul.appendChild(el("li", { class: f === C.viewer ? "is-me" : "" }, C.seal(f, 18, C.fname(f)), el("span", { class: "k-num", text: C.fname(f) + " " + n[f] })));   // 세력 이름을 함께(09 검토 #67)
     }
     return ul;
   }
@@ -284,7 +284,7 @@ K.define("a2report", function (K) {
     var st = C.st, me = C.viewer, L = [];
     L.push("[" + T("W25.title", "국토 보고서") + "] " + "문명: 한국 · " + C.who(me) + " · " + C.when(st.turn) + "(턴 " + st.turn + ")");
     var cs = cuts(st);
-    L.push(T("W25.map4.title", "영토 변천") + ": " + cs.map(function (c) { return c.label + " 우리 고을 " + countsOf(c.own)[me] + "곳"; }).join(" → "));
+    L.push(T("W25.map4.title", "영토 변화") + ": " + cs.map(function (c) { return c.label + " 우리 고을 " + countsOf(c.own)[me] + "곳"; }).join(" → "));
     if (S.city != null) {
       var y = C.E.baseYield(S.city);
       L.push(T("W25.city.title", "내가 고른 고을") + ": " + C.cname(S.city) + " (" + cityTags(S.city, y).join(" · ") + ")");
@@ -355,11 +355,11 @@ K.define("a2report", function (K) {
     /* 영토 변천 */
     var cs = cuts(st), cutsBox = el("div", { class: "a2-rp__cuts" });
     cs.forEach(function (c) {
-      var cv = el("canvas", { class: "a2-rp__cv", role: "img", "aria-label": T("W25.map4.title", "영토 변천") + " " + c.label });
+      var cv = el("canvas", { class: "a2-rp__cv", role: "img", "aria-label": T("W25.map4.title", "영토 변화") + " " + c.label });
       cutsBox.appendChild(el("figure", { class: "a2-rp__cut" }, cv, el("figcaption", {}, el("strong", { text: c.label }), legend(c.own))));
       c._cv = cv;
     });
-    var mapSec = el("section", { class: "a2-rp__sec a2-rp__sec--maps" }, el("h3", { class: "a2-rp__h", text: T("W25.map4.title", "영토 변천") }), cutsBox);
+    var mapSec = el("section", { class: "a2-rp__sec a2-rp__sec--maps" }, el("h3", { class: "a2-rp__h", text: T("W25.map4.title", "영토 변화") }), cutsBox);
     if (cs.length === 1) mapSec.appendChild(el("p", { class: "a2-rp__note k-muted", text: "이번 판은 중간 기록이 없어 마지막 모습만 보여요." }));
 
     /* 고을 + 무역로 */
@@ -385,7 +385,7 @@ K.define("a2report", function (K) {
     var sentOut = el("p", { class: "a2-rp__sent", "aria-live": "polite" });
     function drawSent() {
       var sn = sentence();
-      sentOut.textContent = sn || T("W25.guide.0", "세 칸을 골라 내 문장을 만들어요. 지도의 근거를 함께 봐요.");
+      sentOut.textContent = sn || T("W25.sentence.empty", "까닭·고을·한 일을 고르면 여기에 내 문장이 만들어져요.");   // 아래 안내(guide.0)와 같은 글이 두 번 보이지 않게(09 검토 #67)
       sentOut.classList.toggle("is-empty", !sn);
     }
     var reasonOpts = [{ value: "", text: T("W25.sentence.pick_reason", "까닭 고르기") }].concat(REASONS.map(function (k) { return { value: k, text: T("W25.sentence.reason." + k, REASON_DEF[k]) }; }));
@@ -415,7 +415,7 @@ K.define("a2report", function (K) {
     /* 복사 · 크게 보기 */
     var ta = el("textarea", { class: "a2-rp__ta", readonly: "readonly", rows: "7", hidden: true, "aria-label": "복사용 글" });
     var msg = el("p", { class: "a2-rp__msg k-muted", role: "status" });
-    var copyB = C.ui.btn({ kind: "secondary", icon: "notebook", label: "글로 복사", onClick: function () {
+    var copyB = C.ui.btn({ kind: "secondary", icon: "notebook", label: "글 복사하기", onClick: function () {
       var t = plainText(); ta.value = t;
       copyToClipboard(t, ta).then(function (ok) {
         msg.textContent = ok ? "복사했어요. 패들렛이나 공책에 붙여 넣어요." : "복사가 막혔어요. 아래 글을 눌러 골라서 복사해요.";
